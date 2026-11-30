@@ -88,14 +88,15 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
   - Restaurar um backup não troca a senha: o backup restaura o que estava lá, e a redefinição acima cobre o caso de senha perdida.
 - **Primeiro uso protegido: código de configuração.**
   - **Problema:** numa instalação recém-subida e exposta na rede, a tela de primeiro uso (criar o administrador ou restaurar um backup) ficaria aberta a quem chegasse primeiro.
+  - **Divisão:** a Parte 7.2a faz o código de configuração e o limite de tentativas, sem endpoint; a 7.2b faz os endpoints de primeiro uso, a criação do administrador, o fechamento e o teste de corrida.
   - **Solução:** na primeira inicialização, sem nenhum administrador no banco, o back gera um **código de configuração** de 8 caracteres no formato `XXXX-XXXX`: letras e números sem caracteres ambíguos (sem 0/O, 1/I/L), sorteado com `SecureRandom` (cerca de 40 bits). A comparação ignora maiúsculas, minúsculas, hífen e espaço, e é feita em tempo constante. Quem consegue ler o log ou a pasta de dados está de fato na instalação.
-  - **Onde aparece:** em um quadro no log de inicialização (`docker compose logs` no Docker; a saída do programa quando roda sem Docker) e gravado em `setup-code.txt`, na pasta de dados (legível só pelo dono). O arquivo é apagado quando o administrador é criado. O caminho da pasta de dados será uma propriedade configurável, definida na etapa de Docker.
+  - **Onde aparece:** em um quadro no log, a cada inicialização enquanto não há administrador (`docker compose logs` no Docker; a saída do programa quando roda sem Docker) e gravado em `setup-code.txt`, na pasta de dados (legível só pelo dono). O arquivo é apagado quando o administrador é criado. O caminho da pasta de dados será uma propriedade configurável, definida na etapa de Docker.
   - **Escolher o código:** variável `SETUP_CODE` no `.env`, com o mesmo formato e tamanho (8 caracteres); se for inválida, a aplicação não sobe. O quadro do log avisa que está usando o código definido e não o mostra. Esse código **não muda** no reinício.
-  - **Validade:** sem prazo. O código gerado só é invalidado por reinício (nasce outro).
+  - **Validade:** sem prazo. Enquanto não há administrador, o código gerado é **reaproveitado** do `setup-code.txt` no reinício: reiniciar no meio da configuração não invalida o código já copiado.
   - **Regras de segurança (cada uma vira teste):**
     1. Vale para os dois caminhos do primeiro uso: criar o administrador **e** restaurar backup. É exigido **na API**, não só na tela: o front guarda o código apenas na memória e o reenvia, e o servidor o confere em cada requisição.
     2. Limite de tentativas com **um contador único**, compartilhado por todos os endpoints do primeiro uso e **global** (não por IP: atrás de proxy o IP é o do proxy). 5 tentativas; depois, bloqueio de 5 minutos, que dobra a cada novo bloqueio até 1 hora. O contador fica em memória: reiniciar o sistema o zera.
-    3. Reiniciar antes de concluir: o código gerado é substituído (o anterior deixa de valer); o definido em `SETUP_CODE` permanece, e o reinício só zera o contador.
+    3. Reiniciar antes de concluir: o código continua o mesmo (o gerado é lido do `setup-code.txt`; o definido em `SETUP_CODE` permanece), e o reinício só zera o contador.
     4. Só pode existir um administrador, mesmo com requisições simultâneas (restrição no banco).
     5. Depois que o administrador existe, os endpoints de primeiro uso respondem 404 para sempre, o arquivo é apagado e o código nunca mais aparece em log.
     6. O código não é registrado em log depois de usado, nem o digitado errado.
