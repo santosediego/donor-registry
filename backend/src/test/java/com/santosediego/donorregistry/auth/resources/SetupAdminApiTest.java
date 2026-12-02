@@ -179,6 +179,22 @@ class SetupAdminApiTest extends FirstUseApiTestSupport {
 	}
 
 	@Test
+	@DisplayName("Dado um código errado e dados inválidos, quando cria o administrador, então o código é conferido primeiro: responde 403 e não revela as regras da política")
+	void theCodeIsCheckedBeforeThePolicy() throws Exception {
+		// Arrange
+		String wrong = wrongCode();
+
+		// Act
+		ResultActions result = createAdmin(wrong, "ab", "curta");
+
+		// Assert
+		result.andExpect(status().isForbidden()).andExpect(jsonPath("$.attemptsLeft").value(4));
+		assertThat(result.andReturn().getResponse().getContentAsString()).doesNotContain("senha")
+				.doesNotContain("usuário");
+		assertThat(accounts.count()).isZero();
+	}
+
+	@Test
 	@DisplayName("Dado três erros no verify e dois no admin, quando conta, então o mesmo contador bloqueia no segundo erro do admin")
 	void verifyAndAdminShareOneCounter() throws Exception {
 		// Arrange
