@@ -21,6 +21,14 @@ public class SetupCodeVerifier {
 	}
 
 	/**
+	 * The setup is over: from now on there is no code, and every check answers Unavailable. The
+	 * attempt counter needs no reset: the right code that ended the setup already cleared it.
+	 */
+	public void forget() {
+		code = null;
+	}
+
+	/**
 	 * Anything that is not the code counts as an attempt, including null and empty. Without a loaded
 	 * code the answer is Unavailable and nothing is counted.
 	 */

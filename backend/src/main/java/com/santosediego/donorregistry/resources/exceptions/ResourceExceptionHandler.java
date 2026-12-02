@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
@@ -76,6 +77,17 @@ public class ResourceExceptionHandler {
 				"Muitas tentativas incorretas. Tente de novo em " + minutes + (minutes == 1 ? " minuto." : " minutos."),
 				request.getRequestURI());
 		return ResponseEntity.status(status).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds)).body(err);
+	}
+
+	@ExceptionHandler(InvalidAccountDataException.class)
+	public ResponseEntity<ValidationError> invalidAccountData(InvalidAccountDataException e,
+			HttpServletRequest request) {
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		ValidationError err = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
+				"Há campos com valores inválidos.", request.getRequestURI());
+		e.getUsernameErrors().forEach(message -> err.addError("username", message));
+		e.getPasswordErrors().forEach(message -> err.addError("password", message));
+		return ResponseEntity.status(status).body(err);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

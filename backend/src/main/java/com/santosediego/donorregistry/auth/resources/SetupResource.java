@@ -7,12 +7,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.santosediego.donorregistry.auth.dto.AdminCreatedDTO;
+import com.santosediego.donorregistry.auth.dto.SetupAdminRequest;
 import com.santosediego.donorregistry.auth.dto.SetupCodeRequest;
 import com.santosediego.donorregistry.auth.dto.SetupStatusDTO;
 import com.santosediego.donorregistry.auth.services.FirstUseService;
 
 /**
- * First use: status and setup code check. Public by design: what protects the code and the administrator creation is the setup
+ * First use. Public by design: what protects the code and the administrator creation is the setup
  * code, checked in every request. Errors become the project's error format in ResourceExceptionHandler.
  */
 @RestController
@@ -35,5 +37,11 @@ public class SetupResource {
 	public ResponseEntity<Void> verifyCode(@RequestBody SetupCodeRequest request) {
 		service.verifyCode(request.getSetupCode());
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/admin")
+	public ResponseEntity<AdminCreatedDTO> createAdministrator(@RequestBody SetupAdminRequest request) {
+		Long id = service.createAdministrator(request.getSetupCode(), request.getUsername(), request.getPassword());
+		return ResponseEntity.status(201).body(new AdminCreatedDTO(id));
 	}
 }
