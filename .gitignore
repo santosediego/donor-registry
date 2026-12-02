@@ -2,3 +2,8 @@
 .env
 .env.*
 !.env.example
+
+# First use: the setup code file never goes to the repository
+/backend/data/
+setup-code.txt
+setup-code*.tmp
