@@ -255,11 +255,12 @@ class SetupAdminApiTest extends FirstUseApiTestSupport {
 	@DisplayName("Dado dados inválidos com o código certo repetidas vezes, quando cria, então nunca conta como erro nem consome o código")
 	void invalidDataNeitherCountsNorUsesTheCodeUp() throws Exception {
 		// Arrange
-		// (a wrong attempt every time would block at the 5th)
+		// (the right code clears the counter each time, so only the counter right after a request shows a miscount)
 
 		// Act and Assert
 		for (int i = 0; i < 10; i++) {
 			createAdmin(code, "ab", "curta").andExpect(status().isBadRequest());
+			assertThat(verifier.check(wrongCode())).isEqualTo(new SetupCodeCheck.Rejected(4));
 		}
 		verify(code).andExpect(status().isNoContent());
 		createAdmin(code, USERNAME, TestPasswords.next()).andExpect(status().isCreated());
@@ -344,6 +345,23 @@ class SetupAdminApiTest extends FirstUseApiTestSupport {
 		assertThat(output.getAll()).doesNotContain(password).doesNotContain(code);
 		assertThat(accounts.count()).isZero();
 		verify(wrongCode()).andExpect(jsonPath("$.attemptsLeft").value(4)); // a malformed body is not an attempt
+	}
+
+	@Test
+	@DisplayName("Dado um JSON com a senha escrita sem aspas, quando cria, então o erro do leitor de JSON (que cita o texto) não chega na resposta nem no log")
+	void unquotedTokenIsNeverEchoed(CapturedOutput output) throws Exception {
+		// Arrange
+		// The JSON reader names the unexpected token in its own message: that message must not be passed on
+		String password = "SenhaSecretaSemAspas123";
+		String malformed = "{\"setupCode\":\"" + code + "\",\"password\": " + password + "}";
+
+		// Act
+		ResultActions result = postJson(ADMIN, malformed);
+
+		// Assert
+		result.andExpect(status().isBadRequest());
+		assertThat(result.andReturn().getResponse().getContentAsString()).doesNotContain(password);
+		assertThat(output.getAll()).doesNotContain(password);
 	}
 
 	@Test
