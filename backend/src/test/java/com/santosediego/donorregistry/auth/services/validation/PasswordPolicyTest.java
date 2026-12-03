@@ -14,8 +14,7 @@ class PasswordPolicyTest {
 
 	private static final String USERNAME = "administrador.teste";
 
-	private static final String TOO_SHORT = "A senha deve ter pelo menos 15 caracteres. Use uma frase: várias "
-			+ "palavras separadas por espaço são fáceis de lembrar.";
+	private static final String TOO_SHORT = "A senha deve ter pelo menos 15 caracteres.";
 	private static final String TOO_LONG = "A senha deve ter no máximo 128 caracteres.";
 	private static final String SURROUNDING_SPACE = "A senha não pode começar nem terminar com espaço.";
 	private static final String SAME_AS_USERNAME = "A senha não pode ser igual ao nome de usuário.";
@@ -47,7 +46,7 @@ class PasswordPolicyTest {
 	}
 
 	@Test
-	@DisplayName("Dado uma senha com 14 caracteres, quando valida, então recusa sugerindo usar uma frase")
+	@DisplayName("Dado uma senha com 14 caracteres, quando valida, então recusa pelo tamanho mínimo")
 	void rejectsPasswordShorterThanTheMinimum() {
 		// Arrange
 		String password = passwordOfLength(14);

@@ -49,7 +49,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: um PR com teste quebrado fica bloqueado para merge.
 - [ ] **7. Autenticação:** um único administrador, sessão com cookie (decisões em `docs/PLANO.md`, seção "Autenticação"). Dividida em seis partes, cada uma com o seu PR e os seus testes junto.
   - [x] **7.1 Usuário:** tabela, entidade, senha com hash e restrição de administrador único. Sem endpoint, sem login, sem Spring Security ativo.
-  - [ ] **7.2a Primeiro uso: código de configuração:** geração, arquivo, log de inicialização e limite de tentativas. Sem endpoint.
+  - [x] **7.2a Primeiro uso: código de configuração:** geração, arquivo, log de inicialização e limite de tentativas. Sem endpoint.
   - [ ] **7.2b Primeiro uso: administrador:** endpoints de primeiro uso, criação do administrador, fechamento (404) depois do primeiro administrador e teste de corrida.
   - [ ] **7.3 Login:** login, logout, sessão e limite de tentativas.
   - [ ] **7.4 Acessos:** proteção das rotas (logado entra, não logado recebe 401), CSRF e adaptação dos testes anteriores (que passam a receber 401 sem login).
@@ -66,9 +66,5 @@ Pendência: decidir a remoção do `spring-boot-h2console` do `pom.xml` (a Parte
 Candidato a teste: os limites do nome (1, 2, 120, 121 caracteres; espaços nas pontas; só espaços) ainda não têm teste.
 
 Extrair um repositório template (base Spring Boot) depois da Parte 8.
-
-Ajuste na `PasswordPolicy`: remover a frase "Use uma frase: várias palavras separadas por espaço são fáceis de lembrar." da mensagem de tamanho mínimo (`PasswordPolicy.java`, a constante `TOO_SHORT` e o `@DisplayName` em `PasswordPolicyTest.java`).
-
-Candidato a teste: parametrizar o teste de vazamento `UserAccountFactoryTest.errorNeverRepeatsThePassword` com uma senha para **cada regra** da política (curta, longa, espaço na ponta, caractere de controle, caractere repetido, igual ao usuário), porque hoje ele só exercita duas regras.
 
 CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fixadas por SHA e o Bouncy Castle são atualizados à mão). As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).

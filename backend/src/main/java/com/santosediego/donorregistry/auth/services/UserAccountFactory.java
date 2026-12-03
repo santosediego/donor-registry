@@ -1,6 +1,5 @@
 package com.santosediego.donorregistry.auth.services;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.santosediego.donorregistry.auth.entities.UserAccount;
@@ -21,10 +20,10 @@ public class UserAccountFactory {
 	}
 
 	public UserAccount newAccount(String rawUsername, String rawPassword) {
-		List<String> errors = new ArrayList<>(UsernamePolicy.validate(rawUsername));
-		errors.addAll(PasswordPolicy.validate(rawPassword, rawUsername));
-		if (!errors.isEmpty()) {
-			throw new InvalidAccountDataException(errors);
+		List<String> usernameErrors = UsernamePolicy.validate(rawUsername);
+		List<String> passwordErrors = PasswordPolicy.validate(rawPassword, rawUsername);
+		if (!usernameErrors.isEmpty() || !passwordErrors.isEmpty()) {
+			throw new InvalidAccountDataException(usernameErrors, passwordErrors);
 		}
 		UserAccount account = new UserAccount();
 		account.setUsername(UsernamePolicy.normalize(rawUsername));

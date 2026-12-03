@@ -5,6 +5,7 @@ import java.time.Instant;
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,6 +15,10 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
+import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
+import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
+import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
 import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
@@ -44,6 +49,45 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(InvalidSortException.class)
 	public ResponseEntity<StandardError> invalidSort(InvalidSortException e, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
+	}
+
+	// First use (package auth). Closed means there is an administrator or no code is loaded: one answer for both
+	@ExceptionHandler(SetupClosedException.class)
+	public ResponseEntity<StandardError> setupClosed(SetupClosedException e, HttpServletRequest request) {
+		return build(HttpStatus.NOT_FOUND, "Recurso não encontrado", "Recurso não encontrado.", request);
+	}
+
+	@ExceptionHandler(SetupCodeRejectedException.class)
+	public ResponseEntity<SetupCodeError> setupCodeRejected(SetupCodeRejectedException e,
+			HttpServletRequest request) {
+		HttpStatus status = HttpStatus.FORBIDDEN;
+		int left = e.getAttemptsLeft();
+		SetupCodeError err = new SetupCodeError(Instant.now(), status.value(), "Código incorreto",
+				"Código de configuração incorreto. " + (left == 1 ? "Resta 1 tentativa." : "Restam " + left + " tentativas."),
+				request.getRequestURI(), left);
+		return ResponseEntity.status(status).body(err);
+	}
+
+	@ExceptionHandler(SetupCodeBlockedException.class)
+	public ResponseEntity<StandardError> setupCodeBlocked(SetupCodeBlockedException e, HttpServletRequest request) {
+		HttpStatus status = HttpStatus.TOO_MANY_REQUESTS;
+		long seconds = Math.max(1, (e.getRetryAfter().toMillis() + 999) / 1000);
+		long minutes = (seconds + 59) / 60;
+		StandardError err = new StandardError(Instant.now(), status.value(), "Muitas tentativas",
+				"Muitas tentativas incorretas. Tente de novo em " + minutes + (minutes == 1 ? " minuto." : " minutos."),
+				request.getRequestURI());
+		return ResponseEntity.status(status).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds)).body(err);
+	}
+
+	@ExceptionHandler(InvalidAccountDataException.class)
+	public ResponseEntity<ValidationError> invalidAccountData(InvalidAccountDataException e,
+			HttpServletRequest request) {
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		ValidationError err = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
+				"Há campos com valores inválidos.", request.getRequestURI());
+		e.getUsernameErrors().forEach(message -> err.addError("username", message));
+		e.getPasswordErrors().forEach(message -> err.addError("password", message));
+		return ResponseEntity.status(status).body(err);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

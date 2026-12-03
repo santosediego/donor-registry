@@ -28,8 +28,7 @@ public final class PasswordPolicy {
 		int length = password.codePointCount(0, password.length());
 		List<String> errors = new ArrayList<>();
 		if (length < MIN_LENGTH) {
-			errors.add("A senha deve ter pelo menos " + MIN_LENGTH + " caracteres. Use uma frase: várias "
-					+ "palavras separadas por espaço são fáceis de lembrar.");
+			errors.add("A senha deve ter pelo menos " + MIN_LENGTH + " caracteres.");
 		}
 		if (length > MAX_LENGTH) {
 			errors.add("A senha deve ter no máximo " + MAX_LENGTH + " caracteres.");

@@ -3,9 +3,13 @@ package com.santosediego.donorregistry.auth.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.santosediego.donorregistry.auth.entities.UserAccount;
@@ -31,12 +35,22 @@ class UserAccountFactoryTest {
 		assertThat(account.getUsername()).isEqualTo("admin.teste");
 	}
 
-	@ParameterizedTest(name = "[{0}]")
-	@ValueSource(strings = { "curta-demais", " senha com espaço na ponta " })
-	@DisplayName("Dado uma senha inválida, quando cria a conta, então o erro não repete a senha digitada")
-	void errorNeverRepeatsThePassword(String password) {
+	static Stream<Arguments> passwordBreakingEachRule() {
+		return Stream.of(
+				Arguments.of("curta demais", "curta-demais", "admin.teste"),
+				Arguments.of("longa demais", "ab".repeat(65), "admin.teste"),
+				Arguments.of("espaço na ponta", " senha com espaço na ponta ", "admin.teste"),
+				Arguments.of("caractere de controle", "senha com\ttabulação no meio", "admin.teste"),
+				Arguments.of("caractere repetido", "x".repeat(20), "admin.teste"),
+				Arguments.of("igual ao usuário", "administrador.teste", "administrador.teste"));
+	}
+
+	@ParameterizedTest(name = "regra: {0}")
+	@MethodSource("passwordBreakingEachRule")
+	@DisplayName("Dado uma senha que quebra uma regra da política, quando cria a conta, então o erro não repete a senha digitada")
+	void errorNeverRepeatsThePassword(String rule, String password, String username) {
 		// Arrange
-		String username = "admin.teste";
+		String typed = password.strip();
 
 		// Act
 		InvalidAccountDataException thrown = catchThrowableOfType(InvalidAccountDataException.class,
@@ -44,9 +58,15 @@ class UserAccountFactoryTest {
 
 		// Assert
 		assertThat(thrown).isNotNull();
-		assertThat(thrown.getMessage()).doesNotContain(password.strip()).doesNotContain(username);
+		assertThat(thrown.getMessage()).doesNotContain(typed);
 		assertThat(thrown.getErrors()).isNotEmpty()
-				.allSatisfy(error -> assertThat(error).doesNotContain(password.strip()).doesNotContain(username));
+				.allSatisfy(error -> assertThat(error).doesNotContain(typed));
+		// The username is only checked when it differs from the password (the "same as username" rule
+		// has to mention the rule, not the value)
+		if (!username.equals(password)) {
+			assertThat(thrown.getMessage()).doesNotContain(username);
+			assertThat(thrown.getErrors()).allSatisfy(error -> assertThat(error).doesNotContain(username));
+		}
 	}
 
 	@Test
