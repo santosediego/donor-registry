@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -37,7 +38,8 @@ import tools.jackson.databind.json.JsonMapper;
  * - each request comes from an address no other test uses, so no counter is shared.
  */
 @SpringBootTest
-@AutoConfigureMockMvc
+// No printing on failure: it would put a request body in the captured output of the next test
+@AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @ActiveProfiles("test")
 @Import(LoginApiTestSupport.ClockConfig.class)
 public abstract class LoginApiTestSupport {
