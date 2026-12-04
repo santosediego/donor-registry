@@ -53,7 +53,12 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
-		<!-- Password hashing only: spring-security-crypto does not enable Spring Security -->
+		<!-- Login session and, later, route protection. See auth.config.SecurityConfig -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<!-- Password hashing (Argon2PasswordEncoder), see PasswordHasher -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-crypto</artifactId>
