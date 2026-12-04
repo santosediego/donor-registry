@@ -85,6 +85,7 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
 - **Sessão (Parte 7.3):** no servidor, em memória. Expira com 30 minutos de inatividade ou 8 horas desde o login. O login sempre cria uma sessão nova (contra fixação). Várias sessões ao mesmo tempo são permitidas.
 - **Cookie (Parte 7.3):** `donor_registry_session`, `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` por padrão (desligado só em `dev` e `test`, que usam HTTP local).
 - **CSRF** e proteção das rotas: Parte 7.4. Na 7.3 o Spring Security libera tudo.
+- **Firewall do Spring Security (diferença conhecida, decidida na Parte 7.3):** URLs com `;`, `//`, `..` ou `%25` e métodos incomuns (como `PROPFIND`) recebem **400 antes do controller**. O corpo desse 400 não tem o formato do projeto (não traz `message`). Nenhum cliente normal envia essas URLs, e o firewall protege as regras de rota da Parte 7.4 contra truques de caminho. Não afrouxar.
 - **Primeiro uso:** criar o administrador (usuário e senha escolhidos) **ou** restaurar um backup.
 - ~~**Segredo do JWT gerado na primeira execução**, guardado em arquivo local (fora do repositório e fora do backup).~~ Substituído pela decisão de sessão: não existe segredo de JWT.
 - **Código de recuperação** gerado no primeiro uso, mostrado uma vez e guardado só como hash.

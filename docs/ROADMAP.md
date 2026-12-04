@@ -65,6 +65,10 @@ Pendência: decidir a remoção do `spring-boot-h2console` do `pom.xml` (a Parte
 
 Candidato a teste: os limites do nome (1, 2, 120, 121 caracteres; espaços nas pontas; só espaços) ainda não têm teste.
 
+Docker, proxy reverso: `APP_TRUSTED_PROXIES` aceita só endereços IP. Na etapa de Docker, o proxy precisa de IP fixo, ou a variável passa a aceitar faixa validada (CIDR).
+
+A ordem das mensagens em `errors` (erro de validação) não é estável.
+
 Extrair um repositório template (base Spring Boot) depois da Parte 8.
 
 CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fixadas por SHA e o Bouncy Castle são atualizados à mão). As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).
