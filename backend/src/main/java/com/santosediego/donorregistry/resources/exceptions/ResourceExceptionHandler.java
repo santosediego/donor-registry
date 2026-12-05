@@ -1,5 +1,6 @@
 package com.santosediego.donorregistry.resources.exceptions;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import org.apache.tomcat.util.http.InvalidParameterException;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
+import com.santosediego.donorregistry.auth.services.exceptions.InvalidCredentialsException;
+import com.santosediego.donorregistry.auth.services.exceptions.LoginBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
@@ -70,8 +73,24 @@ public class ResourceExceptionHandler {
 
 	@ExceptionHandler(SetupCodeBlockedException.class)
 	public ResponseEntity<StandardError> setupCodeBlocked(SetupCodeBlockedException e, HttpServletRequest request) {
+		return tooManyAttempts(e.getRetryAfter(), request);
+	}
+
+	// Login (package auth). One answer for a wrong username and for a wrong password
+	@ExceptionHandler(InvalidCredentialsException.class)
+	public ResponseEntity<StandardError> invalidCredentials(InvalidCredentialsException e,
+			HttpServletRequest request) {
+		return build(HttpStatus.UNAUTHORIZED, "Não autorizado", "Usuário ou senha incorretos.", request);
+	}
+
+	@ExceptionHandler(LoginBlockedException.class)
+	public ResponseEntity<StandardError> loginBlocked(LoginBlockedException e, HttpServletRequest request) {
+		return tooManyAttempts(e.getRetryAfter(), request);
+	}
+
+	private ResponseEntity<StandardError> tooManyAttempts(Duration retryAfter, HttpServletRequest request) {
 		HttpStatus status = HttpStatus.TOO_MANY_REQUESTS;
-		long seconds = Math.max(1, (e.getRetryAfter().toMillis() + 999) / 1000);
+		long seconds = Math.max(1, (retryAfter.toMillis() + 999) / 1000);
 		long minutes = (seconds + 59) / 60;
 		StandardError err = new StandardError(Instant.now(), status.value(), "Muitas tentativas",
 				"Muitas tentativas incorretas. Tente de novo em " + minutes + (minutes == 1 ? " minuto." : " minutos."),

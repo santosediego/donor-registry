@@ -75,7 +75,17 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
 - **Limitação consciente:** com um administrador só, uma conta compartilhada não registra quem fez o quê.
 - **Sessões em memória:** reiniciar o servidor desloga todos. Aceitável.
 - **Pacote próprio (`auth`), com subpacotes por camada:** autenticação, 2FA, recuperação e configurações não dependem das classes de doador (`Donor`, `Address`...). O motivo é a coesão e o isolamento do domínio de autenticação; o módulo não é feito para ser reaproveitado em outros projetos.
-- **Decisão em aberto (decidir antes da Parte 7.3): topologia front/API.** Cookie de sessão exige front e API no **mesmo site** (mesmo domínio, subdomínios do mesmo domínio ou atrás de um proxy reverso). Se o front puder ficar em domínio diferente, o cookie `SameSite=None` é frágil (Safari e Firefox bloqueiam cookie de terceiros) e a alternativa seria token no cabeçalho.
+- **Topologia (decidida na Parte 7.3): mesma origem.** Um proxy reverso serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (o código não tem prefixo). Em desenvolvimento, o proxy do Vite faz o mesmo. **Sem CORS.** Subdomínios e domínios separados não são suportados: são outra origem para o navegador, que exigiria CORS (e, em domínios separados, o cookie de sessão nem seria enviado).
+- **Contrato do login (Parte 7.3):**
+  - `POST /auth/login` (corpo `{"username","password"}`): 204 com `Set-Cookie`. Usuário ou senha errados, campo ausente, nulo, vazio ou grande demais, e sistema ainda sem administrador: o mesmo **401** "Usuário ou senha incorretos.", e conta tentativa. JSON ilegível ou sem corpo: 400 (415 e 405 para tipo e método), sem contar. Bloqueado: **429** com `Retry-After`.
+  - `POST /auth/logout`: sempre 204, com ou sem sessão; invalida a sessão no servidor.
+  - O usuário é normalizado (`UsernamePolicy`); a senha só passa pela normalização NFC. Usuário inexistente confere a senha contra um hash falso, para o tempo não revelar a diferença.
+- **Limite do login (Parte 7.3):** só **por endereço de origem**, porque com uma conta só um limite por conta ou global deixaria um estranho trancar o administrador. 5 erros bloqueiam por 1 minuto, dobrando até 15; login certo zera o endereço; tentativa durante o bloqueio não conta nem estende; IPv6 é agrupado por /64. Em memória, com teto de 10.000 endereços: endereço bloqueado nunca é descartado, e com o teto cheio de bloqueados um endereço novo é conferido sem ser contado. **Limitações conscientes:** quem divide o endereço com o atacante espera o bloqueio; ataque de muitos endereços não tem teto total (a senha mínima de 15 caracteres é a defesa).
+  - Atrás do proxy, `APP_TRUSTED_PROXIES` diz de quem aceitar `X-Forwarded-For`; sem ela o cabeçalho é ignorado. Mal configurada, todos parecem o mesmo endereço (o limite vira global) ou o atacante forja o seu.
+- **Sessão (Parte 7.3):** no servidor, em memória. Expira com 30 minutos de inatividade ou 8 horas desde o login. O login sempre cria uma sessão nova (contra fixação). Várias sessões ao mesmo tempo são permitidas.
+- **Cookie (Parte 7.3):** `donor_registry_session`, `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` por padrão (desligado só em `dev` e `test`, que usam HTTP local).
+- **CSRF** e proteção das rotas: Parte 7.4. Na 7.3 o Spring Security libera tudo.
+- **Firewall do Spring Security (diferença conhecida, decidida na Parte 7.3):** URLs com `;`, `//`, `..` ou `%25` e métodos incomuns (como `PROPFIND`) recebem **400 antes do controller**. O corpo desse 400 não tem o formato do projeto (não traz `message`). Nenhum cliente normal envia essas URLs, e o firewall protege as regras de rota da Parte 7.4 contra truques de caminho. Não afrouxar.
 - **Primeiro uso:** criar o administrador (usuário e senha escolhidos) **ou** restaurar um backup.
 - ~~**Segredo do JWT gerado na primeira execução**, guardado em arquivo local (fora do repositório e fora do backup).~~ Substituído pela decisão de sessão: não existe segredo de JWT.
 - **Código de recuperação** gerado no primeiro uso, mostrado uma vez e guardado só como hash.
@@ -299,7 +309,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - [ ] ~~Segredo do JWT e senha do banco aleatórios por instalação.~~ Substituído pela decisão de sessão (não há segredo de JWT).
 - [ ] Senha do banco aleatória por instalação.
 - [ ] Sem senha padrão do administrador.
-- [ ] CORS restrito à origem do front.
+- [ ] ~~CORS restrito à origem do front.~~ Substituído: front e API na mesma origem, sem CORS (ver seção 4, Autenticação).
 - [ ] Backup criptografado; CSV com aviso de dados pessoais.
 - [ ] Código de configuração no primeiro uso (exigido na API, contador único de tentativas) e HTTPS quando hospedado.
 - [ ] Logo e contato fora do código; dados de exemplo todos fictícios.
@@ -354,7 +364,7 @@ Notas:
 
 - **Licença:** MIT, já no `LICENSE`. Falta preencher `<licenses>` no `pom.xml` e decidir o que entra no README sobre dados pessoais: o projeto trata CPF e tipo sanguíneo.
 - ~~**Autenticação:** JWT ou sessão (decidir ao chegar na etapa).~~ Substituído: decidido por sessão com cookie.
-- **Topologia front/API** (mesmo site ou domínios diferentes): decidir antes da Parte 7.3; ver seção 4, Autenticação.
+- ~~**Topologia front/API** (mesmo site ou domínios diferentes): decidir antes da Parte 7.3.~~ Substituído: mesma origem, ver seção 4, Autenticação.
 - **Formato do código de recuperação** (caracteres ou palavras em português): decidir na etapa de autenticação; ver "Decisão adiada" na seção 9. Qualquer lista de palavras precisa ser livre.
 - **Tipo de merge** (squash ou merge commit) e comportamento do release-please nas versões `0.x`: decidir na Parte 8.
 - **Testcontainers** (testar contra PostgreSQL real em vez de só H2): decidir depois da Parte 5.
