@@ -39,6 +39,20 @@ public abstract class LoginServerTestSupport extends LoginApiTestSupport {
 		return send(builder);
 	}
 
+	/** The headers of a GET without login (first use status is public). */
+	protected HttpResponse<String> httpGetPublic(String path) throws Exception {
+		return send(request(path));
+	}
+
+	/** GET with the cookie of a login ("name=value"), or without any cookie when it is null. */
+	protected HttpResponse<String> httpGet(String path, String cookie) throws Exception {
+		HttpRequest.Builder builder = request(path);
+		if (cookie != null) {
+			builder.header("Cookie", cookie);
+		}
+		return send(builder);
+	}
+
 	protected void httpLogout(String cookie) throws Exception {
 		send(request("/auth/logout").header("Cookie", cookie).POST(HttpRequest.BodyPublishers.noBody()));
 	}
