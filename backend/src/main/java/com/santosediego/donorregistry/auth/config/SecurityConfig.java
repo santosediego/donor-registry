@@ -14,10 +14,16 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter;
+import org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter.XFrameOptionsMode;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatchers;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
@@ -53,6 +59,7 @@ public class SecurityConfig {
 	SecurityFilterChain securityFilterChain(HttpSecurity http, LoginSessions sessions,
 			SecurityContextRepository contexts,
 			@Value("${server.servlet.session.cookie.secure}") boolean cookieSecure,
+			@Value("${spring.h2.console.enabled:false}") boolean h2Console,
 			@Qualifier("handlerExceptionResolver") ObjectProvider<HandlerExceptionResolver> errors) throws Exception {
 		http.authorizeHttpRequests(requests -> requests
 				// Spring Boot's own error forward (/error) must not turn a real error into a 401
@@ -72,7 +79,9 @@ public class SecurityConfig {
 				// need it; GET never does. The public routes are called without a session: no CSRF there.
 				.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens(cookieSecure))
 						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-						.ignoringRequestMatchers(PUBLIC_ROUTES.toArray(RequestMatcher[]::new)))
+						.ignoringRequestMatchers(PUBLIC_ROUTES.toArray(RequestMatcher[]::new))
+						// The H2 console (profile test only) has its own forms, which know nothing of our token
+						.ignoringRequestMatchers(h2ConsolePath(h2Console)))
 				.addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
 				// The API answers JSON: no login page, no browser password prompt
 				.formLogin(AbstractHttpConfigurer::disable)
@@ -81,9 +90,28 @@ public class SecurityConfig {
 				.logout(AbstractHttpConfigurer::disable)
 				// Would create sessions to remember requests before a login page
 				.requestCache(AbstractHttpConfigurer::disable)
-				// Would change every response and stop the H2 console frames (test profile)
-				.headers(AbstractHttpConfigurer::disable);
+				// Defaults kept: nosniff and Cache-Control no-store (CPF and blood type must not be cached).
+				// Added below: the framing ban, Referrer-Policy and a CSP for a JSON-only API.
+				.headers(headers -> {
+					RequestMatcher console = h2ConsolePath(h2Console);
+					headers.frameOptions(frame -> frame.disable())
+							.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
+							// Only means something over HTTPS: Spring Security sends it for secure requests only
+							.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(false))
+							// The H2 console is made of frames and scripts: the strict ones do not apply to it
+							.addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(console,
+									new XFrameOptionsHeaderWriter(XFrameOptionsMode.SAMEORIGIN)))
+							.addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(RequestMatchers.not(console),
+									new XFrameOptionsHeaderWriter(XFrameOptionsMode.DENY)))
+							.addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(RequestMatchers.not(console),
+									new ContentSecurityPolicyHeaderWriter("default-src 'none'; frame-ancestors 'none'")));
+				});
 		return http.build();
+	}
+
+	// The H2 console only exists with spring.h2.console.enabled=true (profile test); otherwise nothing matches
+	private static RequestMatcher h2ConsolePath(boolean enabled) {
+		return enabled ? PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**") : request -> false;
 	}
 
 	// Not HttpOnly on purpose: the front script must read it. The session cookie stays HttpOnly.
