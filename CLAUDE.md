@@ -19,12 +19,12 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 
 ## Como trabalhamos
 
-- **Uma parte por vez.** Faça só o que o prompt pede, sem antecipar o que vem depois (nada de segurança, CSV, backup ou front "já que está aqui"). Terminou: abra o PR e pare.
+- **Uma parte por vez.** Faça só o que o prompt pede, sem antecipar o que vem depois (nada além do pedido: CSV, backup ou front "já que está aqui"). Terminou: abra o PR e pare.
 - **Antes de codar, apresente um plano curto** (arquivos que vai criar ou alterar, e por quê) e espere o ok do Diego.
 - **Commits pequenos**, um propósito cada, Conventional Commits em inglês com escopo: `feat(donor): add Donor entity`. Mantenha o trailer `Co-Authored-By`.
 - **Não misture** atualização de dependência com mudança de funcionalidade.
 - **Dependência nova: pergunte antes.** Só licença permissiva (MIT, Apache 2.0, BSD). Nada CC BY-NC, GPL, nem lista ou dicionário de terceiros embutido. Não usamos Lombok nem MapStruct.
-- **Testes:** padrão AAA (Arrange, Act, Assert), nome que descreve o comportamento. Entram na parte dedicada a eles, depois do CRUD; até lá, o critério é compilar e subir sem erro.
+- **Testes:** padrão AAA (Arrange, Act, Assert), nome que descreve o comportamento. Entram na mesma parte da funcionalidade que testam.
 - **Descrição do PR em português**, com: o que mudou, por quê, alternativa descartada (se houve), como testar e o que ficou de fora de propósito.
   - Na seção "Exercício de quebrar o código" do PR, a tabela segue o modelo da mesma seção do PR #19 (só essa tabela, não o resto da descrição). Nomes de arquivos, classes e métodos aparecem completos, sem siglas (nunca abreviar `FirstUseService` para FUS). Mantenha as crases e a mudança concreta na coluna "Alteração". A coluna 'Deve falhar' lista todos os testes que falharam com a suíte completa, com [N casos] quando um método falhar mais de uma vez, como no PR #19.
   - Para gravar ou corrigir a descrição de um PR use `gh api -X PATCH repos/<dono>/<repo>/pulls/<n> -F body=@arquivo.md`, porque `gh pr edit` falha neste repositório (API antiga de "Projects classic").

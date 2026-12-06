@@ -31,4 +31,19 @@ class SessionCookieProdProfileTest extends LoginServerTestSupport {
 				.contains("Path=/", "HttpOnly", "SameSite=Strict")
 				.contains("Secure");
 	}
+
+	@Test
+	@DisplayName("Dado o perfil prod, quando o servidor entrega o cookie do token CSRF, então tem SameSite=Strict, Secure e não tem HttpOnly")
+	void csrfCookieAttributes() throws Exception {
+		// Arrange
+		String route = "/setup/status";
+
+		// Act
+		HttpResponse<String> response = httpGetPublic(route);
+
+		// Assert
+		assertThat(response.headers().firstValue("Set-Cookie")).get().asString().startsWith("XSRF-TOKEN=")
+				.contains("Path=/", "SameSite=Strict", "Secure")
+				.doesNotContain("HttpOnly");
+	}
 }
