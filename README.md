@@ -62,6 +62,8 @@ APP_PROFILE=test ./mvnw spring-boot:run
 
 A API sobe em `http://localhost:8080`.
 
+**O perfil `test` é para demonstração local, não para hospedar.** Só ele tem o console do H2 (`/h2-console`), e mesmo assim ele fica atrás do login do sistema: sem login, recebe 401; o console ainda pede o login do próprio banco. Nos perfis `dev` e `prod` o console não existe.
+
 ### Modo desenvolvimento (PostgreSQL)
 
 Usa o perfil `dev`. A aplicação exige:
