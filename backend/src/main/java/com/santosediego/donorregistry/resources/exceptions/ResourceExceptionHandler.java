@@ -18,6 +18,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidCredentialsException;
+import com.santosediego.donorregistry.auth.services.exceptions.InvalidCsrfTokenException;
 import com.santosediego.donorregistry.auth.services.exceptions.LoginBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.NotAuthenticatedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
@@ -88,6 +89,13 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(NotAuthenticatedException.class)
 	public ResponseEntity<StandardError> notAuthenticated(NotAuthenticatedException e, HttpServletRequest request) {
 		return build(HttpStatus.UNAUTHORIZED, "Não autorizado", "Autenticação necessária.", request);
+	}
+
+	// A request that changes data without a valid CSRF token
+	@ExceptionHandler(InvalidCsrfTokenException.class)
+	public ResponseEntity<StandardError> invalidCsrfToken(InvalidCsrfTokenException e, HttpServletRequest request) {
+		return build(HttpStatus.FORBIDDEN, "Acesso negado",
+				"Requisição recusada: token de segurança ausente ou inválido.", request);
 	}
 
 	@ExceptionHandler(LoginBlockedException.class)
