@@ -33,14 +33,14 @@ class LoginServerTest extends LoginServerTestSupport {
 	void cookieIsUselessAfterLogout() throws Exception {
 		// Arrange
 		String cookie = cookieOf(httpLogin(password));
-		String before = who(cookie);
+		int before = protectedRouteStatus(cookie);
 
 		// Act
 		httpLogout(cookie);
 
 		// Assert
-		assertThat(before).isEqualTo("account " + adminId);
-		assertThat(who(cookie)).isEqualTo("nobody");
+		assertThat(before).isEqualTo(200);
+		assertThat(protectedRouteStatus(cookie)).isEqualTo(401);
 	}
 
 	@Test
@@ -54,8 +54,8 @@ class LoginServerTest extends LoginServerTestSupport {
 
 		// Assert
 		assertThat(renewed).isNotEqualTo(old);
-		assertThat(who(old)).isEqualTo("nobody");
-		assertThat(who(renewed)).isEqualTo("account " + adminId);
+		assertThat(protectedRouteStatus(old)).isEqualTo(401);
+		assertThat(protectedRouteStatus(renewed)).isEqualTo(200);
 	}
 
 	@Test

@@ -11,9 +11,9 @@ import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.ActiveProfiles;
+
+import com.santosediego.donorregistry.support.LoginServerTestSupport;
 
 /**
  * LIST-18. The "malformed parameter" error is raised by Tomcat when it reads the query string, and MockMvc
@@ -21,9 +21,7 @@ import org.springframework.test.context.ActiveProfiles;
  * socket: ordinary HTTP clients refuse to build a URL with a lone "%".
  * It does not read or change donors, so it does not need the seeds.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
-class DonorResourceMalformedParamTest {
+class DonorResourceMalformedParamTest extends LoginServerTestSupport {
 
 	@LocalServerPort
 	private int port;
@@ -33,10 +31,11 @@ class DonorResourceMalformedParamTest {
 	@DisplayName("LIST-18: Dado um parâmetro com % solto enviado cru ao servidor real, quando faço GET /donors, então devolve 400 com a mensagem de parâmetro mal codificado")
 	void looseSignInQueryReturnsBadRequest(String target) throws Exception {
 		// Arrange
+		String cookie = cookieOf(httpLogin(password));
 		Instant before = Instant.now();
 
 		// Act
-		String response = sendRaw(target);
+		String response = sendRaw(target, cookie);
 		Instant after = Instant.now();
 
 		// Assert
@@ -47,9 +46,9 @@ class DonorResourceMalformedParamTest {
 	}
 
 	// HTTP/1.0: the server closes the connection after the answer (we read until the end) and sends no chunked body
-	private String sendRaw(String target) throws IOException {
+	private String sendRaw(String target, String cookie) throws IOException {
 		try (Socket socket = new Socket("localhost", port)) {
-			socket.getOutputStream().write(("GET " + target + " HTTP/1.0\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+			socket.getOutputStream().write(("GET " + target + " HTTP/1.0\r\nCookie: " + cookie + "\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
 			socket.getOutputStream().flush();
 			return new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
 		}
