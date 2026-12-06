@@ -19,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidCredentialsException;
 import com.santosediego.donorregistry.auth.services.exceptions.LoginBlockedException;
+import com.santosediego.donorregistry.auth.services.exceptions.NotAuthenticatedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
@@ -81,6 +82,12 @@ public class ResourceExceptionHandler {
 	public ResponseEntity<StandardError> invalidCredentials(InvalidCredentialsException e,
 			HttpServletRequest request) {
 		return build(HttpStatus.UNAUTHORIZED, "Não autorizado", "Usuário ou senha incorretos.", request);
+	}
+
+	// Protected route without a valid login. Same answer whatever the reason (no cookie, expired, ended)
+	@ExceptionHandler(NotAuthenticatedException.class)
+	public ResponseEntity<StandardError> notAuthenticated(NotAuthenticatedException e, HttpServletRequest request) {
+		return build(HttpStatus.UNAUTHORIZED, "Não autorizado", "Autenticação necessária.", request);
 	}
 
 	@ExceptionHandler(LoginBlockedException.class)
