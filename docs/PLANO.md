@@ -84,6 +84,7 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
   - Atrás do proxy, `APP_TRUSTED_PROXIES` diz de quem aceitar `X-Forwarded-For`; sem ela o cabeçalho é ignorado. Mal configurada, todos parecem o mesmo endereço (o limite vira global) ou o atacante forja o seu.
 - **Sessão (Parte 7.3):** no servidor, em memória. Expira com 30 minutos de inatividade ou 8 horas desde o login. O login sempre cria uma sessão nova (contra fixação). Várias sessões ao mesmo tempo são permitidas.
 - **Cookie (Parte 7.3):** `donor_registry_session`, `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` por padrão (desligado só em `dev` e `test`, que usam HTTP local).
+- **Sem endpoint do usuário logado:** a API não tem rota para consultar quem está logado, e o front **não mostra nome nem rótulo de perfil** (nem a palavra "Admin"), só o botão "Sair". O protótipo em `docs/design` mostra "Admin" e será ajustado na parte do front.
 - **CSRF** e proteção das rotas: Parte 7.4. Na 7.3 o Spring Security libera tudo.
 - **Firewall do Spring Security (diferença conhecida, decidida na Parte 7.3):** URLs com `;`, `//`, `..` ou `%25` e métodos incomuns (como `PROPFIND`) recebem **400 antes do controller**. O corpo desse 400 não tem o formato do projeto (não traz `message`). Nenhum cliente normal envia essas URLs, e o firewall protege as regras de rota da Parte 7.4 contra truques de caminho. Não afrouxar.
 - **Primeiro uso:** criar o administrador (usuário e senha escolhidos) **ou** restaurar um backup.

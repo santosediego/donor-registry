@@ -51,7 +51,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - [x] **7.1 Usuário:** tabela, entidade, senha com hash e restrição de administrador único. Sem endpoint, sem login, sem Spring Security ativo.
   - [x] **7.2a Primeiro uso: código de configuração:** geração, arquivo, log de inicialização e limite de tentativas. Sem endpoint.
   - [x] **7.2b Primeiro uso: administrador:** endpoints de primeiro uso, criação do administrador, fechamento (404) depois do primeiro administrador e teste de corrida.
-  - [ ] **7.3 Login:** login, logout, sessão e limite de tentativas.
+  - [x] **7.3 Login:** login, logout, sessão e limite de tentativas.
   - [ ] **7.4 Acessos:** proteção das rotas (logado entra, não logado recebe 401), CSRF e adaptação dos testes anteriores (que passam a receber 401 sem login).
   - [ ] **7.5 Recuperação de senha:** código de recuperação, alterar senha e comando de redefinição.
 - [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decidir aqui o tipo de merge (squash ou merge commit) e o comportamento nas versões `0.x`.
@@ -72,3 +72,5 @@ A ordem das mensagens em `errors` (erro de validação) não é estável.
 Extrair um repositório template (base Spring Boot) depois da Parte 8.
 
 CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fixadas por SHA e o Bouncy Castle são atualizados à mão). As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).
+
+Cookie `Secure`: na etapa de Docker, uma variável própria (por exemplo `APP_COOKIE_SECURE`, padrão `true`) para quem roda numa rede interna sem HTTPS, documentada no `.env.example` e no README com o aviso dos dois lados (com `true` sem HTTPS o login "não pega"; com `false` só numa rede de confiança), e um `docker-compose` de uso local já configurado.
