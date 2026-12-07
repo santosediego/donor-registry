@@ -19,11 +19,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidCredentialsException;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidCsrfTokenException;
+import com.santosediego.donorregistry.auth.services.exceptions.InvalidNewPasswordException;
 import com.santosediego.donorregistry.auth.services.exceptions.LoginBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.NotAuthenticatedException;
+import com.santosediego.donorregistry.auth.services.exceptions.PasswordChangeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
+import com.santosediego.donorregistry.auth.services.exceptions.WrongCurrentPasswordException;
 import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
@@ -122,6 +125,33 @@ public class ResourceExceptionHandler {
 		e.getUsernameErrors().forEach(message -> err.addError("username", message));
 		e.getPasswordErrors().forEach(message -> err.addError("password", message));
 		return ResponseEntity.status(status).body(err);
+	}
+
+	// Password change (package auth). Not a 401: on a protected route the front reads 401 as "session expired"
+	@ExceptionHandler(WrongCurrentPasswordException.class)
+	public ResponseEntity<ValidationError> wrongCurrentPassword(WrongCurrentPasswordException e,
+			HttpServletRequest request) {
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		ValidationError err = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
+				"Há campos com valores inválidos.", request.getRequestURI());
+		err.addError("currentPassword", "Senha atual incorreta.");
+		return ResponseEntity.status(status).body(err);
+	}
+
+	@ExceptionHandler(InvalidNewPasswordException.class)
+	public ResponseEntity<ValidationError> invalidNewPassword(InvalidNewPasswordException e,
+			HttpServletRequest request) {
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		ValidationError err = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
+				"Há campos com valores inválidos.", request.getRequestURI());
+		e.getErrors().forEach(message -> err.addError("newPassword", message));
+		return ResponseEntity.status(status).body(err);
+	}
+
+	@ExceptionHandler(PasswordChangeBlockedException.class)
+	public ResponseEntity<StandardError> passwordChangeBlocked(PasswordChangeBlockedException e,
+			HttpServletRequest request) {
+		return tooManyAttempts(e.getRetryAfter(), request);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
