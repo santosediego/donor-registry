@@ -47,13 +47,15 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: cada cenário das partes 5.1 e 5.2 tem teste (a 5.3 fica fora, ver acima), e o Diego provou que cada teste falha quando o código é quebrado de propósito.
 - [x] **6. CI:** GitHub Actions rodando build e testes em todo PR, como verificação obrigatória na proteção das branches.
   - Pronto quando: um PR com teste quebrado fica bloqueado para merge.
-- [ ] **7. Autenticação:** um único administrador, sessão com cookie (decisões em `docs/PLANO.md`, seção "Autenticação"). Dividida em seis partes, cada uma com o seu PR e os seus testes junto.
+- [ ] **7. Autenticação:** um único administrador, sessão com cookie (decisões em `docs/PLANO.md`, seção "Autenticação"). Dividida em oito partes, cada uma com o seu PR e os seus testes junto.
   - [x] **7.1 Usuário:** tabela, entidade, senha com hash e restrição de administrador único. Sem endpoint, sem login, sem Spring Security ativo.
   - [x] **7.2a Primeiro uso: código de configuração:** geração, arquivo, log de inicialização e limite de tentativas. Sem endpoint.
   - [x] **7.2b Primeiro uso: administrador:** endpoints de primeiro uso, criação do administrador, fechamento (404) depois do primeiro administrador e teste de corrida.
   - [x] **7.3 Login:** login, logout, sessão e limite de tentativas.
-  - [ ] **7.4 Acessos:** proteção das rotas (logado entra, não logado recebe 401), CSRF e adaptação dos testes anteriores (que passam a receber 401 sem login).
-  - [ ] **7.5 Recuperação de senha:** código de recuperação, alterar senha e comando de redefinição.
+  - [x] **7.4 Acessos:** proteção das rotas (logado entra, não logado recebe 401), CSRF e adaptação dos testes anteriores (que passam a receber 401 sem login).
+  - [ ] **7.5a Alterar senha:** alterar a senha logado e encerrar as outras sessões.
+  - [ ] **7.5b Código de recuperação:** gerado com o administrador, mostrado uma vez, redefinir a senha pelo código.
+  - [ ] **7.5c Comando de redefinição:** comando no terminal do servidor e README final da autenticação.
 - [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decidir aqui o tipo de merge (squash ou merge commit) e o comportamento nas versões `0.x`.
   - Pronto quando: um PR de release é aberto, e ao ser mergeado cria a tag, o changelog e o release (primeiro alvo: `0.1.0`).
 
