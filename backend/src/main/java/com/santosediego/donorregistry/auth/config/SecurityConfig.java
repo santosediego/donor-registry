@@ -30,6 +30,7 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 
 import com.santosediego.donorregistry.auth.services.LoginSessions;
+import com.santosediego.donorregistry.auth.services.SessionPasswordStamps;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidCsrfTokenException;
 import com.santosediego.donorregistry.auth.services.exceptions.NotAuthenticatedException;
 
@@ -56,7 +57,7 @@ public class SecurityConfig {
 			PathPatternRequestMatcher.withDefaults().matcher("/auth/logout"));
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, LoginSessions sessions,
+	SecurityFilterChain securityFilterChain(HttpSecurity http, LoginSessions sessions, SessionPasswordStamps stamps,
 			SecurityContextRepository contexts,
 			@Value("${server.servlet.session.cookie.secure}") boolean cookieSecure,
 			@Value("${spring.h2.console.enabled:false}") boolean h2Console,
@@ -74,6 +75,8 @@ public class SecurityConfig {
 								response, null, new NotAuthenticatedException())))
 				.securityContext(context -> context.securityContextRepository(contexts))
 				.addFilterBefore(new SessionExpiryFilter(sessions), SecurityContextHolderFilter.class)
+				// A session opened with a password that has since changed ends here, before it is read
+				.addFilterAfter(new PasswordStampFilter(stamps), SessionExpiryFilter.class)
 				// The token lives in a cookie the front script can read (XSRF-TOKEN) and comes back in the
 				// X-XSRF-TOKEN header: a page of another site cannot read it. POST, PUT, PATCH and DELETE
 				// need it; GET never does. The public routes are called without a session: no CSRF there.
