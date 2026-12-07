@@ -1,7 +1,6 @@
 package com.santosediego.donorregistry.auth.resources;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,16 +31,20 @@ import com.santosediego.donorregistry.auth.entities.UserAccount;
 import com.santosediego.donorregistry.support.LoginApiTestSupport;
 import com.santosediego.donorregistry.support.TestPasswords;
 
+import jakarta.servlet.http.Cookie;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * POST /auth/password with real logins (H2, profile test). The 401 without login and the 403 without
  * a token for a request without login are already proved for every route by RouteInventoryTest.
+ * The CSRF token is typed by hand, as in CsrfApiTest: csrf() of Spring Security Test would replace
+ * the token repository of the context these classes share, and CsrfApiTest would then fail.
  */
 @ExtendWith(OutputCaptureExtension.class)
 class PasswordChangeApiTest extends LoginApiTestSupport {
 
 	private static final String PROTECTED_ROUTE = "/donors?size=1";
+	private static final String TOKEN = "token-de-teste";
 
 	@Autowired
 	private JsonMapper jsonMapper;
@@ -61,7 +64,8 @@ class PasswordChangeApiTest extends LoginApiTestSupport {
 
 	private ResultActions change(MockHttpSession session, String currentPassword, String newPassword)
 			throws Exception {
-		return mockMvc.perform(changeRequest(session, currentPassword, newPassword).with(csrf()));
+		return mockMvc.perform(changeRequest(session, currentPassword, newPassword)
+				.cookie(new Cookie("XSRF-TOKEN", TOKEN)).header("X-XSRF-TOKEN", TOKEN));
 	}
 
 	private String storedHash() {
