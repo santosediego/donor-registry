@@ -35,6 +35,10 @@ public class UserAccount implements Serializable {
 	@Column(name = "password_hash", nullable = false, length = 255)
 	private String passwordHash;
 
+	// Never the recovery code itself, see RecoveryCode. Null for an administrator created before it existed
+	@Column(name = "recovery_code_hash", length = 255)
+	private String recoveryCodeHash;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -74,6 +78,14 @@ public class UserAccount implements Serializable {
 
 	public void setPasswordHash(String passwordHash) {
 		this.passwordHash = passwordHash;
+	}
+
+	public String getRecoveryCodeHash() {
+		return recoveryCodeHash;
+	}
+
+	public void setRecoveryCodeHash(String recoveryCodeHash) {
+		this.recoveryCodeHash = recoveryCodeHash;
 	}
 
 	public Instant getCreatedAt() {
@@ -119,7 +131,7 @@ public class UserAccount implements Serializable {
 		return Objects.equals(id, other.id);
 	}
 
-	// Only the id: never the username or the password hash (this text may end up in logs)
+	// Only the id: never the username, the password hash or the recovery code hash (this text may end up in logs)
 	@Override
 	public String toString() {
 		return "UserAccount[id=" + id + "]";

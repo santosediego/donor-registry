@@ -1,0 +1,15 @@
+databaseChangeLog:
+  # No context: this column exists in every profile, prod included.
+  # Nullable on purpose: an administrator created before this column has no recovery code (the
+  # way out for it is the administrator reset command), and the accounts the tests build with
+  # UserAccountFactory need none. The application always fills it when it creates the administrator.
+  - changeSet:
+      id: 006-add-recovery-code-hash
+      author: santosediego
+      changes:
+        - addColumn:
+            tableName: tb_user_account
+            columns:
+              - column:
+                  name: recovery_code_hash
+                  type: VARCHAR(255)

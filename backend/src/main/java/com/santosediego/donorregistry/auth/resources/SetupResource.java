@@ -41,7 +41,10 @@ public class SetupResource {
 
 	@PostMapping("/admin")
 	public ResponseEntity<AdminCreatedDTO> createAdministrator(@RequestBody SetupAdminRequest request) {
-		Long id = service.createAdministrator(request.getSetupCode(), request.getUsername(), request.getPassword());
-		return ResponseEntity.status(201).body(new AdminCreatedDTO(id));
+		FirstUseService.CreatedAdministrator created = service.createAdministrator(request.getSetupCode(),
+				request.getUsername(), request.getPassword());
+		// The only time the recovery code is shown; the response is no-store, like every API response
+		return ResponseEntity.status(201)
+				.body(new AdminCreatedDTO(created.id(), created.recoveryCode().formatted()));
 	}
 }

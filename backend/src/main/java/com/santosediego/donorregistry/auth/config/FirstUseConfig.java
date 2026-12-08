@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import com.santosediego.donorregistry.auth.repositories.UserAccountRepository;
 import com.santosediego.donorregistry.auth.services.FirstUseService;
 import com.santosediego.donorregistry.auth.services.PasswordHasher;
+import com.santosediego.donorregistry.auth.services.RecoveryCodeGenerator;
 import com.santosediego.donorregistry.auth.services.SetupCodeFile;
 import com.santosediego.donorregistry.auth.services.SetupCodeVerifier;
 import com.santosediego.donorregistry.auth.services.UserAccountFactory;
@@ -25,8 +26,13 @@ public class FirstUseConfig {
 	}
 
 	@Bean
+	RecoveryCodeGenerator recoveryCodeGenerator() {
+		return new RecoveryCodeGenerator();
+	}
+
+	@Bean
 	FirstUseService firstUseService(UserAccountRepository accounts, SetupCodeVerifier verifier, SetupCodeFile file,
-			UserAccountFactory factory) {
-		return new FirstUseService(accounts, verifier, file, factory);
+			UserAccountFactory factory, RecoveryCodeGenerator recoveryCodes, PasswordHasher passwordHasher) {
+		return new FirstUseService(accounts, verifier, file, factory, recoveryCodes, passwordHasher);
 	}
 }

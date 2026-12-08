@@ -24,13 +24,21 @@ public class FirstUseService {
 	private final SetupCodeVerifier verifier;
 	private final SetupCodeFile file;
 	private final UserAccountFactory factory;
+	private final RecoveryCodeGenerator recoveryCodes;
+	private final PasswordHasher hasher;
 
 	public FirstUseService(UserAccountRepository accounts, SetupCodeVerifier verifier, SetupCodeFile file,
-			UserAccountFactory factory) {
+			UserAccountFactory factory, RecoveryCodeGenerator recoveryCodes, PasswordHasher hasher) {
 		this.accounts = accounts;
 		this.verifier = verifier;
 		this.file = file;
 		this.factory = factory;
+		this.recoveryCodes = recoveryCodes;
+		this.hasher = hasher;
+	}
+
+	/** The created administrator and its recovery code, to be shown once. RecoveryCode hides itself in toString. */
+	public record CreatedAdministrator(Long id, RecoveryCode recoveryCode) {
 	}
 
 	/** True while there is no administrator. Does not count as an attempt and does not log. */
@@ -47,15 +55,18 @@ public class FirstUseService {
 	/**
 	 * Creates the administrator and ends the first use. The order matters: the code is checked first
 	 * and alone; the username and password rules only run after it is accepted, and a rule failure
-	 * is not a wrong attempt and does not use the code up.
+	 * is not a wrong attempt and does not use the code up. The recovery code is born with the account:
+	 * its hash goes in the same row, in the same insert.
 	 */
-	public Long createAdministrator(String typedCode, String username, String password) {
+	public CreatedAdministrator createAdministrator(String typedCode, String username, String password) {
 		requireOpen();
 		requireRightCode(typedCode);
 		UserAccount account = factory.newAccount(username, password); // may throw InvalidAccountDataException
+		RecoveryCode recoveryCode = recoveryCodes.next();
+		account.setRecoveryCodeHash(hasher.hash(recoveryCode.secret()));
 		Long id = save(account);
 		finishSetup(id);
-		return id;
+		return new CreatedAdministrator(id, recoveryCode);
 	}
 
 	private void requireOpen() {
