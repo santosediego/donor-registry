@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.santosediego.donorregistry.auth.dto.LoginRequest;
 import com.santosediego.donorregistry.auth.services.LoginService;
 import com.santosediego.donorregistry.auth.services.LoginSessions;
+import com.santosediego.donorregistry.auth.services.SessionPasswordStamps;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,14 +26,16 @@ public class AuthResource {
 
 	private final LoginService service;
 	private final LoginSessions sessions;
+	private final SessionPasswordStamps stamps;
 	private final String cookieName;
 	private final boolean cookieSecure;
 
-	public AuthResource(LoginService service, LoginSessions sessions,
+	public AuthResource(LoginService service, LoginSessions sessions, SessionPasswordStamps stamps,
 			@Value("${server.servlet.session.cookie.name}") String cookieName,
 			@Value("${server.servlet.session.cookie.secure}") boolean cookieSecure) {
 		this.service = service;
 		this.sessions = sessions;
+		this.stamps = stamps;
 		this.cookieName = cookieName;
 		this.cookieSecure = cookieSecure;
 	}
@@ -42,6 +45,7 @@ public class AuthResource {
 			HttpServletResponse response) {
 		Long accountId = service.authenticate(request.getRemoteAddr(), body.getUsername(), body.getPassword());
 		sessions.start(accountId, request, response);
+		stamps.record(request, accountId);
 		return ResponseEntity.noContent().build();
 	}
 
