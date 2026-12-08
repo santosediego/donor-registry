@@ -78,6 +78,7 @@ class SetupAdminApiTest extends FirstUseApiTestSupport {
 		assertThat(JsonPath.<Number>read(body, "$.id").longValue()).isEqualTo(account.getId());
 		// K-4: the recovery code is shown here, once; the database keeps only its hash
 		String recoveryCode = JsonPath.read(body, "$.recoveryCode");
+		assertThat(result.andReturn().getResponse().getHeader("Cache-Control")).contains("no-store");
 		assertThat(recoveryCode).matches("[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}");
 		assertThat(account.getRecoveryCodeHash()).isNotNull().doesNotContain(recoveryCode)
 				.doesNotContain(recoveryCode.replace("-", ""));

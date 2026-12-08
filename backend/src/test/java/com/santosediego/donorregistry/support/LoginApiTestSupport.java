@@ -27,13 +27,14 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import com.santosediego.donorregistry.auth.repositories.UserAccountRepository;
 import com.santosediego.donorregistry.auth.services.LoginAttemptLimiter;
 import com.santosediego.donorregistry.auth.services.LoginSessions;
+import com.santosediego.donorregistry.auth.services.RecoveryAttemptLimiter;
 import com.santosediego.donorregistry.auth.services.UserAccountFactory;
 
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Base for the login tests: real application, H2 (profile test), real commits.
- * - the limiter and the sessions use a clock the test controls;
+ * - the limiters (login and recovery code) and the sessions use a clock the test controls;
  * - each test creates its own administrator and deletes it afterwards (the H2 is shared);
  * - each request comes from an address no other test uses, so no counter is shared.
  */
@@ -69,6 +70,12 @@ public abstract class LoginApiTestSupport {
 		@Primary
 		LoginAttemptLimiter testLoginAttemptLimiter() {
 			return new LoginAttemptLimiter(CLOCK);
+		}
+
+		@Bean
+		@Primary
+		RecoveryAttemptLimiter testRecoveryAttemptLimiter() {
+			return new RecoveryAttemptLimiter(CLOCK);
 		}
 
 		@Bean
