@@ -79,6 +79,7 @@ Rode a partir de `backend/`. Use o Maven Wrapper (`./mvnw`, ou `mvnw.cmd` no Win
 - Testes do backend: `./mvnw test`
 - Subir o backend em dev: `./mvnw spring-boot:run` (PostgreSQL local; exige `backend/.env` preenchido a partir do `.env.example`, com `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`)
 - Subir para demonstração, sem PostgreSQL: `APP_PROFILE=test ./mvnw spring-boot:run` (H2 em memória, porta 8080, console em `/h2-console`, que exige o login do sistema)
+- Comando de redefinição do administrador (perdeu a senha e o código; a senha é pedida no terminal, nunca como argumento): `java -jar target/donor-registry-<versão>.jar reset-admin`, com as mesmas variáveis de ambiente do servidor. Detalhes na seção "Perdi a senha" do `README.md`.
 - Build: `./mvnw clean package` (roda os testes e gera o jar em `backend/target/`)
 
 ## Antes de abrir o PR
