@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-seed-addresses.yaml
   - include:
       file: db/changelog/changes/005-create-user-account-table.yaml
+  - include:
+      file: db/changelog/changes/006-add-recovery-code-hash.yaml

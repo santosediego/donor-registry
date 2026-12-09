@@ -22,7 +22,9 @@ import com.santosediego.donorregistry.auth.services.exceptions.InvalidCsrfTokenE
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidNewPasswordException;
 import com.santosediego.donorregistry.auth.services.exceptions.LoginBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.NotAuthenticatedException;
+import com.santosediego.donorregistry.auth.services.exceptions.InvalidRecoveryCodeException;
 import com.santosediego.donorregistry.auth.services.exceptions.PasswordChangeBlockedException;
+import com.santosediego.donorregistry.auth.services.exceptions.RecoveryBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
@@ -151,6 +153,19 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(PasswordChangeBlockedException.class)
 	public ResponseEntity<StandardError> passwordChangeBlocked(PasswordChangeBlockedException e,
 			HttpServletRequest request) {
+		return tooManyAttempts(e.getRetryAfter(), request);
+	}
+
+	// Recovery code (package auth). One answer for wrong, malformed, missing, no administrator and
+	// already used. A 403, not a 401: the front reads 401 as "log in"
+	@ExceptionHandler(InvalidRecoveryCodeException.class)
+	public ResponseEntity<StandardError> invalidRecoveryCode(InvalidRecoveryCodeException e,
+			HttpServletRequest request) {
+		return build(HttpStatus.FORBIDDEN, "Código incorreto", "Código de recuperação inválido.", request);
+	}
+
+	@ExceptionHandler(RecoveryBlockedException.class)
+	public ResponseEntity<StandardError> recoveryBlocked(RecoveryBlockedException e, HttpServletRequest request) {
 		return tooManyAttempts(e.getRetryAfter(), request);
 	}
 

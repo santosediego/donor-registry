@@ -59,7 +59,7 @@ class SetupAdminApiTest extends FirstUseApiTestSupport {
 	}
 
 	@Test
-	@DisplayName("Dado o código certo e dados válidos, quando cria o administrador, então responde 201 só com o id e grava uma conta com o hash")
+	@DisplayName("Dado o código certo e dados válidos, quando cria o administrador, então responde 201 só com o id e o código de recuperação e grava uma conta com os hashes")
 	void createsTheAdministrator(CapturedOutput output) throws Exception {
 		// Arrange
 		String password = TestPasswords.next();
@@ -74,16 +74,24 @@ class SetupAdminApiTest extends FirstUseApiTestSupport {
 		List<UserAccount> saved = accounts.findAll();
 		assertThat(saved).hasSize(1);
 		UserAccount account = saved.get(0);
-		assertThat(JsonPath.<Map<String, Object>>read(body, "$")).containsOnlyKeys("id");
+		assertThat(JsonPath.<Map<String, Object>>read(body, "$")).containsOnlyKeys("id", "recoveryCode");
 		assertThat(JsonPath.<Number>read(body, "$.id").longValue()).isEqualTo(account.getId());
+		// K-4: the recovery code is shown here, once; the database keeps only its hash
+		String recoveryCode = JsonPath.read(body, "$.recoveryCode");
+		assertThat(result.andReturn().getResponse().getHeader("Cache-Control")).contains("no-store");
+		assertThat(recoveryCode).matches("[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}");
+		assertThat(account.getRecoveryCodeHash()).isNotNull().doesNotContain(recoveryCode)
+				.doesNotContain(recoveryCode.replace("-", ""));
+		assertThat(hasher.matches(recoveryCode.replace("-", ""), account.getRecoveryCodeHash())).isTrue();
 		assertThat(body).doesNotContain(password).doesNotContain(account.getPasswordHash())
-				.doesNotContain("admin.teste");
+				.doesNotContain(account.getRecoveryCodeHash()).doesNotContain("admin.teste");
 		assertThat(account.getUsername()).isEqualTo("admin.teste");
 		assertThat(account.getPasswordHash()).isNotEqualTo(password);
 		assertThat(hasher.matches(password, account.getPasswordHash())).isTrue();
 		assertThat(output.getAll()).contains("Administrator created (id=" + account.getId() + ")")
 				.doesNotContain(password).doesNotContain("admin.teste").doesNotContain(code)
-				.doesNotContain(TestSetupCodes.hyphenated(code));
+				.doesNotContain(TestSetupCodes.hyphenated(code)).doesNotContain(recoveryCode)
+				.doesNotContain(recoveryCode.replace("-", ""));
 	}
 
 	@Test
