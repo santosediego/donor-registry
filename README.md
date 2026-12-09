@@ -1,7 +1,7 @@
 # Registro de Doadores (Donor Registry)
 
 > A blood donor registry for donation days: register, search and look up donors through a REST API.
-> Work in progress: there is no published version yet, and no front end, authentication or report.
+> Work in progress: there is no published version yet, and no front end or report. The API already has first use setup, login and password recovery.
 > Built as an exercise in delegating development to an AI (Claude Code).
 
 Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores. Este projeto está **em desenvolvimento** e ainda não tem versão publicada.
@@ -12,13 +12,18 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **Já existe** (`backend/`, uma API REST em Spring Boot):
 
-- Cadastro de doador, com endereço opcional (`POST /donors`).
-- Consulta por id (`GET /donors/{id}`).
-- Listagem paginada com busca por nome, CPF e RG (`GET /donors`).
-- Atualização completa (`PUT /donors/{id}`) e exclusão definitiva (`DELETE /donors/{id}`).
-- Suíte de testes automatizados.
+- Cadastro de doador, com endereço opcional (`POST /donors`), consulta por id (`GET /donors/{id}`), listagem paginada com busca por nome, CPF e RG (`GET /donors`), atualização completa (`PUT /donors/{id}`) e exclusão definitiva (`DELETE /donors/{id}`).
+- **Primeiro uso protegido:** o administrador é criado com um código de configuração (`/setup/...`), e o sistema devolve um código de recuperação, mostrado uma vez.
+- **Login e logout** com sessão no servidor (em memória) e cookie, com limite de tentativas de login.
+- **Rotas protegidas:** sem login, a API devolve 401; escritas (`POST`, `PUT`, `DELETE`) exigem o token CSRF.
+- **Cabeçalhos de segurança** em toda resposta.
+- **Alterar a senha** logado (`POST /auth/password`), **redefinir a senha pelo código de recuperação** (`POST /auth/recovery`) e o **comando de redefinição do administrador** no terminal do servidor (ver "Perdi a senha").
+- Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
 
-**Ainda não existe** (ver o ROADMAP): autenticação, front-end, relatório, exportação em CSV, backup, integração contínua (CI), versionamento automatizado e distribuição com Docker.
+**Ainda não existe** (ver o ROADMAP): front-end, relatório, exportação em CSV, backup, versionamento automatizado, distribuição com Docker e 2FA.
+
+> [!WARNING]
+> A API ainda não tem versão publicada e a `0.x` é instável. Não a exponha na internet sem um proxy com HTTPS na frente (ver "Cookie de sessão e proxy").
 
 ## Dados fictícios
 
@@ -89,19 +94,64 @@ O Liquibase cria as tabelas e carrega os dados de exemplo na primeira execução
 
    Nenhuma das três variáveis tem valor padrão: se faltar alguma, a aplicação não sobe. As mesmas variáveis também podem ser definidas no ambiente, em vez do `.env`.
 
+   Variáveis opcionais (valem em qualquer perfil):
+
+   | Variável | Para que serve |
+   |----------|----------------|
+   | `APP_PROFILE` | Perfil do Spring: `dev` (padrão), `test` ou `prod` |
+   | `SETUP_CODE` | Código de configuração escolhido por você, 8 caracteres no formato `XXXX-XXXX` (sem 0, O, 1, I, L). Sem ele, o sistema gera um. Inválido: a aplicação não sobe |
+   | `APP_DATA_DIR` | Pasta de dados, onde fica o `setup-code.txt` (padrão: `data`, relativa a de onde a aplicação roda) |
+   | `APP_TRUSTED_PROXIES` | Endereços IP do proxy reverso, separados por vírgula. Só deles o sistema aceita o `X-Forwarded-For`, usado no limite de tentativas. Sem proxy, deixe vazia |
+
 2. Inicie a API:
 
    ```bash
    ./mvnw spring-boot:run
    ```
 
+### Cookie de sessão e proxy
+
+- **O cookie de sessão é `Secure` por padrão**, ou seja, só viaja por HTTPS. Os perfis `dev` e `test` o liberam para HTTP em `localhost`; o perfil `prod` **não**: rodar `prod` em `http://localhost` não mantém o login (o navegador e o `curl` descartam o cookie). Em produção, use HTTPS.
+- **Front e API ficam na mesma origem**, atrás de um proxy reverso que serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (a API não tem prefixo). Subdomínios ou domínios separados não são suportados (não há CORS).
+- Atrás de um proxy, defina `APP_TRUSTED_PROXIES`; sem ela, todos parecem vir do mesmo endereço e qualquer pessoa consegue bloquear o login do administrador.
+
 ### Exemplo de uso
 
-Com a API no ar, crie um doador. O CPF precisa ter dígitos verificadores válidos; o do exemplo é um CPF de teste válido.
+O fluxo completo, em modo demonstração (`APP_PROFILE=test ./mvnw spring-boot:run`, API em `http://localhost:8080`). Todos os comandos abaixo foram executados contra essa API.
+
+**1. Primeiro uso.** Sem administrador, a API gera um **código de configuração** e o mostra num quadro no log de inicialização (e no arquivo `data/setup-code.txt`, dentro da pasta de onde a aplicação roda). Leia-o de lá. Depois crie o administrador (a senha precisa de pelo menos 15 caracteres):
 
 ```bash
-curl -i -X POST http://localhost:8080/donors \
+curl -s http://localhost:8080/setup/status        # {"setupRequired":true}
+
+curl -s -X POST http://localhost:8080/setup/admin \
   -H 'Content-Type: application/json' \
+  -d '{"setupCode":"XXXX-XXXX","username":"admin","password":"uma senha longa de exemplo"}'
+```
+
+A resposta é `201` com `{"id":1,"recoveryCode":"XXXX-XXXX-XXXX-XXXX"}`. **Anote o código de recuperação agora: ele aparece só esta vez** e serve para redefinir a senha se você a perder. Depois disso o primeiro uso se fecha.
+
+**2. Login**, guardando o cookie de sessão no arquivo `cookies.txt` (resposta `204`):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -c cookies.txt -b cookies.txt -X POST http://localhost:8080/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"uma senha longa de exemplo"}'
+```
+
+**3. Um `GET` qualquer**, para a API entregar o cookie `XSRF-TOKEN`. Sem login, a API responde `401`:
+
+```bash
+curl -s -c cookies.txt -b cookies.txt 'http://localhost:8080/donors?search=ada'
+```
+
+**4. Criar um doador.** `POST`, `PUT` e `DELETE` exigem o cabeçalho `X-XSRF-TOKEN` com o valor do cookie `XSRF-TOKEN` (sem ele, `403`). O CPF precisa ter dígitos verificadores válidos; o do exemplo é um CPF de teste válido.
+
+```bash
+TOKEN=$(awk '$6=="XSRF-TOKEN"{print $7}' cookies.txt)
+
+curl -i -c cookies.txt -b cookies.txt -X POST http://localhost:8080/donors \
+  -H 'Content-Type: application/json' -H "X-XSRF-TOKEN: $TOKEN" \
   -d '{
     "name": "Ada Exemplo",
     "cpf": "52998224725",
@@ -112,13 +162,36 @@ curl -i -X POST http://localhost:8080/donors \
   }'
 ```
 
-A resposta é `201 Created`, com o doador no corpo e a URL do novo registro no cabeçalho `Location`. Para buscar:
+A resposta é `201 Created`, com o doador no corpo e a URL do novo registro no cabeçalho `Location`. Para buscar de novo (passo 3) e para sair:
 
 ```bash
-curl 'http://localhost:8080/donors?search=ada'
+curl -s -o /dev/null -w '%{http_code}\n' -c cookies.txt -b cookies.txt -X POST http://localhost:8080/auth/logout   # 204
 ```
 
 Os campos e as regras de validação estão na seção 7 do [`docs/PLANO.md`](docs/PLANO.md).
+
+### Perdi a senha
+
+Há três caminhos, do mais simples ao mais drástico:
+
+1. **Lembro a senha:** logado, `POST /auth/password` com `{"currentPassword":"...","newPassword":"..."}` (rota protegida, exige o token CSRF como no passo 4). As outras sessões abertas são encerradas.
+2. **Esqueci a senha, tenho o código de recuperação:** `POST /auth/recovery` com `{"recoveryCode":"XXXX-XXXX-XXXX-XXXX","newPassword":"..."}` (rota pública, sem login). A resposta traz um **código novo, mostrado uma vez**; o usado deixa de valer.
+3. **Perdi a senha e o código:** o **comando de redefinição do administrador**, rodado no terminal por quem administra o servidor. Ele **nunca existe como endpoint nem como botão**.
+
+O comando de redefinição pede a nova senha **no terminal, sem eco e duas vezes** (ela **nunca** vai como argumento), troca a senha, gera um **código de recuperação novo e o mostra uma vez, só no terminal** (não passa pelo log) e **não apaga doador nem configuração**. Recusa se não houver administrador e se o terminal não for interativo.
+
+```bash
+cd backend
+./mvnw -DskipTests package
+java -jar target/donor-registry-0.0.1-SNAPSHOT.jar reset-admin
+```
+
+Rode com as **mesmas variáveis de ambiente do servidor** (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_PROFILE`...), para falar com o mesmo banco (no modo demonstração, o H2 em memória é só do processo do servidor: o comando não o enxerga; use o PostgreSQL). O servidor **não precisa estar parado**: as sessões abertas morrem no pedido seguinte. Dois avisos:
+
+- Um bloqueio do limite de tentativas de login que já estivesse ativo no servidor continua (até 15 minutos), porque o comando não alcança a memória dele. Reiniciar o servidor também o zera.
+- Pensado para um operador e um administrador: se duas pessoas rodarem o comando ao mesmo tempo, vale a última gravação.
+
+**Com Docker (previsto, ainda não testado, depende da etapa de Docker):** `docker compose run --rm -it <serviço> reset-admin` (contêiner novo só para o comando) ou `docker compose exec -it <serviço> java -jar <jar> reset-admin` (dentro do contêiner do servidor). O `-it` é obrigatório: sem terminal o comando recusa. Esses comandos serão validados na etapa de Docker.
 
 ## Como rodar os testes
 
