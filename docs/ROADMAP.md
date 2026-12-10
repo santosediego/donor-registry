@@ -58,11 +58,17 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - [x] **7.5c Comando de redefinição:** comando no terminal do servidor e README final da autenticação.
 - [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decidir aqui o tipo de merge (squash ou merge commit) e o comportamento nas versões `0.x`.
   - **Antes da `0.1.0`: baseline do esquema do banco.** Juntar as migrações do Liquibase num esquema inicial único (o histórico começa limpo; quem tiver um banco de uma versão anterior precisa recriá-lo, e isso vai no README). Critério de ordem das colunas, decidido pelo Diego: **identificação primeiro, depois os dados da pessoa (os orgânicos, como tipo sanguíneo e peso, antes dos demais, como estado civil), e `created_at` e `updated_at` por último**; vale para todas as tabelas. A coluna `recovery_code_hash` continua **aceitando nulo**.
+  - Refactor opcional: mover o doador para um pacote próprio (`donor`), deixando `donor`, `auth` e `settings` como módulos irmãos; avaliar o custo antes (muda import em muitos arquivos, inclusive nos testes).
   - Pronto quando: um PR de release é aberto, e ao ser mergeado cria a tag, o changelog e o release (primeiro alvo: `0.1.0`).
+- [ ] **9. Configurações da entidade:** os dados da entidade que o relatório vai imprimir, como configuração e fora do código (decisões em `docs/PLANO.md`, seção "Configurações da entidade").
+  - [ ] **9a Nome, telefone e e-mail (backend):** tabela de linha única, `GET` e `PUT /settings`, no pacote `settings`. Pronto quando: o administrador logado lê e grava os três; sem login recebe 401; uma recusa não grava nada; nome e contato não vão para o log.
+  - [ ] **9b Logo:** envio, validação da imagem e armazenamento.
+
+**A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
 
 ## Backlog (ordem a definir depois da Parte 5)
 
-Configurações da entidade e logo, CSV, relatório, backup, 2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`), distribuição com Docker (na etapa de Docker, **validar os comandos `docker compose run --rm -it ... reset-admin` e `docker compose exec -it ... reset-admin` do README**, hoje descritos como previstos e não testados). Endpoint de relatório com endereço completo e "selecionar todos os resultados da busca" (tela de seleção). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+CSV, relatório, backup, 2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`), distribuição com Docker (na etapa de Docker, **validar os comandos `docker compose run --rm -it ... reset-admin` e `docker compose exec -it ... reset-admin` do README**, hoje descritos como previstos e não testados). Endpoint de relatório com endereço completo e "selecionar todos os resultados da busca" (tela de seleção). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 Pendência: decidir a remoção do `spring-boot-h2console` do `pom.xml` (a Parte 4 já fechou).
 
