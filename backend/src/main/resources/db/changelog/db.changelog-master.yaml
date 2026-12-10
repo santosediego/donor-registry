@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/changes/005-create-user-account-table.yaml
   - include:
       file: db/changelog/changes/006-add-recovery-code-hash.yaml
+  - include:
+      file: db/changelog/changes/007-create-entity-settings-table.yaml

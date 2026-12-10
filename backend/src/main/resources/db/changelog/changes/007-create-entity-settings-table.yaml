@@ -1,0 +1,55 @@
+databaseChangeLog:
+  # No context: this table exists in every profile, prod included.
+  # It has one row, created here and left empty: no name, phone or email, real or example.
+  - changeSet:
+      id: 007-create-entity-settings-table
+      author: santosediego
+      changes:
+        - createTable:
+            tableName: tb_entity_settings
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_tb_entity_settings
+                    nullable: false
+              # NULL in the three columns below means "not configured yet"
+              - column:
+                  name: name
+                  type: VARCHAR(120)
+              - column:
+                  name: phone
+                  type: VARCHAR(11)
+              - column:
+                  name: email
+                  type: VARCHAR(120)
+              # Single row, same trick as tb_user_account: this column can only hold 1 (check below)
+              # and is unique. NOT NULL is required: a NULL passes the check and does not collide.
+              # Not mapped in the entity: the database default fills it.
+              - column:
+                  name: singleton
+                  type: SMALLINT
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_tb_entity_settings_singleton
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        # Plain SQL on purpose: Liquibase silently ignores the "checkConstraint" column attribute.
+        - sql:
+            sql: ALTER TABLE tb_entity_settings ADD CONSTRAINT ck_tb_entity_settings_singleton CHECK (singleton = 1)
+        # The row. Dates are stored in UTC in a TIMESTAMP without time zone, so CURRENT_TIMESTAMP
+        # alone would store the local time of the server. Seconds since 1970 (epoch) do not depend
+        # on the time zone: added to 1970-01-01 they give the UTC date, in H2 and in PostgreSQL.
+        - sql:
+            sql: INSERT INTO tb_entity_settings (created_at) VALUES (TIMESTAMP '1970-01-01 00:00:00' + EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * INTERVAL '1' SECOND)

@@ -178,6 +178,17 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
 ### Configurações da entidade
 - Tabela de configurações (nome da entidade, contato, logo), API protegida e tela.
 - Relatório lê desses dados. Nenhum logo, telefone ou nome real no código-fonte.
+- **Dados (Parte 9a):** o "contato" virou **telefone** e **e-mail**, um de cada. Mais de um número é decisão futura (outro campo ou uma lista).
+  - **Pacote `settings`**, com subpacotes por camada. Não referencia nada fora dele (`SettingsPackageIndependenceTest`).
+  - **Tabela `tb_entity_settings`, linha única** (changeSet `007`, em todos os perfis), com o mesmo truque da coluna `singleton` da `tb_user_account`. A própria migração cria a linha, **vazia**: nulo quer dizer "ainda não configurado". Se a linha for apagada no banco, a API devolve 500, o log explica como recriá-la e o sistema **não** a recria sozinho, para a perda não passar despercebida.
+  - **Rotas, as duas protegidas:** `GET /settings` e `PUT /settings` (com CSRF). As duas devolvem `name`, `phone`, `email` e `updatedAt`, sem `id`. O `PUT` substitui tudo: `phone` ou `email` ausente ou nulo apaga o campo. `PUT` idêntico não muda `updatedAt`. Campo desconhecido no corpo é ignorado.
+  - **Validação:** as pontas são aparadas antes de validar e de gravar (espaços Unicode, inclusive o não separável, tabulação e quebra de linha). `name` obrigatório, 1 a 120 caracteres, sem caractere de controle no meio. `phone` opcional, 10 ou 11 dígitos. `email` opcional, até 120, no formato `algo@algo.algo`, sem espaço, caractere de controle, dois pontos seguidos ou ponto no começo ou no fim do domínio. Em branco, os opcionais viram nulo. O `@Email` não é usado (aceita `a@b`).
+  - A expressão regular do e-mail é **linear** de propósito: ela roda mesmo num valor enorme, porque o `@Size` não impede as outras validações. Há teste com entrada hostil.
+  - **Concorrência:** a última escrita vence (um administrador só), sem `@Version`.
+  - **Log:** só "Settings updated". Nome, telefone e e-mail não vão para log, exceção ou `toString`.
+- **Logo:** Parte 9b (envio, validação da imagem e armazenamento).
+- **Pendência do front:** os protótipos `Configuracoes.dc.html` e `Relatorio.dc.html` têm um campo "Contato" só; precisam de **telefone** e **e-mail**.
+- **Regra para as próximas migrações que gravem datas (decidida na Parte 9a):** não use `CURRENT_TIMESTAMP` sozinho. As colunas são `TIMESTAMP` sem fuso e guardam UTC, e o `CURRENT_TIMESTAMP` gravaria a hora local do servidor (3 horas atrás no horário de Brasília). `AT TIME ZONE 'UTC'` resolve no PostgreSQL, mas não no H2. A expressão que dá UTC nos dois conta os segundos desde 1970, que não dependem de fuso: `TIMESTAMP '1970-01-01 00:00:00' + EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * INTERVAL '1' SECOND`.
 
 ### CSV
 - Exportador escreve num `OutputStream` (nada de arquivo em `export/`).
