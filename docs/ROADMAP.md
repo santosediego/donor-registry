@@ -47,7 +47,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: cada cenário das partes 5.1 e 5.2 tem teste (a 5.3 fica fora, ver acima), e o Diego provou que cada teste falha quando o código é quebrado de propósito.
 - [x] **6. CI:** GitHub Actions rodando build e testes em todo PR, como verificação obrigatória na proteção das branches.
   - Pronto quando: um PR com teste quebrado fica bloqueado para merge.
-- [ ] **7. Autenticação:** um único administrador, sessão com cookie (decisões em `docs/PLANO.md`, seção "Autenticação"). Dividida em oito partes, cada uma com o seu PR e os seus testes junto.
+- [x] **7. Autenticação:** um único administrador, sessão com cookie (decisões em `docs/PLANO.md`, seção "Autenticação"). Dividida em oito partes, cada uma com o seu PR e os seus testes junto.
   - [x] **7.1 Usuário:** tabela, entidade, senha com hash e restrição de administrador único. Sem endpoint, sem login, sem Spring Security ativo.
   - [x] **7.2a Primeiro uso: código de configuração:** geração, arquivo, log de inicialização e limite de tentativas. Sem endpoint.
   - [x] **7.2b Primeiro uso: administrador:** endpoints de primeiro uso, criação do administrador, fechamento (404) depois do primeiro administrador e teste de corrida.
@@ -55,7 +55,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - [x] **7.4 Acessos:** proteção das rotas (logado entra, não logado recebe 401), CSRF e adaptação dos testes anteriores (que passam a receber 401 sem login).
   - [x] **7.5a Alterar senha:** alterar a senha logado e encerrar as outras sessões.
   - [x] **7.5b Código de recuperação:** gerado com o administrador, mostrado uma vez, redefinir a senha pelo código.
-  - [ ] **7.5c Comando de redefinição:** comando no terminal do servidor e README final da autenticação.
+  - [x] **7.5c Comando de redefinição:** comando no terminal do servidor e README final da autenticação.
 - [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decidir aqui o tipo de merge (squash ou merge commit) e o comportamento nas versões `0.x`.
   - **Antes da `0.1.0`: baseline do esquema do banco.** Juntar as migrações do Liquibase num esquema inicial único (o histórico começa limpo; quem tiver um banco de uma versão anterior precisa recriá-lo, e isso vai no README). Critério de ordem das colunas, decidido pelo Diego: **identificação primeiro, depois os dados da pessoa (os orgânicos, como tipo sanguíneo e peso, antes dos demais, como estado civil), e `created_at` e `updated_at` por último**; vale para todas as tabelas. A coluna `recovery_code_hash` continua **aceitando nulo**.
   - Pronto quando: um PR de release é aberto, e ao ser mergeado cria a tag, o changelog e o release (primeiro alvo: `0.1.0`).
