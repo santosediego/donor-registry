@@ -1,0 +1,56 @@
+databaseChangeLog:
+  # No context: this table exists in every profile, prod included.
+  # It has one row, created here and left empty: no logo, real or example.
+  # Separate from tb_entity_settings so that reading the settings never loads the image.
+  - changeSet:
+      id: 008-create-entity-logo-table
+      author: santosediego
+      changes:
+        - createTable:
+            tableName: tb_entity_logo
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_tb_entity_logo
+                    nullable: false
+              # NULL in the two columns below means "no logo".
+              # VARBINARY becomes BYTEA in PostgreSQL. Do not use BLOB: there it becomes OID,
+              # which keeps the content outside the table and stores only a number in the row.
+              - column:
+                  name: content
+                  type: VARBINARY(1048576)
+              - column:
+                  name: content_type
+                  type: VARCHAR(10)
+              # Single row, same trick as tb_user_account: this column can only hold 1 (check below)
+              # and is unique. NOT NULL is required: a NULL passes the check and does not collide.
+              # Not mapped in the entity: the database default fills it.
+              - column:
+                  name: singleton
+                  type: SMALLINT
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_tb_entity_logo_singleton
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        # Plain SQL on purpose: Liquibase silently ignores the "checkConstraint" column attribute.
+        - sql:
+            sql: ALTER TABLE tb_entity_logo ADD CONSTRAINT ck_tb_entity_logo_singleton CHECK (singleton = 1)
+        # A logo is the content and its type together: never one without the other
+        - sql:
+            sql: ALTER TABLE tb_entity_logo ADD CONSTRAINT ck_tb_entity_logo_content CHECK ((content IS NULL) = (content_type IS NULL))
+        # The row. Dates are stored in UTC: see the explanation in changeSet 007
+        - sql:
+            sql: INSERT INTO tb_entity_logo (created_at) VALUES (TIMESTAMP '1970-01-01 00:00:00' + EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * INTERVAL '1' SECOND)
