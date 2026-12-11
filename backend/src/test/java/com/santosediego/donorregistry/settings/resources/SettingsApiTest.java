@@ -161,8 +161,10 @@ class SettingsApiTest extends LoginApiTestSupport {
 		Map<String, Object> settings = read(session);
 
 		// Assert
-		assertThat(settings).containsOnlyKeys("name", "phone", "email", "updatedAt");
-		assertThat(settings.values()).containsOnlyNulls();
+		assertThat(settings).containsOnlyKeys("name", "phone", "email", "updatedAt", "hasLogo");
+		assertThat(settings).containsEntry("hasLogo", false);
+		assertThat(settings).containsEntry("name", null).containsEntry("phone", null).containsEntry("email", null)
+				.containsEntry("updatedAt", null);
 	}
 
 	@Test
@@ -371,7 +373,7 @@ class SettingsApiTest extends LoginApiTestSupport {
 		save(session, body(name, phone + "999", email)).andExpect(status().isBadRequest());
 		read(session);
 		String texts = new SettingsRequestDTO(name, phone, email).toString()
-				+ new SettingsDTO(name, phone, email, null).toString();
+				+ new SettingsDTO(name, phone, email, null, false).toString();
 
 		// Assert
 		assertThat(output.getAll()).contains("Settings updated").doesNotContain(name, phone, email);
