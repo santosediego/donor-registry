@@ -62,13 +62,13 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: um PR de release é aberto, e ao ser mergeado cria a tag, o changelog e o release (primeiro alvo: `0.1.0`).
 - [ ] **9. Configurações da entidade:** os dados da entidade que o relatório vai imprimir, como configuração e fora do código (decisões em `docs/PLANO.md`, seção "Configurações da entidade").
   - [x] **9a Nome, telefone e e-mail (backend):** tabela de linha única, `GET` e `PUT /settings`, no pacote `settings`. Pronto quando: o administrador logado lê e grava os três; sem login recebe 401; uma recusa não grava nada; nome e contato não vão para o log.
-  - [ ] **9b Logo:** envio, validação da imagem e armazenamento.
+  - [ ] **9b Logo (backend):** `PUT`, `GET` e `DELETE /settings/logo`, só PNG e JPEG de até 1 MB, guardado no banco. Pronto quando: o administrador logado envia, lê e remove o logo; o tipo é decidido pelos bytes; uma recusa não altera o logo que existia; `GET /settings` informa `hasLogo` sem ler a imagem; o nome do arquivo e os bytes não vão para o log.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
 
 ## Backlog (ordem a definir depois da Parte 5)
 
-CSV, relatório, backup, 2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`), distribuição com Docker (na etapa de Docker, **validar os comandos `docker compose run --rm -it ... reset-admin` e `docker compose exec -it ... reset-admin` do README**, hoje descritos como previstos e não testados). Endpoint de relatório com endereço completo e "selecionar todos os resultados da busca" (tela de seleção). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+CSV, relatório, backup, 2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`), distribuição com Docker (na etapa de Docker, **validar os comandos `docker compose run --rm -it ... reset-admin` e `docker compose exec -it ... reset-admin` do README**, hoje descritos como previstos e não testados; a imagem precisa do módulo **`java.desktop`**, por causa do `ImageIO` do logo, então não usar um runtime `jlink` mínimo sem ele; publicar no README a seção **"Segurança e limites"** (rascunho em `docs/PLANO.md`, seção "Distribuição"), que só entra quando o backup cifrado e o `docker-compose` existirem; o `compose` **não publica a porta 5432**). Endpoint de relatório com endereço completo e "selecionar todos os resultados da busca" (tela de seleção). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 Pendência: decidir a remoção do `spring-boot-h2console` do `pom.xml` (a Parte 4 já fechou).
 
@@ -77,6 +77,8 @@ Candidato a teste: os limites do nome (1, 2, 120, 121 caracteres; espaços nas p
 Docker, proxy reverso: `APP_TRUSTED_PROXIES` aceita só endereços IP. Na etapa de Docker, o proxy precisa de IP fixo, ou a variável passa a aceitar faixa validada (CIDR).
 
 A ordem das mensagens em `errors` (erro de validação) não é estável.
+
+Limite de tamanho do corpo JSON em toda a API (hoje só o upload do logo tem limite; uma requisição sem login com corpo gigante não tem teto).
 
 Extrair um repositório template (base Spring Boot) depois da Parte 8.
 
