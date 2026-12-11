@@ -1,0 +1,86 @@
+package com.santosediego.donorregistry.settings.resources;
+
+import static com.santosediego.donorregistry.support.ErrorAssertions.assertStandardErrorBody;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import com.santosediego.donorregistry.settings.LogoImages;
+import com.santosediego.donorregistry.support.LoginServerTestSupport;
+
+/** Smoke test of what only a real server does: the multipart limit and the reading of the body. */
+class LogoUploadServerTest extends LoginServerTestSupport {
+
+	private static final String PATH = "/settings/logo";
+	private static final String TOKEN = "token-de-teste";
+	private static final String BOUNDARY = "limite-de-teste";
+
+	@LocalServerPort
+	private int port;
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	private static byte[] multipartBody(byte[] file) {
+		ByteArrayOutputStream body = new ByteArrayOutputStream();
+		body.writeBytes(("--" + BOUNDARY + "\r\n"
+				+ "Content-Disposition: form-data; name=\"file\"; filename=\"logo.png\"\r\n"
+				+ "Content-Type: image/png\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+		body.writeBytes(file);
+		body.writeBytes(("\r\n--" + BOUNDARY + "--\r\n").getBytes(StandardCharsets.US_ASCII));
+		return body.toByteArray();
+	}
+
+	private HttpResponse<String> upload(String session, boolean withToken, String contentType, byte[] body)
+			throws Exception {
+		HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
+				.header("Content-Type", contentType).PUT(HttpRequest.BodyPublishers.ofByteArray(body));
+		if (withToken) {
+			request.header("Cookie", session + "; XSRF-TOKEN=" + TOKEN).header("X-XSRF-TOKEN", TOKEN);
+		} else {
+			request.header("Cookie", session);
+		}
+		return HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString());
+	}
+
+	@Test
+	@DisplayName("L-5: Dado o servidor real, quando o arquivo passa do limite ou o multipart está quebrado, então 413 ou 400 e nada é gravado")
+	void theServerRefusesAHugeOrBrokenUpload() throws Exception {
+		// Arrange
+		jdbc.update("UPDATE tb_entity_logo SET content = NULL, content_type = NULL, updated_at = NULL");
+		String session = cookieOf(httpLogin(password));
+		String multipart = "multipart/form-data; boundary=" + BOUNDARY;
+		byte[] tooLarge = multipartBody(LogoImages.pngWithSize(1_048_577));
+		Instant before = Instant.now();
+
+		// Act
+		HttpResponse<String> large = upload(session, true, multipart, tooLarge);
+		// Without the token the CSRF filter looks for it in the form, and the limit hits right there
+		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, tooLarge);
+		HttpResponse<String> broken = upload(session, true, "multipart/form-data",
+				"lixo".getBytes(StandardCharsets.US_ASCII));
+
+		// Assert
+		assertThat(large.statusCode()).isEqualTo(413);
+		assertStandardErrorBody(large.body(), 413, "Arquivo grande demais",
+				"O arquivo enviado é grande demais. O limite é 1 MB.", PATH, before, Instant.now());
+		// Still refused, but in the format of Spring Boot: our error handler is never reached
+		assertThat(largeWithoutToken.statusCode()).isEqualTo(413);
+		assertThat(largeWithoutToken.body()).doesNotContain("\"message\"");
+		assertThat(broken.statusCode()).isEqualTo(400);
+		assertStandardErrorBody(broken.body(), 400, "Requisição inválida", "Envio de arquivo inválido.", PATH, before,
+				Instant.now());
+		assertThat(jdbc.queryForObject("SELECT content FROM tb_entity_logo", byte[].class)).isNull();
+	}
+}
