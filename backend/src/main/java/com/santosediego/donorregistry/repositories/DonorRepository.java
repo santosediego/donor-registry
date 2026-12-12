@@ -1,5 +1,8 @@
 package com.santosediego.donorregistry.repositories;
 
+import java.util.List;
+
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -7,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.santosediego.donorregistry.dto.DonorExportDTO;
 import com.santosediego.donorregistry.dto.DonorSummaryDTO;
 import com.santosediego.donorregistry.entities.Donor;
 
@@ -29,4 +33,11 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 	Page<DonorSummaryDTO> search(@Param("filtered") boolean filtered, @Param("name") String name,
 			@Param("cpfSearch") boolean cpfSearch, @Param("cpf") String cpf, @Param("rg") String rg,
 			Pageable pageable);
+
+	// One page of the CSV export, after the last id already written. Direct projection: no N+1
+	@Query("SELECT new com.santosediego.donorregistry.dto.DonorExportDTO("
+			+ "d.id, d.name, d.cpf, d.rg, d.birthDate, d.gender, d.bloodType, d.weight, d.maritalStatus, d.phone, "
+			+ "a.street, a.number, a.complement, a.neighborhood, a.zipCode, a.city, a.state) "
+			+ "FROM Donor d LEFT JOIN d.address a WHERE d.id > :lastId ORDER BY d.id")
+	List<DonorExportDTO> findExportPage(@Param("lastId") Long lastId, Limit limit);
 }
