@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.santosediego.donorregistry.settings.dto.SettingsDTO;
 import com.santosediego.donorregistry.settings.dto.SettingsRequestDTO;
 import com.santosediego.donorregistry.settings.entities.EntitySettings;
+import com.santosediego.donorregistry.settings.repositories.EntityLogoRepository;
 import com.santosediego.donorregistry.settings.repositories.EntitySettingsRepository;
 import com.santosediego.donorregistry.settings.services.exceptions.SettingsRowMissingException;
 
@@ -18,13 +19,16 @@ public class SettingsService {
 
 	private final EntitySettingsRepository repository;
 
-	public SettingsService(EntitySettingsRepository repository) {
+	private final EntityLogoRepository logos;
+
+	public SettingsService(EntitySettingsRepository repository, EntityLogoRepository logos) {
 		this.repository = repository;
+		this.logos = logos;
 	}
 
 	@Transactional(readOnly = true)
 	public SettingsDTO find() {
-		return new SettingsDTO(theRow());
+		return toDto(theRow());
 	}
 
 	// Replaces everything. No version check: with one administrator, the last write wins
@@ -36,7 +40,12 @@ public class SettingsService {
 		entity = repository.saveAndFlush(entity);
 		// Never the values: they may be personal data
 		LOG.info("Settings updated");
-		return new SettingsDTO(entity);
+		return toDto(entity);
+	}
+
+	// Asks only whether there is a logo: the image is not read
+	private SettingsDTO toDto(EntitySettings entity) {
+		return new SettingsDTO(entity, logos.existsByContentTypeIsNotNull());
 	}
 
 	private EntitySettings theRow() {

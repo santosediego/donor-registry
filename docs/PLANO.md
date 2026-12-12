@@ -186,7 +186,17 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
   - A expressão regular do e-mail é **linear** de propósito: ela roda mesmo num valor enorme, porque o `@Size` não impede as outras validações. Há teste com entrada hostil.
   - **Concorrência:** a última escrita vence (um administrador só), sem `@Version`.
   - **Log:** só "Settings updated". Nome, telefone e e-mail não vão para log, exceção ou `toString`.
-- **Logo:** Parte 9b (envio, validação da imagem e armazenamento).
+- **Logo (Parte 9b):** o relatório vai mostrá-lo no cabeçalho; sem logo, usa o desenho padrão.
+  - **No banco, não em arquivo:** o backup precisa levá-lo, e é um volume a menos no Docker. **Tabela própria** (`tb_entity_logo`, changeSet `008`), de linha única criada vazia, para o `GET /settings` informar `hasLogo` sem carregar a imagem. O banco exige `content` e `content_type` os dois nulos ou os dois preenchidos.
+  - **Tipo binário:** `VARBINARY(1048576)` no Liquibase (vira `BYTEA` no PostgreSQL) e `byte[]` sem `@Lob`. `BLOB` e `@Lob` virariam `OID` no PostgreSQL, que guarda o conteúdo fora da tabela.
+  - **Rotas, todas protegidas:** `PUT /settings/logo` (multipart, parte `file`, com CSRF; devolve o mesmo corpo do `GET /settings`), `GET /settings/logo` (os bytes; 404 sem logo) e `DELETE /settings/logo` (204, também sem logo). `updatedAt` do `GET /settings` fala só dos três campos de texto.
+  - **Regras do arquivo:** só PNG e JPEG, decididos **pelos primeiros bytes** (o nome e o `Content-Type` enviados são ignorados; SVG pode carregar script). Até 1 MiB (413). Até 2000 pixels por lado, conferidos no cabeçalho **antes** de decodificar, porque um arquivo pequeno pode declarar uma imagem que não cabe na memória. Depois a imagem é decodificada inteira com o `ImageIO` do JDK, em memória; qualquer falha, inclusive `RuntimeException`, é 400. Um JPEG que gere **aviso** também é recusado, porque o `ImageIO` aceita JPEG truncado e só avisa. Uma recusa não altera o logo que existia.
+  - **O limite de 1 MiB está em dois lugares de propósito:** no multipart (`application.properties`), que faz o Tomcat parar de ler um corpo gigante, e no `LogoImageValidator`, que é a regra e vale também para um logo que não veio de upload (a restauração do backup).
+  - **Sem reencodar:** os bytes são guardados como vieram. Risco aceito: metadados (EXIF, com GPS ou autor) e bytes depois do fim da imagem ficam. Só o administrador envia e lê, e `nosniff` com a `Content-Security-Policy` impedem o navegador de executar o conteúdo.
+  - **O que a validação não pega:** um PNG sem os últimos bytes ou um JPEG com lixo no meio podem ser lidos sem erro nem aviso. JPEG em CMYK é recusado.
+  - **Corpo gigante sem o token CSRF:** o 413 sai no formato do Spring Boot, não no `StandardError`, porque o filtro de CSRF procura o token no formulário e esbarra no limite antes do nosso código. Aceito.
+  - **Log:** só "Logo updated" e "Logo removed". Nunca os bytes nem o nome do arquivo.
+  - **Não faz:** SVG, GIF, WebP, redimensionar, recortar, rota pública.
 - **Pendência do front:** os protótipos `Configuracoes.dc.html` e `Relatorio.dc.html` têm um campo "Contato" só; precisam de **telefone** e **e-mail**.
 - **Regra para as próximas migrações que gravem datas (decidida na Parte 9a):** não use `CURRENT_TIMESTAMP` sozinho. As colunas são `TIMESTAMP` sem fuso e guardam UTC, e o `CURRENT_TIMESTAMP` gravaria a hora local do servidor (3 horas atrás no horário de Brasília). `AT TIME ZONE 'UTC'` resolve no PostgreSQL, mas não no H2. A expressão que dá UTC nos dois conta os segundos desde 1970, que não dependem de fuso: `TIMESTAMP '1970-01-01 00:00:00' + EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * INTERVAL '1' SECOND`.
 
@@ -220,6 +230,9 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
   - **Windows:** `irm <url>/install.ps1 | iex` (PowerShell) ou um instalador `.exe`/`.msi` gerado na própria *release*. Mesmo roteiro, registrando um serviço do Windows. Versões descontinuadas do Windows não são alvo.
   - **Cuidados:** o script é publicado no repositório (qualquer um lê antes de rodar), nunca tem senha dentro, não usa `Todos:F`, é idempotente (rodar duas vezes não quebra) e registra o que fez. O `curl | bash` é prático, mas pede confiança: oferecer também o download manual com checksum.
   - **Lançador** que espera a porta responder (em vez de `TIMEOUT` fixo) e um único jeito de iniciar (serviço **ou** lançador, não os dois).
+- **Rascunho da seção "Segurança e limites" do README** (publicar só quando o backup cifrado e o `docker-compose` existirem):
+
+  > **Segurança e limites.** O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não cifra os dados no banco**: quem tiver acesso ao servidor ou ao banco tem acesso a tudo, inclusive ao comando de redefinição do administrador. Por isso: não exponha o PostgreSQL na rede (deixe-o acessível só ao sistema); proteja o `.env` (permissão restrita) e use disco cifrado no servidor; guarde os backups em local seguro (o arquivo é cifrado, mas a senha dele não é recuperável); use HTTPS na frente do sistema. Os dados dos doadores são pessoais: quem instala e opera o sistema é responsável por protegê-los. O projeto é distribuído sob a licença MIT, sem garantias.
 
 
 ## 5. Armadilhas conhecidas e testes que as cobrem

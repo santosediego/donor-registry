@@ -15,6 +15,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidAccountDataException;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidCredentialsException;
@@ -33,6 +36,9 @@ import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
 import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
+import com.santosediego.donorregistry.settings.services.exceptions.InvalidLogoException;
+import com.santosediego.donorregistry.settings.services.exceptions.LogoNotFoundException;
+import com.santosediego.donorregistry.settings.services.exceptions.LogoTooLargeException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -167,6 +173,44 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(RecoveryBlockedException.class)
 	public ResponseEntity<StandardError> recoveryBlocked(RecoveryBlockedException e, HttpServletRequest request) {
 		return tooManyAttempts(e.getRetryAfter(), request);
+	}
+
+	// Logo (package settings). The message never carries the file name or its content
+	@ExceptionHandler(InvalidLogoException.class)
+	public ResponseEntity<ValidationError> invalidLogo(InvalidLogoException e, HttpServletRequest request) {
+		return invalidFile("file", e.getMessage(), request);
+	}
+
+	@ExceptionHandler(LogoNotFoundException.class)
+	public ResponseEntity<StandardError> logoNotFound(LogoNotFoundException e, HttpServletRequest request) {
+		return build(HttpStatus.NOT_FOUND, "Recurso não encontrado", e.getMessage(), request);
+	}
+
+	// Two sources, one answer: the multipart limit of the server and the rule of the logo itself
+	@ExceptionHandler({ MaxUploadSizeExceededException.class, LogoTooLargeException.class })
+	public ResponseEntity<StandardError> fileTooLarge(Exception e, HttpServletRequest request) {
+		return build(HttpStatus.CONTENT_TOO_LARGE, "Arquivo grande demais",
+				"O arquivo enviado é grande demais. O limite é 1 MB.", request);
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ValidationError> missingFile(MissingServletRequestPartException e,
+			HttpServletRequest request) {
+		return invalidFile(e.getRequestPartName(), "Envie o arquivo no campo \"file\".", request);
+	}
+
+	// A multipart body the server cannot read. Without this it would be a 500
+	@ExceptionHandler(MultipartException.class)
+	public ResponseEntity<StandardError> malformedUpload(MultipartException e, HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", "Envio de arquivo inválido.", request);
+	}
+
+	private ResponseEntity<ValidationError> invalidFile(String field, String message, HttpServletRequest request) {
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		ValidationError err = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
+				"Há campos com valores inválidos.", request.getRequestURI());
+		err.addError(field, message);
+		return ResponseEntity.status(status).body(err);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
