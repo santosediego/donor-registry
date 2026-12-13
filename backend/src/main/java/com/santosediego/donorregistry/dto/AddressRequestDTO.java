@@ -30,7 +30,7 @@ public record AddressRequestDTO(
 		@Size(max = 100, message = "A cidade deve ter no máximo {max} caracteres.")
 		String city,
 
-		@NotNull(message = "O estado é obrigatório.")
-		@Pattern(regexp = "[A-Z]{2}", message = "O estado deve conter 2 letras maiúsculas.")
+		// The list of valid values is checked in the service (State.fromId)
+		@NotBlank(message = "O estado é obrigatório.")
 		String state) {
 }

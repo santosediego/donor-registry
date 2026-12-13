@@ -42,7 +42,7 @@ public class Address implements Serializable {
 	@Column(name = "city", nullable = false, length = 100)
 	private String city;
 
-	// UF (two letters)
+	// UF code (see the State enum)
 	@Column(name = "state", nullable = false, length = 2)
 	private String state;
 

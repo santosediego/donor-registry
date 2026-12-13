@@ -20,6 +20,7 @@ import com.santosediego.donorregistry.entities.Donor;
 import com.santosediego.donorregistry.entities.enums.BloodType;
 import com.santosediego.donorregistry.entities.enums.Gender;
 import com.santosediego.donorregistry.entities.enums.MaritalStatus;
+import com.santosediego.donorregistry.entities.enums.State;
 import com.santosediego.donorregistry.repositories.DonorRepository;
 import com.santosediego.donorregistry.repositories.DonorSearchQueries;
 import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
@@ -161,7 +162,7 @@ public class DonorService {
 		address.setNeighborhood(dto.neighborhood());
 		address.setZipCode(dto.zipCode());
 		address.setCity(dto.city());
-		address.setState(dto.state());
+		address.setState(State.fromId(dto.state()).getId());
 	}
 
 	private String blankToNull(String value) {
