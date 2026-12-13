@@ -30,6 +30,7 @@
 		<java.version>25</java.version>
 		<!-- Not managed by the Spring Boot BOM: update by hand -->
 		<bouncycastle.version>1.87</bouncycastle.version>
+		<commons-csv.version>1.14.1</commons-csv.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -69,6 +70,13 @@
 			<artifactId>bcprov-jdk18on</artifactId>
 			<version>${bouncycastle.version}</version>
 			<scope>runtime</scope>
+		</dependency>
+
+		<!-- CSV writing (and reading, later), Apache 2.0. See DonorCsvExportService -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+			<version>${commons-csv.version}</version>
 		</dependency>
 
 		<dependency>

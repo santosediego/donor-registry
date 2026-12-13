@@ -197,12 +197,48 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
   - **Corpo gigante sem o token CSRF:** o 413 sai no formato do Spring Boot, não no `StandardError`, porque o filtro de CSRF procura o token no formulário e esbarra no limite antes do nosso código. Aceito.
   - **Log:** só "Logo updated" e "Logo removed". Nunca os bytes nem o nome do arquivo.
   - **Não faz:** SVG, GIF, WebP, redimensionar, recortar, rota pública.
+- **Pendência do front (CSV):** antes de baixar o CSV, avisar que o arquivo tem **dados pessoais** sem proteção, e que abrir e salvar no Excel pode alterar RG com zeros à esquerda, transformar números como `1/2` em data e remover a proteção contra fórmulas.
 - **Pendência do front:** os protótipos `Configuracoes.dc.html` e `Relatorio.dc.html` têm um campo "Contato" só; precisam de **telefone** e **e-mail**.
 - **Regra para as próximas migrações que gravem datas (decidida na Parte 9a):** não use `CURRENT_TIMESTAMP` sozinho. As colunas são `TIMESTAMP` sem fuso e guardam UTC, e o `CURRENT_TIMESTAMP` gravaria a hora local do servidor (3 horas atrás no horário de Brasília). `AT TIME ZONE 'UTC'` resolve no PostgreSQL, mas não no H2. A expressão que dá UTC nos dois conta os segundos desde 1970, que não dependem de fuso: `TIMESTAMP '1970-01-01 00:00:00' + EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * INTERVAL '1' SECOND`.
 
 ### CSV
-- Exportador escreve num `OutputStream` (nada de arquivo em `export/`).
-- Importador lê um `InputStream` com **OpenCSV** (sem `split(";")` com índices) e devolve a lista de DTOs ou os erros por linha.
+
+Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Substituiu a ~~OpenCSV~~ na Parte 10a: a OpenCSV engole o erro de escrita (só aparece se alguém chamar `checkError()`), o que numa exportação esconde um arquivo cortado, e traz mais dependências (`commons-beanutils`, `commons-collections`, `commons-text`...). A Commons CSV traz só `commons-io` e `commons-codec`.
+
+#### Exportação (Parte 10a)
+
+- **Rota:** `GET /donors/export`, protegida (login; `GET`, sem CSRF). Todos os doadores, sem filtro. Nome do arquivo gerado pelo servidor: `doadores-AAAA-MM-DD.csv` (data no fuso do servidor).
+- **Formato, para o Excel brasileiro:** UTF-8 com **BOM** (sem ele o Excel estraga os acentos), separador `;`, todos os valores entre aspas (aspas internas dobradas), fim de linha `\r\n`. Uma linha por doador, com o endereço na mesma linha. Sem `id`, `createdAt` e `updatedAt`. Campo ausente = célula vazia (`""`).
+
+| Coluna (nesta ordem) | Formato |
+|---|---|
+| `Nome` | texto |
+| `CPF` | `000.000.000-00` |
+| `RG` | texto, como gravado |
+| `Data de nascimento` | `dd/MM/aaaa` |
+| `Gênero` | descrição (`Masculino`) |
+| `Tipo sanguíneo` | descrição (`A+`, `Falso O-`, `Sangue dourado`) |
+| `Peso (kg)` | uma casa, com vírgula (`70,5`) |
+| `Estado civil` | descrição (`União estável`) |
+| `Telefone` | `(00) 00000-0000` ou `(00) 0000-0000` |
+| `Logradouro`, `Número`, `Complemento`, `Bairro` | texto |
+| `CEP` | `00000-000` |
+| `Cidade`, `UF` | texto |
+
+- **Máscara em CPF, telefone e CEP:** o Excel abre `00000007447` como `7447` e tira o zero do CEP; com a máscara o valor vira texto.
+- **Injeção de fórmula** (o Excel executa a célula que começa como fórmula, mesmo entre aspas): se o valor for **zero ou mais apóstrofos seguidos de um caractere perigoso**, o exportador põe **um apóstrofo** na frente. Perigosos: `=`, `+`, `-`, `@`, tab, `\r`, `\n` e as variantes largas `＝ ＋ － ＠` (U+FF1D, U+FF0B, U+FF0D, U+FF20). Vale para todas as colunas. **A importação (10b) tem de desfazer:** quando o valor casa com "um ou mais apóstrofos seguidos de um perigoso", remove **exatamente um** apóstrofo. Contar os apóstrofos que já existiam é o que evita perda: um valor `'=abc` sai como `''=abc` e volta igual.
+- **Memória:** escreve direto na resposta (síncrono, sem arquivo em disco), lendo **500 doadores por consulta**, por chave (`id > último`), com projeção no `DonorExportDTO` (sem N+1). Sem transação em volta da exportação: não segura conexão durante o download. Não é uma foto do banco: quem for editado durante a exportação pode sair antes ou depois da edição.
+- **Falha:** antes de qualquer envio, erro 500 normal. Depois que parte do arquivo saiu, o status não muda mais: a exceção segue até o servidor, que **derruba a conexão**, e o navegador mostra falha no download em vez de um arquivo cortado com cara de completo. Depende de HTTP/1.1 (ver "Distribuição"). O log do servidor fica com alguns erros e avisos com pilha nesse caso (o Tomcat tenta despachar `/error` numa resposta já marcada como CSV); não têm dados de doador.
+- **Log:** `Donors exported (count=N)`; na falha, a quantidade e o tipo do erro. Nunca valores.
+- **Limite conhecido (do Excel, não do arquivo):** abrir e salvar no Excel pode alterar o arquivo: RG ou número com zeros à esquerda (`007`) perde os zeros, `1/2` vira data, e o Excel pode remover o apóstrofo de proteção.
+
+#### Importação (Parte 10b, a fazer)
+
+- O parser lê **pelo cabeçalho** (nome da coluna, não posição).
+- Aceita CPF, telefone e CEP com ou sem máscara; peso com vírgula ou ponto; descrição **ou** código nos enums.
+- Desfaz exatamente um apóstrofo inicial pela regra da exportação (acima).
+- **Pendência:** o limite global de multipart (`application.properties`) hoje é **1 MB** por causa do logo, e a importação vai precisar de um maior. O global pode subir: o logo tem o limite próprio no `LogoImageValidator`.
+- Lê um `InputStream` e devolve a lista de DTOs ou os erros por linha (sem `split(";")` com índices).
 - UTF-8 explícito, valores entre aspas, nome de arquivo nunca usado como caminho.
 - Importação dentro de **uma transação** (tudo ou nada), chamada por um método público de outro bean.
 - O CSV exportado precisa ser reimportável, inclusive com campos vazios.
@@ -224,6 +260,7 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
 
 ### Distribuição
 - **Docker (essencial):** `compose` com PostgreSQL, back e front. O front é construído em etapas (build do Vite e servido por um servidor web) e as chamadas à API passam pelo mesmo endereço (`/api`), o que dispensa configurar o endereço do back no front e evita problemas de CORS. As variáveis de ambiente ligam as partes (banco ↔ back). `docker compose up` sobe tudo do zero.
+- **Proxy em HTTP/1.1:** o proxy reverso precisa falar HTTP/1.1 com o backend (no nginx, `proxy_http_version 1.1`). Em HTTP/1.0, o fim da conexão vale como fim do arquivo, e uma exportação interrompida pareceria completa.
 - **README de "como rodar":** uso com Docker e, para quem prefere, subir cada parte à mão (banco, back, front) com as variáveis de ambiente.
 - **Opcional, só se sobrar vontade: instalação em um comando** (ideia do estilo Jellyfin: a pessoa não baixa nem instala nada à mão). Como o banco de uso é o PostgreSQL, o script precisa instalar e configurar o banco. O script:
   - **Linux:** `curl -fsSL <url>/install.sh | sudo bash`. Baixa a última *release* do GitHub, confere o **checksum**, instala o Java (ou usa um runtime embutido via `jpackage`/`jlink`), cria um usuário de serviço sem privilégios, grava os segredos gerados na hora, registra um serviço **systemd** e abre o endereço local. Também precisa de `uninstall` e de atualização que preserve os dados.

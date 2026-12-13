@@ -33,6 +33,7 @@ import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedE
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
 import com.santosediego.donorregistry.auth.services.exceptions.WrongCurrentPasswordException;
 import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
+import com.santosediego.donorregistry.services.exceptions.ExportInterruptedException;
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
 import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
@@ -41,6 +42,7 @@ import com.santosediego.donorregistry.settings.services.exceptions.LogoNotFoundE
 import com.santosediego.donorregistry.settings.services.exceptions.LogoTooLargeException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @ControllerAdvice
 public class ResourceExceptionHandler {
@@ -65,6 +67,19 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(InvalidSortException.class)
 	public ResponseEntity<StandardError> invalidSort(InvalidSortException e, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
+	}
+
+	// CSV export. Once part of the file is gone, the status cannot change: the exception goes on to the
+	// server, which drops the connection, so a cut file is not taken for a complete one
+	@ExceptionHandler(ExportInterruptedException.class)
+	public ResponseEntity<StandardError> exportInterrupted(ExportInterruptedException e, HttpServletRequest request,
+			HttpServletResponse response) {
+		if (response.isCommitted()) {
+			throw e;
+		}
+		response.reset();
+		return build(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno", "Erro inesperado. Tente novamente mais tarde.",
+				request);
 	}
 
 	// First use (package auth). Closed means there is an administrator or no code is loaded: one answer for both

@@ -13,6 +13,7 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 **Já existe** (`backend/`, uma API REST em Spring Boot):
 
 - Cadastro de doador, com endereço opcional (`POST /donors`), consulta por id (`GET /donors/{id}`), listagem paginada com busca por nome, CPF e RG (`GET /donors`), atualização completa (`PUT /donors/{id}`) e exclusão definitiva (`DELETE /donors/{id}`).
+- **Exportação em CSV** de todos os doadores (`GET /donors/export`), pronta para o Excel brasileiro (`;`, acentos, CPF, telefone e CEP com máscara) e com proteção contra fórmulas. O arquivo tem dados pessoais e não é cifrado.
 - **Primeiro uso protegido:** o administrador é criado com um código de configuração (`/setup/...`), e o sistema devolve um código de recuperação, mostrado uma vez.
 - **Login e logout** com sessão no servidor (em memória) e cookie, com limite de tentativas de login.
 - **Rotas protegidas:** sem login, a API devolve 401; escritas (`POST`, `PUT`, `DELETE`) exigem o token CSRF.
@@ -21,7 +22,7 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - **Alterar a senha** logado (`POST /auth/password`), **redefinir a senha pelo código de recuperação** (`POST /auth/recovery`) e o **comando de redefinição do administrador** no terminal do servidor (ver "Perdi a senha").
 - Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
 
-**Ainda não existe** (ver o ROADMAP): front-end, relatório, exportação em CSV, backup, versionamento automatizado, distribuição com Docker e 2FA.
+**Ainda não existe** (ver o ROADMAP): front-end, relatório, importação de CSV, backup, versionamento automatizado, distribuição com Docker e 2FA.
 
 > [!WARNING]
 > A API ainda não tem versão publicada e a `0.x` é instável. Não a exponha na internet sem um proxy com HTTPS na frente (ver "Cookie de sessão e proxy").
