@@ -44,7 +44,7 @@ public class DonorCsvExportService {
 			.get();
 
 	// Without it Excel reads the UTF-8 file with the wrong charset and breaks the accents
-	private static final char BOM = '﻿';
+	private static final char BOM = '\uFEFF';
 
 	private final DonorRepository repository;
 

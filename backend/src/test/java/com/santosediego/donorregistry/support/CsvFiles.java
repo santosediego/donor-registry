@@ -14,7 +14,7 @@ import org.apache.commons.csv.CSVRecord;
 public final class CsvFiles {
 
 	/** The byte order mark, the first character of the file. */
-	public static final String BOM = "﻿";
+	public static final String BOM = "\uFEFF";
 
 	public static final String HEADER_LINE = "\"Nome\";\"CPF\";\"RG\";\"Data de nascimento\";\"Gênero\";"
 			+ "\"Tipo sanguíneo\";\"Peso (kg)\";\"Estado civil\";\"Telefone\";\"Logradouro\";\"Número\";"
