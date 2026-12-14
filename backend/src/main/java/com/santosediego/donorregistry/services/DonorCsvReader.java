@@ -64,6 +64,10 @@ public class DonorCsvReader {
 	private static final char BOM = '﻿';
 	private static final char NO_BREAK_SPACE = ' ';
 
+	// How spreadsheet files start. ZIP (.xlsx, .ods): 'P' 'K' 0x03 0x04. Old Excel (.xls): D0 CF 11 E0
+	private static final byte[] ZIP_START = { 'P', 'K', 0x03, 0x04 };
+	private static final byte[] XLS_START = { (byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0 };
+
 	private static final CSVFormat FORMAT = CSVFormat.DEFAULT.builder()
 			.setDelimiter(';')
 			// Kept, so the line numbers are right: blank lines are skipped here
@@ -110,9 +114,28 @@ public class DonorCsvReader {
 		if (content.length > MAX_BYTES) {
 			throw new ImportFileTooLargeException();
 		}
+		// By the content, never by the name or the declared type
+		if (startsWith(content, ZIP_START) || startsWith(content, XLS_START)) {
+			throw new InvalidImportFileException("Isto é uma planilha, não um CSV. "
+					+ "No Excel ou no LibreOffice, use Salvar como > CSV (UTF-8).");
+		}
 		String text = decode(content);
+		checkSeparator(text);
 		try (CSVParser parser = CSVParser.parse(new StringReader(text), FORMAT)) {
 			return readRecords(parser);
+		}
+	}
+
+	private static boolean startsWith(byte[] content, byte[] start) {
+		return content.length >= start.length && Arrays.equals(content, 0, start.length, start, 0, start.length);
+	}
+
+	// Looked at before parsing: "Nome","CPF" would only fail as a badly quoted line
+	private static void checkSeparator(String text) {
+		String header = text.lines().filter(line -> !line.isBlank()).findFirst().orElse("");
+		if (header.indexOf(';') < 0 && (header.indexOf(',') >= 0 || header.indexOf('\t') >= 0)) {
+			throw new InvalidImportFileException("O separador do arquivo deve ser ponto e vírgula (;). "
+					+ "No LibreOffice, marque 'Editar configurações de filtro' ao salvar e escolha ; como separador.");
 		}
 	}
 
