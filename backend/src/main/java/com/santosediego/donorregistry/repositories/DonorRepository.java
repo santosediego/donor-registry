@@ -1,5 +1,6 @@
 package com.santosediego.donorregistry.repositories;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.Limit;
@@ -20,6 +21,10 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 	boolean existsByCpf(String cpf);
 
 	boolean existsByCpfAndIdNot(String cpf, Long id);
+
+	// Which of these CPFs are already registered (CSV import, one block at a time)
+	@Query("SELECT d.cpf FROM Donor d WHERE d.cpf IN :cpfs")
+	List<String> findExistingCpfs(@Param("cpfs") Collection<String> cpfs);
 
 	/*
 	 * LEFT JOIN (not INNER) so a donor without address still shows up, and a direct
