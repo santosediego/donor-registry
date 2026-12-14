@@ -80,6 +80,9 @@ public class DonorCsvReader {
 	// Digits with an optional comma or point: no thousands separator and no exponent
 	private static final Pattern NUMBER = Pattern.compile("-?\\d+([.,]\\d+)?");
 
+	// new BigDecimal(text) takes quadratic time: millions of digits would hold a CPU for a long while
+	private static final int MAX_WEIGHT_LENGTH = 10;
+
 	// What a mask adds to CPF, phone and CEP
 	private static final Pattern MASK = Pattern.compile("[.\\-()\\s\\u00A0]");
 
@@ -340,7 +343,7 @@ public class DonorCsvReader {
 		if (value == null) {
 			return null;
 		}
-		if (!NUMBER.matcher(value).matches()) {
+		if (value.length() > MAX_WEIGHT_LENGTH || !NUMBER.matcher(value).matches()) {
 			line.refuse(WEIGHT, "Peso inválido. Use um número como 70,5.");
 			return null;
 		}

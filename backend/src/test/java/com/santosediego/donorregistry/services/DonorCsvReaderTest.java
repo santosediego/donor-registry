@@ -115,12 +115,15 @@ class DonorCsvReaderTest {
 		several.put("Gênero", "homem");
 		Map<String, String> nul = line(TestCpf.next());
 		nul.put("Nome", "Fox\u0000Mulder");
+		// 11 characters, one over the limit: without the cut it would be read as a valid 70
+		Map<String, String> longWeight = line(TestCpf.next());
+		longWeight.put("Peso (kg)", "00000000070");
 
 		// Act
-		InvalidImportLinesException refused = refusedLines(file(twoLines, date, state, weight, several, nul));
+		InvalidImportLinesException refused = refusedLines(file(twoLines, date, state, weight, several, nul, longWeight));
 
 		// Assert
-		assertThat(refused.getTotal()).isEqualTo(7);
+		assertThat(refused.getTotal()).isEqualTo(8);
 		assertThat(refused.getErrors()).extracting(ImportLineError::line, ImportLineError::column,
 				ImportLineError::message).containsExactly(
 						tuple(4L, "Data de nascimento", "Data inválida. Use dd/mm/aaaa."),
@@ -131,7 +134,8 @@ class DonorCsvReaderTest {
 						tuple(7L, "CPF", "CPF inválido."),
 						tuple(7L, "CPF", "O CPF deve conter 11 números."),
 						tuple(7L, "Gênero", "Valor inválido para gênero: 'homem'. Valores aceitos: M, F, OT."),
-						tuple(8L, "Nome", "A célula contém um caractere inválido."));
+						tuple(8L, "Nome", "A célula contém um caractere inválido."),
+						tuple(9L, "Peso (kg)", "Peso inválido. Use um número como 70,5."));
 	}
 
 	@Test
