@@ -238,6 +238,8 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
 - Aceita CPF, telefone e CEP com ou sem máscara; peso com vírgula ou ponto; descrição **ou** código nos enums.
 - Desfaz exatamente um apóstrofo inicial pela regra da exportação (acima).
 - **Pendência:** o limite global de multipart (`application.properties`) hoje é **1 MB** por causa do logo, e a importação vai precisar de um maior. O global pode subir: o logo tem o limite próprio no `LogoImageValidator`.
+- A UF usa a mesma regra da API: `State.fromId`.
+- **Pergunta em aberto (10b):** a importação deve tolerar minúscula e espaços na UF vinda de planilha? A API continua estrita.
 - Lê um `InputStream` e devolve a lista de DTOs ou os erros por linha (sem `split(";")` com índices).
 - UTF-8 explícito, valores entre aspas, nome de arquivo nunca usado como caminho.
 - Importação dentro de **uma transação** (tudo ou nada), chamada por um método público de outro bean.
@@ -343,7 +345,7 @@ Relação 1:1 **opcional** com `Donor`: o `Address` é o lado dono, com a chave 
 | `neighborhood` | `String` | `neighborhood` | até 80 |
 | `zipCode` | `String` | `zip_code` | 8 dígitos |
 | `city` | `String` | `city` | até 100 |
-| `state` | `String` | `state` | UF, 2 letras |
+| `state` | `String` | `state` | UF da lista das 27 (enum `State`) |
 
 As colunas obrigatórias do endereço (todas menos `complement`) passam a ser `NOT NULL` também no banco (Parte 7.1). A API continua validando e devolvendo as mensagens (ver abaixo).
 
@@ -386,8 +388,26 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - `name`: obrigatório, 2 a 120 caracteres, sem espaços nas pontas. `cpf`: obrigatório, 11 dígitos, dígitos verificadores válidos (`@CPF`), único. `birthDate`: obrigatória, no passado. `gender`: obrigatório. `phone`: obrigatório, 10 ou 11 dígitos.
 - Opcionais: `rg` (até 20), `maritalStatus`, `bloodType`, `weight` (maior que 0 e até 300).
 - **Idade mínima e máxima para doar não é validada no cadastro:** é triagem na hora da coleta, não regra do registro.
-- **Endereço:** opcional como um todo. Se for enviado, `street`, `number`, `neighborhood`, `zipCode`, `city` e `state` são obrigatórios; só `complement` é opcional. Endereço incompleto devolve 400 listando os campos. Limites: `zipCode` com 8 dígitos; `state` com 2 letras; `street` até 150, `number` até 10, `complement` até 100, `neighborhood` até 80, `city` até 100. A ONG atende um único município, então a cidade sozinha não diferencia nada; a regra de "todos ou nenhum" existe sobretudo para praticar validação entre campos, não por necessidade da fundação.
+- **Endereço:** opcional como um todo. Se for enviado, `street`, `number`, `neighborhood`, `zipCode`, `city` e `state` são obrigatórios; só `complement` é opcional. Endereço incompleto devolve 400 listando os campos. Limites: `zipCode` com 8 dígitos; `state` é uma UF da lista das 27 (ver "UF do endereço", abaixo); `street` até 150, `number` até 10, `complement` até 100, `neighborhood` até 80, `city` até 100. A ONG atende um único município, então a cidade sozinha não diferencia nada; a regra de "todos ou nenhum" existe sobretudo para praticar validação entre campos, não por necessidade da fundação.
 - Mensagens de validação em português, sempre alinhadas com a regra.
+
+### UF do endereço (Parte 9c)
+- **Lista:** enum `State` (26 estados e `DF`), com a sigla (`id`) e o nome (`description`), em ordem alfabética de sigla. A ordem **não** faz parte do contrato. Será a fonte da lista de opções do front (ainda sem rota).
+- **Contrato inalterado no sucesso:** o JSON continua `"state": "MG"`, `Address.state` e `AddressDTO.state` continuam `String`, a coluna continua `VARCHAR(2)`.
+- **Estrito:** só a sigla exata, em maiúsculas. `mg`, ` MG` e `MG ` são recusados; sem `trim` nem `toUpperCase`.
+- **Mudança de contrato (antes e depois):**
+
+| `state` enviado | Antes | Depois |
+|---|---|---|
+| duas maiúsculas que não são UF (`TT`) | aceito e gravado | 400 `StandardError`, listando as siglas |
+| fora do formato (`mg`, ` MG`) | 400 `ValidationError` em `address.state` | 400 `StandardError`, listando as siglas |
+| vazio ou só espaços | 400 `ValidationError`, "O estado deve conter 2 letras maiúsculas." | 400 `ValidationError`, "O estado é obrigatório." |
+| ausente ou nulo | 400 `ValidationError`, "O estado é obrigatório." | igual |
+
+- **Ordem das checagens:** como no gênero, a lista só é conferida no serviço (`State.fromId`), depois da validação dos campos, do 404 (no `PUT`) e do CPF duplicado. Um pedido com CPF duplicado e UF `TT` recebe 409. Em todos os casos nada é gravado.
+- **Só a escrita valida.** `GET`, listagem e exportação devolvem o que está gravado, então um doador antigo com UF inválida continua legível e exportável. Um `PUT` dele sem corrigir a UF dá 400, mesmo que a intenção seja mudar outro campo.
+- **Sem `CHECK` no banco por enquanto:** os outros enums também não têm, e a lista em SQL seria mais uma cópia. Será avaliado para todas as colunas de enum no baseline do esquema (Parte 8).
+- Não há conferência da UF contra a cidade ou o CEP.
 
 ### Tipo sanguíneo (decisão)
 - O `bloodType` continua **opcional na API**; `null` significa "a confirmar".
