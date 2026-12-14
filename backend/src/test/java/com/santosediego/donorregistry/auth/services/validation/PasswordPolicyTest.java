@@ -86,7 +86,7 @@ class PasswordPolicyTest {
 	}
 
 	@ParameterizedTest(name = "[{0}]")
-	@ValueSource(strings = { " frase de teste com espaço", "frase de teste com espaço ", " frase de teste com espaço" })
+	@ValueSource(strings = { " frase de teste com espaço", "frase de teste com espaço ", "\u00A0frase de teste com espaço" })
 	@DisplayName("Dado uma senha com espaço em uma das pontas, quando valida, então recusa com mensagem clara (não corta em silêncio)")
 	void rejectsSurroundingSpaces(String password) {
 		// Arrange (password comes from the source)

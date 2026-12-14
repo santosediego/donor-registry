@@ -42,7 +42,7 @@ class SetupCodeTest {
 			typed("minúsculas sem hífen", lower(CODE)),
 			typed("espaços em volta e no meio", spacedOut(lower(hyphenated))),
 			typed("tabulação e quebra de linha", "\t" + hyphenated + "\r\n"),
-			typed("espaço não separável", CODE.substring(0, 4) + " " + CODE.substring(4))
+			typed("espaço não separável", CODE.substring(0, 4) + "\u00A0" + CODE.substring(4))
 		);
 	}
 
