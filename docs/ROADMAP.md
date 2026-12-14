@@ -92,3 +92,7 @@ CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fi
 Cookie `Secure`: na etapa de Docker, uma variável própria (por exemplo `APP_COOKIE_SECURE`, padrão `true`) para quem roda numa rede interna sem HTTPS, documentada no `.env.example` e no README com o aviso dos dois lados (com `true` sem HTTPS o login "não pega"; com `false` só numa rede de confiança), e um `docker-compose` de uso local já configurado.
 
 Multipart e CSRF (da Parte 10b): sem o cabeçalho, o filtro de CSRF procura o token no formulário e lê o multipart (até 6 MB) **antes** do login. (a) Resolver o token CSRF só pelo cabeçalho; (b) `client_max_body_size` no proxy, na etapa de Docker.
+
+**Antes da `0.1.0`:** o caractere nulo (`U+0000`) num campo de texto dá 500 no PostgreSQL em `POST` e `PUT /donors` (e provavelmente em `PUT /settings`). Deve virar 400. A importação de CSV já o recusa.
+
+Log com CPF: no perfil `test` (H2), a mensagem de erro da corrida de CPF mostra o CPF no log; no `dev` (PostgreSQL) não mostra. Verificar o `prod` na etapa de Docker.

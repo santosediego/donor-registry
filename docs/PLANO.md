@@ -245,7 +245,7 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
   - Linha com todas as células vazias (`;;;;;`) é ignorada em qualquer posição.
   - Gênero, tipo sanguíneo e estado civil aceitam **descrição ou código**, em qualquer caixa. **A UF aceita só a sigla**, em qualquer caixa (o nome por extenso é erro). Com isso a pergunta sobre minúscula e espaços na UF está fechada: a importação tolera, a API não.
   - CPF, telefone e CEP com ou sem máscara (`.`, `-`, `(`, `)` e espaços saem); zeros perdidos **não** são completados.
-  - Peso com vírgula ou ponto, sem separador de milhar. Data `dd/MM/aaaa` ou `aaaa-MM-dd`, estrita.
+  - Peso com vírgula ou ponto, sem separador de milhar, com no máximo 10 caracteres. Data `dd/MM/aaaa` ou `aaaa-MM-dd`, estrita.
   - Célula vazia = ausente. Endereço todo vazio = doador sem endereço; pela metade = erro na coluna que falta.
   - Desfaz **exatamente um** apóstrofo de proteção (regra da exportação, acima).
   - O caractere nulo (`U+0000`) é recusado (o PostgreSQL não o grava).
@@ -254,11 +254,13 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
 - **Erro por linha** (400): `StandardError` mais `totalErrors` e `errors` (`line`, `column`, `message`), no máximo 100, ordenados. `line` é a linha física do arquivo onde o registro começa (com valor de várias linhas, difere do número que o Excel mostra); `column` é o nome do cabeçalho, ou `null` quando o problema é a linha inteira. A mensagem de lista inválida repete o valor, como a API. Problema do arquivo inteiro sai como `ValidationError` no campo `file`.
 - **Limites:** 5 MB (413) e 20 000 linhas de dados. **Consequência:** a exportação de uma base grande pode passar de um dos dois e não reimportar inteira; para migrar muitos doadores, o caminho é o backup.
 - **UF inválida antiga** (gravada antes da Parte 9c) sai na exportação e faz o arquivo inteiro ser recusado até a UF ser corrigida.
+- **Limite de bytes não limita CPU:** `new BigDecimal(texto)` é quadrático (55 s medidos para 2 milhões de dígitos, dentro dos 5 MB). Por isso o peso é recusado pelo tamanho **antes** de converter. Vale para qualquer conversão nova de texto vindo de fora.
 - **Gravação:** um `INSERT` por linha (o id é `IDENTITY`, o que desliga o lote do Hibernate), com `saveAll` em blocos de 500. CPF criado por outra requisição no meio: 409 e nada gravado.
 - **Multipart:** `max-file-size` 5 MB, `max-request-size` 6 MB, `file-size-threshold` 6 MB (acima do limite do arquivo: nada vai para o disco). O logo mantém 1 MB pelo `LogoImageValidator`.
   - **Consequência aceita:** um envio de até 6 MB é lido para a memória antes de ser recusado, **inclusive de quem não fez login**: sem o cabeçalho, o filtro de CSRF procura o token no formulário, o que lê o multipart antes da checagem de login. Ver o backlog no ROADMAP.
   - Acima de 6 MB o Tomcat pode derrubar a conexão em vez de responder 413.
-- **Log:** `Donors imported (inserted=N, skipped=M)` e, na recusa, `Donor import rejected (errors=K)`. Nunca valores, nomes, CPF ou nome de arquivo. **Limite conhecido:** no perfil `test` (H2), numa corrida de CPF o log do Hibernate (`org.hibernate.orm.jdbc.error`) mostra o CPF, porque a mensagem do H2 traz os valores; vale também para o `POST /donors`. No PostgreSQL (`dev` e `prod`) o detalhe fica desligado pelo `logServerErrorDetail=false`.
+- **Log:** `Donors imported (inserted=N, skipped=M)` e, na recusa, `Donor import rejected (errors=K)`. Nunca valores, nomes, CPF ou nome de arquivo. **Limite conhecido:** no perfil `test` (H2), numa corrida de CPF o log do Hibernate (`org.hibernate.orm.jdbc.error`) mostra o CPF, porque a mensagem do H2 traz os valores; vale também para o `POST /donors`. No PostgreSQL (`dev` e `prod`) o detalhe fica desligado pelo `logServerErrorDetail=false`. Conferido rodando no `dev`; o `prod` tem a mesma configuração e será conferido na etapa de Docker.
+- **Bug conhecido, fora desta parte (corrigir antes da `0.1.0`):** `U+0000` num campo de texto dá **500** no PostgreSQL em `POST` e `PUT /donors` (e provavelmente em `PUT /settings`). Só a importação o recusa.
 - **Pendências do front:**
   - Mostrar o erro por linha (linha, coluna, mensagem e o total).
   - Avisar que abrir e salvar de novo numa planilha pode estragar zeros à esquerda do RG, transformar `1/2` em data e remover o apóstrofo de proteção.
