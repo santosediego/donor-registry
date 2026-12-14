@@ -61,8 +61,8 @@ public class DonorCsvReader {
 
 	static final int MAX_ERRORS = 100;
 
-	private static final char BOM = '﻿';
-	private static final char NO_BREAK_SPACE = ' ';
+	private static final char BOM = '\uFEFF';
+	private static final char NO_BREAK_SPACE = '\u00A0';
 
 	// How spreadsheet files start. ZIP (.xlsx, .ods): 'P' 'K' 0x03 0x04. Old Excel (.xls): D0 CF 11 E0
 	private static final byte[] ZIP_START = { 'P', 'K', 0x03, 0x04 };
@@ -81,7 +81,7 @@ public class DonorCsvReader {
 	private static final Pattern NUMBER = Pattern.compile("-?\\d+([.,]\\d+)?");
 
 	// What a mask adds to CPF, phone and CEP
-	private static final Pattern MASK = Pattern.compile("[.\\-()\\s ]");
+	private static final Pattern MASK = Pattern.compile("[.\\-()\\s\\u00A0]");
 
 	private static final Pattern ELEVEN_DIGITS = Pattern.compile("\\d{11}");
 

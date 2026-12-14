@@ -56,9 +56,9 @@ class DonorCsvReaderTest {
 	@Test
 	@DisplayName("I-6: Dado valores como uma planilha os deixa, quando lê, então vira o mesmo que a API receberia")
 	void acceptsWhatASpreadsheetDoesToValues() throws IOException {
-		// Arrange:   is the no-break space
+		// Arrange: \u00A0 is the no-break space, common in values pasted into a spreadsheet
 		Map<String, String> messy = withAddress(line("390.533.447-05"));
-		messy.put("Nome", "  Dana Scully  ");
+		messy.put("Nome", "\u00A0 Dana Scully \u00A0");
 		messy.put("UF", " mg ");
 		messy.put("Gênero", "feminino");
 		messy.put("Tipo sanguíneo", "falso o-");
