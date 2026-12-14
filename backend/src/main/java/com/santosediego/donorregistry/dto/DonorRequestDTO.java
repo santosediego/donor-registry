@@ -54,4 +54,10 @@ public record DonorRequestDTO(
 
 		@Valid
 		AddressRequestDTO address) {
+
+	// The default toString of a record prints every field: personal data must not reach a log
+	@Override
+	public String toString() {
+		return "DonorRequestDTO[content omitted]";
+	}
 }

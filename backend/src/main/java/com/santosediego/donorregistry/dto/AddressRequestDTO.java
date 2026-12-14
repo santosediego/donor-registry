@@ -33,4 +33,10 @@ public record AddressRequestDTO(
 		// The list of valid values is checked in the service (State.fromId)
 		@NotBlank(message = "O estado é obrigatório.")
 		String state) {
+
+	// The default toString of a record prints every field: personal data must not reach a log
+	@Override
+	public String toString() {
+		return "AddressRequestDTO[content omitted]";
+	}
 }
