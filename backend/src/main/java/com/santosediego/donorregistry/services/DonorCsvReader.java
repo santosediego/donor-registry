@@ -116,8 +116,8 @@ public class DonorCsvReader {
 		}
 		// By the content, never by the name or the declared type
 		if (startsWith(content, ZIP_START) || startsWith(content, XLS_START)) {
-			throw new InvalidImportFileException("Isto é uma planilha, não um CSV. "
-					+ "No Excel ou no LibreOffice, use Salvar como > CSV (UTF-8).");
+			throw new InvalidImportFileException(
+					"Este arquivo é uma planilha, não um CSV. Salve como CSV codificado em UTF-8.");
 		}
 		String text = decode(content);
 		checkSeparator(text);
@@ -134,8 +134,7 @@ public class DonorCsvReader {
 	private static void checkSeparator(String text) {
 		String header = text.lines().filter(line -> !line.isBlank()).findFirst().orElse("");
 		if (header.indexOf(';') < 0 && (header.indexOf(',') >= 0 || header.indexOf('\t') >= 0)) {
-			throw new InvalidImportFileException("O separador do arquivo deve ser ponto e vírgula (;). "
-					+ "No LibreOffice, marque 'Editar configurações de filtro' ao salvar e escolha ; como separador.");
+			throw new InvalidImportFileException("O separador do arquivo deve ser ponto e vírgula (;).");
 		}
 	}
 
@@ -152,7 +151,7 @@ public class DonorCsvReader {
 					.toString();
 			return !text.isEmpty() && text.charAt(0) == BOM ? text.substring(1) : text;
 		} catch (CharacterCodingException e) {
-			throw new InvalidImportFileException("O arquivo precisa estar em UTF-8. No Excel, salve como \"CSV UTF-8\".");
+			throw new InvalidImportFileException("O arquivo precisa estar em UTF-8.");
 		}
 	}
 

@@ -194,7 +194,7 @@ class DonorCsvReaderTest {
 		// Assert
 		assertThat(fromBom).extracting(DonorRequestDTO::name).containsExactly("João");
 		assertThat(fromNoBom).isEqualTo(fromBom);
-		assertThat(message).isEqualTo("O arquivo precisa estar em UTF-8. No Excel, salve como \"CSV UTF-8\".");
+		assertThat(message).isEqualTo("O arquivo precisa estar em UTF-8.");
 	}
 
 	@Test
@@ -213,10 +213,9 @@ class DonorCsvReaderTest {
 		List<String> separators = List.of(refusedFile(utf8(commas)), refusedFile(utf8(tabs)));
 
 		// Assert
-		assertThat(spreadsheets).containsOnly("Isto é uma planilha, não um CSV. "
-				+ "No Excel ou no LibreOffice, use Salvar como > CSV (UTF-8).");
-		assertThat(separators).containsOnly("O separador do arquivo deve ser ponto e vírgula (;). "
-				+ "No LibreOffice, marque 'Editar configurações de filtro' ao salvar e escolha ; como separador.");
+		assertThat(spreadsheets)
+				.containsOnly("Este arquivo é uma planilha, não um CSV. Salve como CSV codificado em UTF-8.");
+		assertThat(separators).containsOnly("O separador do arquivo deve ser ponto e vírgula (;).");
 	}
 
 	@Test
