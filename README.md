@@ -20,10 +20,11 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - **Rotas protegidas:** sem login, a API devolve 401; escritas (`POST`, `PUT`, `DELETE`) exigem o token CSRF.
 - **Cabeçalhos de segurança** em toda resposta.
 - **Dados da entidade:** nome, telefone e e-mail, lidos e gravados pelo administrador logado (`GET` e `PUT /settings`), e o **logo**, em PNG ou JPEG de até 1 MB (`PUT`, `GET` e `DELETE /settings/logo`).
+- **Dados do relatório de doadores:** `GET /donors/ids?search=` devolve os ids de todos os resultados de uma busca (até 500, com a mesma regra de busca da listagem), e `POST /reports/donors` recebe uma lista de até 500 ids e devolve a entidade (nome, telefone, e-mail, se tem logo), a data de emissão e os doadores com todos os campos e o endereço, por nome, numa única consulta. Id repetido é unido e id que não existe mais vai em `notFound`. O front monta a página e imprime; nada é gravado.
 - **Alterar a senha** logado (`POST /auth/password`), **redefinir a senha pelo código de recuperação** (`POST /auth/recovery`) e o **comando de redefinição do administrador** no terminal do servidor (ver "Perdi a senha").
 - Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
 
-**Ainda não existe** (ver o ROADMAP): front-end, relatório, backup, versionamento automatizado, distribuição com Docker e 2FA.
+**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório), backup, versionamento automatizado, distribuição com Docker e 2FA.
 
 > [!WARNING]
 > A API ainda não tem versão publicada e a `0.x` é instável. Não a exponha na internet sem um proxy com HTTPS na frente (ver "Cookie de sessão e proxy").
