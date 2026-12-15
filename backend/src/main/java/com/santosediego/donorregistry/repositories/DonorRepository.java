@@ -45,4 +45,9 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 			+ "a.street, a.number, a.complement, a.neighborhood, a.zipCode, a.city, a.state) "
 			+ "FROM Donor d LEFT JOIN d.address a WHERE d.id > :lastId ORDER BY d.id")
 	List<DonorExportDTO> findExportPage(@Param("lastId") Long lastId, Limit limit);
+
+	// The donors of a report with their addresses in ONE query (JOIN FETCH, so no N+1). The LEFT keeps
+	// a donor without address. Same order as the donor list: name, then id
+	@Query("SELECT d FROM Donor d LEFT JOIN FETCH d.address WHERE d.id IN :ids ORDER BY d.name, d.id")
+	List<Donor> findAllForReport(@Param("ids") Collection<Long> ids);
 }
