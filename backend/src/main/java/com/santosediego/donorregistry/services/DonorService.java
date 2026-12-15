@@ -124,6 +124,13 @@ public class DonorService {
 		repository.delete(entity);
 	}
 
+	/** A new, unsaved donor from a request already validated. Used by the CSV import. */
+	public Donor newEntity(DonorRequestDTO dto) {
+		Donor entity = new Donor();
+		copyDtoToEntity(dto, entity);
+		return entity;
+	}
+
 	private void copyDtoToEntity(DonorRequestDTO dto, Donor entity) {
 		entity.setName(dto.name());
 		entity.setCpf(dto.cpf());
@@ -169,7 +176,7 @@ public class DonorService {
 		return value == null || value.isBlank() ? null : value;
 	}
 
-	private boolean isCpfConstraintViolation(Throwable error) {
+	public boolean isCpfConstraintViolation(Throwable error) {
 		for (Throwable t = error; t != null; t = t.getCause()) {
 			if (t.getMessage() != null && t.getMessage().toLowerCase().contains(CPF_CONSTRAINT)) {
 				return true;

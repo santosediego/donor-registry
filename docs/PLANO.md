@@ -232,18 +232,39 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
 - **Log:** `Donors exported (count=N)`; na falha, a quantidade e o tipo do erro. Nunca valores.
 - **Limite conhecido (do Excel, não do arquivo):** abrir e salvar no Excel pode alterar o arquivo: RG ou número com zeros à esquerda (`007`) perde os zeros, `1/2` vira data, e o Excel pode remover o apóstrofo de proteção.
 
-#### Importação (Parte 10b, a fazer)
+#### Importação (Parte 10b)
 
-- O parser lê **pelo cabeçalho** (nome da coluna, não posição).
-- Aceita CPF, telefone e CEP com ou sem máscara; peso com vírgula ou ponto; descrição **ou** código nos enums.
-- Desfaz exatamente um apóstrofo inicial pela regra da exportação (acima).
-- **Pendência:** o limite global de multipart (`application.properties`) hoje é **1 MB** por causa do logo, e a importação vai precisar de um maior. O global pode subir: o logo tem o limite próprio no `LogoImageValidator`.
-- A UF usa a mesma regra da API: `State.fromId`.
-- **Pergunta em aberto (10b):** a importação deve tolerar minúscula e espaços na UF vinda de planilha? A API continua estrita.
-- Lê um `InputStream` e devolve a lista de DTOs ou os erros por linha (sem `split(";")` com índices).
-- UTF-8 explícito, valores entre aspas, nome de arquivo nunca usado como caminho.
-- Importação dentro de **uma transação** (tudo ou nada), chamada por um método público de outro bean.
-- O CSV exportado precisa ser reimportável, inclusive com campos vazios.
+- **Rota:** `POST /donors/import`, protegida (login) e com token CSRF, multipart com a parte `file`. O nome do arquivo e o `Content-Type` enviados **nunca** são usados. Sucesso: 200 com `{"inserted":N,"skipped":M}`; arquivo só com o cabeçalho dá zeros. Arquivo vazio ou parte ausente: 400.
+- **Tudo ou nada:** qualquer linha inválida recusa o arquivo inteiro e nada é gravado. A leitura e a validação terminam antes de abrir a transação.
+- **Quem já existe é pulado e contado, nunca atualizado.** Todas as linhas são validadas, inclusive as puladas.
+- **CPF repetido dentro do arquivo** recusa o arquivo; há um erro em cada linha, citando a primeira e a repetida.
+- **Regras:** as mesmas da API, pelas anotações de `DonorRequestDTO` e `AddressRequestDTO` (com o `Validator` chamado à mão). Fora delas só a estrutura do CSV, a conversão de data e peso, as listas (`fromId`) e o CPF repetido. `id`, `createdAt` e `updatedAt` não são importados.
+- **Colunas** pelo nome, em qualquer ordem (nomes em `DonorCsvFormat.HEADER`); faltar, sobrar ou repetir é erro.
+- **Tolerância de planilha (só aqui; a API continua estrita):**
+  - `trim` em toda célula, **incluindo o espaço não separável** (`U+00A0`). **Exceção à ida e volta:** espaços nas pontas de RG, rua, número, bairro, cidade e complemento, que a API aceita gravar, não sobrevivem.
+  - Linha com todas as células vazias (`;;;;;`) é ignorada em qualquer posição.
+  - Gênero, tipo sanguíneo e estado civil aceitam **descrição ou código**, em qualquer caixa. **A UF aceita só a sigla**, em qualquer caixa (o nome por extenso é erro). Com isso a pergunta sobre minúscula e espaços na UF está fechada: a importação tolera, a API não.
+  - CPF, telefone e CEP com ou sem máscara (`.`, `-`, `(`, `)` e espaços saem); zeros perdidos **não** são completados.
+  - Peso com vírgula ou ponto, sem separador de milhar, com no máximo 10 caracteres. Data `dd/MM/aaaa` ou `aaaa-MM-dd`, estrita.
+  - Célula vazia = ausente. Endereço todo vazio = doador sem endereço; pela metade = erro na coluna que falta.
+  - Desfaz **exatamente um** apóstrofo de proteção (regra da exportação, acima).
+  - O caractere nulo (`U+0000`) é recusado (o PostgreSQL não o grava).
+- **Codificação:** UTF-8 com ou sem BOM; bytes inválidos recusam o arquivo (o "CSV" comum do Excel em português é Windows-1252).
+- **Arquivo errado, decidido pelo conteúdo:** início de ZIP (`.xlsx`, `.ods`) ou de `.xls` diz que é uma planilha; primeira linha sem `;` e com `,` ou tab diz qual é o separador.
+- **Erro por linha** (400): `StandardError` mais `totalErrors` e `errors` (`line`, `column`, `message`), no máximo 100, ordenados. `line` é a linha física do arquivo onde o registro começa (com valor de várias linhas, difere do número que o Excel mostra); `column` é o nome do cabeçalho, ou `null` quando o problema é a linha inteira. A mensagem de lista inválida repete o valor, como a API. Problema do arquivo inteiro sai como `ValidationError` no campo `file`.
+- **Limites:** 5 MB (413) e 20 000 linhas de dados. **Consequência:** a exportação de uma base grande pode passar de um dos dois e não reimportar inteira; para migrar muitos doadores, o caminho é o backup.
+- **UF inválida antiga** (gravada antes da Parte 9c) sai na exportação e faz o arquivo inteiro ser recusado até a UF ser corrigida.
+- **Limite de bytes não limita CPU:** `new BigDecimal(texto)` é quadrático (55 s medidos para 2 milhões de dígitos, dentro dos 5 MB). Por isso o peso é recusado pelo tamanho **antes** de converter. Vale para qualquer conversão nova de texto vindo de fora.
+- **Gravação:** um `INSERT` por linha (o id é `IDENTITY`, o que desliga o lote do Hibernate), com `saveAll` em blocos de 500. CPF criado por outra requisição no meio: 409 e nada gravado.
+- **Multipart:** `max-file-size` 5 MB, `max-request-size` 6 MB, `file-size-threshold` 6 MB (acima do limite do arquivo: nada vai para o disco). O logo mantém 1 MB pelo `LogoImageValidator`.
+  - **Consequência aceita:** um envio de até 6 MB é lido para a memória antes de ser recusado, **inclusive de quem não fez login**: sem o cabeçalho, o filtro de CSRF procura o token no formulário, o que lê o multipart antes da checagem de login. Ver o backlog no ROADMAP.
+  - Acima de 6 MB o Tomcat pode derrubar a conexão em vez de responder 413.
+- **Log:** `Donors imported (inserted=N, skipped=M)` e, na recusa, `Donor import rejected (errors=K)`. Nunca valores, nomes, CPF ou nome de arquivo. **Limite conhecido:** no perfil `test` (H2), numa corrida de CPF o log do Hibernate (`org.hibernate.orm.jdbc.error`) mostra o CPF, porque a mensagem do H2 traz os valores; vale também para o `POST /donors`. No PostgreSQL (`dev` e `prod`) o detalhe fica desligado pelo `logServerErrorDetail=false`. Conferido rodando no `dev`; o `prod` tem a mesma configuração e será conferido na etapa de Docker.
+- **Bug conhecido, fora desta parte (corrigir antes da `0.1.0`):** `U+0000` num campo de texto dá **500** no PostgreSQL em `POST` e `PUT /donors` (e provavelmente em `PUT /settings`). Só a importação o recusa.
+- **Pendências do front:**
+  - Mostrar o erro por linha (linha, coluna, mensagem e o total).
+  - Avisar que abrir e salvar de novo numa planilha pode estragar zeros à esquerda do RG, transformar `1/2` em data e remover o apóstrofo de proteção.
+  - Conferir o tamanho (5 MB) antes de enviar.
 
 ### Backup
 - Arquivo **criptografado** (AES) com senha escolhida pelo usuário na hora de gerar; a senha do banco não protege o arquivo.
@@ -263,6 +284,7 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
 ### Distribuição
 - **Docker (essencial):** `compose` com PostgreSQL, back e front. O front é construído em etapas (build do Vite e servido por um servidor web) e as chamadas à API passam pelo mesmo endereço (`/api`), o que dispensa configurar o endereço do back no front e evita problemas de CORS. As variáveis de ambiente ligam as partes (banco ↔ back). `docker compose up` sobe tudo do zero.
 - **Proxy em HTTP/1.1:** o proxy reverso precisa falar HTTP/1.1 com o backend (no nginx, `proxy_http_version 1.1`). Em HTTP/1.0, o fim da conexão vale como fim do arquivo, e uma exportação interrompida pareceria completa.
+- **Limite de corpo no proxy:** `client_max_body_size` (no nginx) um pouco acima de 6 MB, para um envio gigante parar antes do backend.
 - **README de "como rodar":** uso com Docker e, para quem prefere, subir cada parte à mão (banco, back, front) com as variáveis de ambiente.
 - **Opcional, só se sobrar vontade: instalação em um comando** (ideia do estilo Jellyfin: a pessoa não baixa nem instala nada à mão). Como o banco de uso é o PostgreSQL, o script precisa instalar e configurar o banco. O script:
   - **Linux:** `curl -fsSL <url>/install.sh | sudo bash`. Baixa a última *release* do GitHub, confere o **checksum**, instala o Java (ou usa um runtime embutido via `jpackage`/`jlink`), cria um usuário de serviço sem privilégios, grava os segredos gerados na hora, registra um serviço **systemd** e abre o endereço local. Também precisa de `uninstall` e de atualização que preserve os dados.
@@ -283,8 +305,8 @@ Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um
 | 1 | Importação sem atomicidade (transação não aplicada por chamada interna ou método privado) | Importar CSV com erro na linha 5 e conferir que nenhuma linha foi gravada |
 | 2 | Excluir id inexistente cair numa exceção genérica | Excluir id inexistente deve retornar 404 |
 | 3 | Estado de uma requisição guardado em atributo de serviço singleton | Duas exportações simultâneas não podem se misturar |
-| 4 | CSVs com CPFs ficarem gravados em disco | Após exportar, nenhum arquivo deve sobrar em disco |
-| 5 | Nome de arquivo enviado pelo usuário usado como caminho | Upload com nome `../x.csv` não pode escrever fora da pasta |
+| 4 | CSVs com CPFs ficarem gravados em disco | Após exportar, nenhum arquivo deve sobrar em disco. Coberta: `DonorExportApiTest.leavesNoFileOnDisk` e `DonorImportServerTest.keepsTheUploadInMemoryAndCutsAboveFiveMegabytes` |
+| 5 | Nome de arquivo enviado pelo usuário usado como caminho | Upload com nome `../x.csv` não pode escrever fora da pasta. Coberta: `DonorImportApiTest.logsOnlyCounts` |
 | 6 | Valor vazio convertido para número na importação | Exportar com peso nulo e reimportar |
 | 7 | CSV sem aspas e charset padrão | Complemento com `;` e nome com acento sobrevivem à ida e volta |
 | 8 | Busca por nome normalizando só parte dos acentos | Buscar "joao" deve achar "João"; "conceicao" deve achar "Conceição" |

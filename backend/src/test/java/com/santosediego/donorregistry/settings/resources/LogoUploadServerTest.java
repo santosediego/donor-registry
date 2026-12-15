@@ -62,12 +62,14 @@ class LogoUploadServerTest extends LoginServerTestSupport {
 		String session = cookieOf(httpLogin(password));
 		String multipart = "multipart/form-data; boundary=" + BOUNDARY;
 		byte[] tooLarge = multipartBody(LogoImages.pngWithSize(1_048_577));
+		// Above the multipart limit of the server (5 MB since the CSV import), so Tomcat itself refuses it
+		byte[] aboveServerLimit = multipartBody(new byte[5 * 1_048_576 + 1]);
 		Instant before = Instant.now();
 
 		// Act
 		HttpResponse<String> large = upload(session, true, multipart, tooLarge);
 		// Without the token the CSRF filter looks for it in the form, and the limit hits right there
-		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, tooLarge);
+		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, aboveServerLimit);
 		HttpResponse<String> broken = upload(session, true, "multipart/form-data",
 				"lixo".getBytes(StandardCharsets.US_ASCII));
 

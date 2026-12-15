@@ -63,7 +63,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
 - [x] **9. Configurações da entidade:** os dados da entidade que o relatório vai imprimir, como configuração e fora do código (decisões em `docs/PLANO.md`, seção "Configurações da entidade").
   - [x] **9a Nome, telefone e e-mail (backend):** tabela de linha única, `GET` e `PUT /settings`, no pacote `settings`. Pronto quando: o administrador logado lê e grava os três; sem login recebe 401; uma recusa não grava nada; nome e contato não vão para o log.
   - [x] **9b Logo (backend):** `PUT`, `GET` e `DELETE /settings/logo`, só PNG e JPEG de até 1 MB, guardado no banco. Pronto quando: o administrador logado envia, lê e remove o logo; o tipo é decidido pelos bytes; uma recusa não altera o logo que existia; `GET /settings` informa `hasLogo` sem ler a imagem; o nome do arquivo e os bytes não vão para o log.
-  - [ ] **9c UF do endereço (backend):** enum `State` com as 27 unidades federativas. Pronto quando: o `POST` e o `PUT` de doador só aceitam como UF uma das 27 siglas, exatas e em maiúsculas; qualquer outra dá 400 no formato padrão, listando as siglas válidas, e não grava nada; o JSON, o banco e as rotas não mudam; doadores antigos com UF inválida continuam legíveis e exportáveis, e só deixam de ser editáveis até a UF ser corrigida.
+  - [x] **9c UF do endereço (backend):** enum `State` com as 27 unidades federativas. Pronto quando: o `POST` e o `PUT` de doador só aceitam como UF uma das 27 siglas, exatas e em maiúsculas; qualquer outra dá 400 no formato padrão, listando as siglas válidas, e não grava nada; o JSON, o banco e as rotas não mudam; doadores antigos com UF inválida continuam legíveis e exportáveis, e só deixam de ser editáveis até a UF ser corrigida.
 
 - [ ] **10. CSV:** levar doadores de uma instalação para outra e abrir no Excel (decisões em `docs/PLANO.md`, seção "CSV").
   - [x] **10a Exportação (backend):** `GET /donors/export` com todos os doadores. Pronto quando: o administrador logado baixa o CSV (BOM, `;`, cabeçalho em português, máscaras, campos ausentes vazios); sem login recebe 401; nada é gravado em disco; nenhum dado pessoal vai para o log.
@@ -90,3 +90,9 @@ Extrair um repositório template (base Spring Boot) depois da Parte 8.
 CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fixadas por SHA e o Bouncy Castle são atualizados à mão). As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).
 
 Cookie `Secure`: na etapa de Docker, uma variável própria (por exemplo `APP_COOKIE_SECURE`, padrão `true`) para quem roda numa rede interna sem HTTPS, documentada no `.env.example` e no README com o aviso dos dois lados (com `true` sem HTTPS o login "não pega"; com `false` só numa rede de confiança), e um `docker-compose` de uso local já configurado.
+
+Multipart e CSRF (da Parte 10b): sem o cabeçalho, o filtro de CSRF procura o token no formulário e lê o multipart (até 6 MB) **antes** do login. (a) Resolver o token CSRF só pelo cabeçalho; (b) `client_max_body_size` no proxy, na etapa de Docker.
+
+**Antes da `0.1.0`:** o caractere nulo (`U+0000`) num campo de texto dá 500 no PostgreSQL em `POST` e `PUT /donors` (e provavelmente em `PUT /settings`). Deve virar 400. A importação de CSV já o recusa.
+
+Log com CPF: no perfil `test` (H2), a mensagem de erro da corrida de CPF mostra o CPF no log; no `dev` (PostgreSQL) não mostra. Verificar o `prod` na etapa de Docker.

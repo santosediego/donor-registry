@@ -34,7 +34,11 @@ import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejected
 import com.santosediego.donorregistry.auth.services.exceptions.WrongCurrentPasswordException;
 import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
 import com.santosediego.donorregistry.services.exceptions.ExportInterruptedException;
+import com.santosediego.donorregistry.services.exceptions.ImportConflictException;
+import com.santosediego.donorregistry.services.exceptions.ImportFileTooLargeException;
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
+import com.santosediego.donorregistry.services.exceptions.InvalidImportFileException;
+import com.santosediego.donorregistry.services.exceptions.InvalidImportLinesException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
 import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
 import com.santosediego.donorregistry.settings.services.exceptions.InvalidLogoException;
@@ -48,6 +52,8 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ResourceExceptionHandler {
 
 	private static final Logger LOG = LoggerFactory.getLogger(ResourceExceptionHandler.class);
+
+	private static final String IMPORT_PATH = "/donors/import";
 
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<StandardError> notFound(ResourceNotFoundException e, HttpServletRequest request) {
@@ -201,11 +207,59 @@ public class ResourceExceptionHandler {
 		return build(HttpStatus.NOT_FOUND, "Recurso não encontrado", e.getMessage(), request);
 	}
 
-	// Two sources, one answer: the multipart limit of the server and the rule of the logo itself
+	// Two sources, one answer: the multipart limit of the server and the rule of the logo itself.
+	// The server limit is shared with the CSV import, so there the route tells which limit to name
 	@ExceptionHandler({ MaxUploadSizeExceededException.class, LogoTooLargeException.class })
 	public ResponseEntity<StandardError> fileTooLarge(Exception e, HttpServletRequest request) {
+		if (request.getRequestURI().endsWith(IMPORT_PATH)) {
+			return importTooLarge(request);
+		}
+		return tooLarge("1 MB", request);
+	}
+
+	// CSV import. Only counts go to the log: never a value, a name or the file name
+	@ExceptionHandler(ImportFileTooLargeException.class)
+	public ResponseEntity<StandardError> importFileTooLarge(ImportFileTooLargeException e,
+			HttpServletRequest request) {
+		return importTooLarge(request);
+	}
+
+	@ExceptionHandler(InvalidImportFileException.class)
+	public ResponseEntity<ValidationError> invalidImportFile(InvalidImportFileException e,
+			HttpServletRequest request) {
+		logImportRejected(1);
+		return invalidFile("file", e.getMessage(), request);
+	}
+
+	@ExceptionHandler(InvalidImportLinesException.class)
+	public ResponseEntity<ImportError> invalidImportLines(InvalidImportLinesException e, HttpServletRequest request) {
+		logImportRejected(e.getTotal());
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		ImportError err = new ImportError(Instant.now(), status.value(), "Dados inválidos",
+				"O arquivo tem linhas inválidas. Nada foi importado.", request.getRequestURI(), e.getTotal(),
+				e.getErrors());
+		return ResponseEntity.status(status).body(err);
+	}
+
+	@ExceptionHandler(ImportConflictException.class)
+	public ResponseEntity<StandardError> importConflict(ImportConflictException e, HttpServletRequest request) {
+		logImportRejected(1);
+		return build(HttpStatus.CONFLICT, "Conflito",
+				"Um CPF do arquivo foi cadastrado durante a importação. Nada foi gravado. Tente de novo.", request);
+	}
+
+	private ResponseEntity<StandardError> importTooLarge(HttpServletRequest request) {
+		logImportRejected(1);
+		return tooLarge("5 MB", request);
+	}
+
+	private ResponseEntity<StandardError> tooLarge(String limit, HttpServletRequest request) {
 		return build(HttpStatus.CONTENT_TOO_LARGE, "Arquivo grande demais",
-				"O arquivo enviado é grande demais. O limite é 1 MB.", request);
+				"O arquivo enviado é grande demais. O limite é " + limit + ".", request);
+	}
+
+	private static void logImportRejected(int errors) {
+		LOG.warn("Donor import rejected (errors={})", errors);
 	}
 
 	@ExceptionHandler(MissingServletRequestPartException.class)

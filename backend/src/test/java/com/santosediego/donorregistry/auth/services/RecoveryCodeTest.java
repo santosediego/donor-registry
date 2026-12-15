@@ -40,7 +40,7 @@ class RecoveryCodeTest {
 
 	@ParameterizedTest(name = "[{index}] \"{0}\"")
 	@ValueSource(strings = { "K7QM-0XD2-1TWP-HN1R", "k7qm-0xd2-1twp-hn1r", "K7QM 0XD2 1TWP HN1R", "k7qm0xd21twphn1r",
-			"  K7QM-0XD2 1twp\tHN1R  ", "K7QM-OXD2-ITWP-HNLR", "k7qm oxd2 itwp hnlr", "K7QM 0XD2-1TWP-HN1R" })
+			"  K7QM-0XD2 1twp\tHN1R  ", "K7QM-OXD2-ITWP-HNLR", "k7qm oxd2 itwp hnlr", "K7QM\u00A00XD2-1TWP-HN1R" })
 	@DisplayName("K-2: Dado o mesmo código em minúsculas, com hífen, espaço, tudo junto ou com O/I/L, quando lê, então dá o mesmo código")
 	void readsEveryAcceptedSpellingAsTheSameCode(String typed) {
 		// Arrange

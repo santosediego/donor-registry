@@ -22,6 +22,11 @@ final class DonorCsvFormat {
 			"Peso (kg)", "Estado civil", "Telefone", "Logradouro", "Número", "Complemento", "Bairro", "CEP",
 			"Cidade", "UF" };
 
+	/** The DonorRequestDTO property of each column of HEADER, in the same order (used by the import). */
+	static final String[] FIELDS = { "name", "cpf", "rg", "birthDate", "gender", "bloodType", "weight",
+			"maritalStatus", "phone", "address.street", "address.number", "address.complement",
+			"address.neighborhood", "address.zipCode", "address.city", "address.state" };
+
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
 	/*
@@ -60,6 +65,11 @@ final class DonorCsvFormat {
 
 	static String neutralize(String value) {
 		return FORMULA.matcher(value).lookingAt() ? "'" + value : value;
+	}
+
+	/** Undoes neutralize: a protected value loses exactly one apostrophe; any other stays as it is. */
+	static String unprotect(String value) {
+		return value.startsWith("'") && FORMULA.matcher(value).lookingAt() ? value.substring(1) : value;
 	}
 
 	// The masks turn the digits into text, so Excel keeps the leading zeros.
