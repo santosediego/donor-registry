@@ -62,14 +62,16 @@ class LogoUploadServerTest extends LoginServerTestSupport {
 		String session = cookieOf(httpLogin(password));
 		String multipart = "multipart/form-data; boundary=" + BOUNDARY;
 		byte[] tooLarge = multipartBody(LogoImages.pngWithSize(1_048_577));
-		// Above the multipart limit of the server (5 MB since the CSV import), so Tomcat itself refuses it
-		byte[] aboveServerLimit = multipartBody(new byte[5 * 1_048_576 + 1]);
+		// Without the token the body is never read, so its size does not matter here. 1.5 MB is under the 2 MB
+		// Tomcat discards before closing the connection: a bigger one could make the client see the reset
+		// instead of the 403, and the test would fail now and then
+		byte[] withoutToken = multipartBody(new byte[1_500_000]);
 		Instant before = Instant.now();
 
 		// Act
 		HttpResponse<String> large = upload(session, true, multipart, tooLarge);
-		// Without the token the body is no longer read (Part 12: the token only comes from the header)
-		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, aboveServerLimit);
+		// Part 12: the token only comes from the header, so without it the body is not read
+		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, withoutToken);
 		HttpResponse<String> broken = upload(session, true, "multipart/form-data",
 				"lixo".getBytes(StandardCharsets.US_ASCII));
 
