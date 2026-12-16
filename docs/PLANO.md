@@ -309,6 +309,7 @@ Três pendências de segurança de partes anteriores, fechadas em código que j�
   - **Cabeçalhos do 413 e do 415 antecipados:** como o filtro roda antes do `HeaderWriterFilter`, a resposta leva só `X-Content-Type-Options: nosniff` e `Cache-Control: no-store` (postos à mão). Faltam CSP, `X-Frame-Options`, `Referrer-Policy`, `Pragma` e `Expires`: é um erro JSON sem conteúdo ativo. O 413 por contagem (dentro do MVC) leva todos.
   - **Conexão fechada:** quem envia um corpo enorme sem o token (403) ou acima do limite pode ver a conexão fechada em vez da resposta, porque o Tomcat só descarta até 2 MB do corpo não lido antes de fechar. Medido: com 100 MB, o `curl` recebeu o 413.
   - **Medição antes do conserto** (`POST /auth/login`, sem login, JVM com 256 MB): 20 MB deu 401 em 0,15 s; 100 MB deu **500** (`OutOfMemoryError`). Depois: 413 em milissegundos nos dois.
+- **Limites conhecidos:** um formulário `application/x-www-form-urlencoded` enviado em pedaços e lido por `getParameter` é lido pelo Tomcat direto da conexão, sem passar pela contagem do filtro. Hoje nenhuma rota `POST` chama `getParameter`, e o teto é o do Tomcat (2 MB). Se alguma rota passar a usá-lo, tratar à parte.
 - **Ficou de fora:** limitar tentativas ou taxa de requisições, `client_max_body_size` do proxy (etapa de Docker), auditoria e qualquer mudança de contrato para entrada válida.
 - **Ideia registrada, não desenvolvida:** trilha de auditoria dos eventos sensíveis (ver "Ideias para depois da entrega" no ROADMAP).
 
