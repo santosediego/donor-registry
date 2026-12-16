@@ -40,6 +40,7 @@ import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueExcept
 import com.santosediego.donorregistry.services.exceptions.InvalidImportFileException;
 import com.santosediego.donorregistry.services.exceptions.InvalidImportLinesException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
+import com.santosediego.donorregistry.services.exceptions.NullCharacterException;
 import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
 import com.santosediego.donorregistry.settings.services.exceptions.InvalidLogoException;
 import com.santosediego.donorregistry.settings.services.exceptions.LogoNotFoundException;
@@ -67,6 +68,12 @@ public class ResourceExceptionHandler {
 
 	@ExceptionHandler(InvalidEnumValueException.class)
 	public ResponseEntity<StandardError> invalidEnum(InvalidEnumValueException e, HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
+	}
+
+	// U+0000 in text from outside (JSON body or query string). Fixed message: never the text itself
+	@ExceptionHandler(NullCharacterException.class)
+	public ResponseEntity<StandardError> nullCharacter(NullCharacterException e, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
 	}
 
@@ -295,6 +302,12 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<StandardError> unreadable(HttpMessageNotReadableException e,
 			HttpServletRequest request) {
+		// Jackson wraps what a deserializer throws: the null character comes out of the chain
+		for (Throwable cause = e.getCause(); cause != null; cause = cause.getCause()) {
+			if (cause instanceof NullCharacterException nul) {
+				return nullCharacter(nul, request);
+			}
+		}
 		// The cause is not echoed: it may contain part of the submitted data
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida",
 				"Corpo da requisição inválido. Verifique o JSON e as datas enviadas.", request);

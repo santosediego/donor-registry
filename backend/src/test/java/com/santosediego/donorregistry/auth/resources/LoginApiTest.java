@@ -125,7 +125,17 @@ class LoginApiTest extends LoginApiTestSupport {
 		var result = postLogin(from, body, null);
 
 		// Assert
-		result.andExpect(status().isUnauthorized());
+		if (body.contains("\\u0000")) {
+			// Part 12: the contract changed on purpose. The null character is refused in a central place (400)
+			// and is not a failed attempt: four wrong passwords later the address is still not blocked
+			// (the fifth failure would be a 429)
+			result.andExpect(status().isBadRequest());
+			for (int i = 0; i < 4; i++) {
+				assertThat(loginStatus(from, USERNAME, password + "x")).isEqualTo(401);
+			}
+		} else {
+			result.andExpect(status().isUnauthorized());
+		}
 	}
 
 	@ParameterizedTest
