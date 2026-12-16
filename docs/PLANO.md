@@ -266,6 +266,30 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
   - Avisar que abrir e salvar de novo numa planilha pode estragar zeros à esquerda do RG, transformar `1/2` em data e remover o apóstrofo de proteção.
   - Conferir o tamanho (5 MB) antes de enviar.
 
+### Relatório (Parte 11)
+O relatório é uma lista A4 impressa. **O front monta a página e imprime; o backend só entrega os dados.** Duas rotas, ambas protegidas:
+- **`GET /donors/ids?search=`** devolve `{ "total": N, "ids": [ ... ] }`: os ids de **todos os resultados da busca**, para o botão "Selecionar todos (N)". A ordem é a da listagem (nome e depois id). O `search` tem o mesmo significado do `GET /donors` porque **chama o próprio `DonorService.findAllPaged`** (nenhum predicado foi copiado: armadilhas #8 e #9), pedindo uma linha a mais que o limite. Lê no máximo 501 linhas de resumo e olha o total. Até 500 resultados: 1 consulta; com 501 ou mais: 2 (dados e contagem). Sem resultado: 200 com lista vazia.
+- **`POST /reports/donors`** (com CSRF), corpo `{ "ids": [ ... ] }`, resposta 200 `{ "issuedAt", "entity", "total", "donors", "notFound" }`. `entity` é o `SettingsDTO` (nome, telefone, e-mail, `hasLogo`; o logo continua vindo de `GET /settings/logo`). `donors` usa o `DonorDTO` com **todos os campos** e o endereço completo (`address: null` sem endereço). `total` é o tamanho de `donors`.
+- **Limite de 500, uma constante só (`ReportLimits.MAX_DONORS`), nas duas rotas.** Por quê: o relatório é impresso (mais que isso não cabe em papel de forma útil), limita o tamanho do `IN` da consulta e da resposta, e deixa o front decidir antes (ele já sabe o total pela listagem). Na busca com mais de 500 resultados: **400** "A busca tem mais de 500 doadores. Refine a busca: o relatório aceita até 500." (`StandardError`).
+- **O limite do POST conta a lista como chegou (decidido pelo Diego):** 501 ids com repetidos dão 400, mesmo que unidos caibam em 500. Assim o limite também protege o corpo e o `IN`.
+- **Validação da lista (400):** vazia, mais de 500, `null`, id nulo, `0`, negativo, texto no lugar de número e corpo que não é JSON. Erro de campo vem como `ValidationError` (`ids` ou `ids[2]`); JSON ilegível, como `StandardError`.
+- **Ordem:** `donors` sai por **nome e depois id**, não na ordem dos ids recebidos (é uma lista impressa).
+- **Ids repetidos** são unidos. **Id que não existe mais** (excluído entre a seleção e a emissão) **não é erro**: o doador é omitido e o id vai em `notFound` (só ids, em ordem crescente, sem repetir), para o front avisar. Todos inexistentes: 200 com `donors` vazio.
+- **Uma consulta para os doadores (armadilha #10):** `SELECT d FROM Donor d LEFT JOIN FETCH d.address WHERE d.id IN :ids ORDER BY d.name, d.id`. O `LEFT` mantém o doador sem endereço. Com a configuração da entidade, o relatório faz **3 consultas** para 1 ou para 500 doadores (o teste compara os dois).
+- **Troca decidida ("todos os campos"):** o relatório devolve o `DonorDTO` inteiro, para o formato impresso mudar sem mexer no back. Trafega mais dado para o navegador, mas é o mesmo que o administrador já lê em `GET /donors/{id}`. **O front imprime só o que o protótipo mostra.**
+- **Pacote `report`** (`dto`, `resources`, `services`): usa `DonorService`, `DonorRepository`, `DonorDTO` e o `SettingsService`. **Nada fora de `report` pode referenciá-lo** (`ReportPackageIsolationTest`), e o `settings` continua sem referenciar nada fora dele. O 400 do limite sai num `@ControllerAdvice` do próprio `report`, para o `ResourceExceptionHandler` não importar nada dele. Única mudança fora do pacote: um método novo no `DonorRepository`.
+- **Por que `GET /donors/ids` mora em `report`, e não em `resources`:** a URL é dos doadores, mas o limite e a exceção são do relatório, e o código de doadores não pode referenciar o `report`. O caminho literal ganha de `/donors/{id}` (como `/donors/export`), e um teste prova.
+- **Sem estado e sem disco:** nada guardado no serviço, nada gravado, nenhum relatório "salvo"; cada chamada é independente. A resposta sai com `Cache-Control: no-store` (cabeçalhos globais).
+- **Log:** só `Report generated (count=N, notFound=M)` e `Donor ids listed (count=N)`. Nunca nome, CPF nem ids. O `toString` do DTO do relatório é escondido.
+- **Corpo da requisição:** o JSON é lido inteiro antes da validação, e **não existe limite global de corpo JSON**. Só o administrador logado, com o token, chega a enviar o corpo (o login e o CSRF vêm antes e o filtro de CSRF não lê JSON), então o risco é o mesmo das outras rotas de JSON. Fica no backlog, não foi resolvido na Parte 11.
+- **Para o front:**
+  - Desabilitar "Selecionar todos" quando o total da listagem passar de 500.
+  - Avisar o usuário quando vier `notFound`.
+  - Imprimir só os campos do protótipo.
+  - O protótipo do relatório precisa de **telefone e e-mail** no lugar do "Contato" único (já anotado em "Configurações da entidade").
+  - Na tela de importação CSV, o erro de lista mostra só os códigos, embora a importação aceite a descrição ou o código: explicar isso ao usuário.
+- **Backlog (do relatório):** `U+0000` em texto dá 500 no PostgreSQL (ver "Importação"); token CSRF só pelo cabeçalho (ver "Multipart" na Importação); limite global de corpo JSON.
+
 ### Backup
 - Arquivo **criptografado** (AES) com senha escolhida pelo usuário na hora de gerar; a senha do banco não protege o arquivo.
 - Conteúdo: doadores, usuário (senha em hash), configurações, logo e **versão do esquema**.
