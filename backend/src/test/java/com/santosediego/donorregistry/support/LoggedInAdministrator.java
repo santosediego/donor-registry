@@ -36,6 +36,6 @@ public class LoggedInAdministrator {
 
 	@Bean
 	MockMvcBuilderCustomizer loggedInAdministratorCustomizer() {
-		return builder -> builder.defaultRequest(get("/").with(loggedIn()).with(csrf()));
+		return builder -> builder.defaultRequest(get("/").with(loggedIn()).with(csrf().asHeader()));
 	}
 }

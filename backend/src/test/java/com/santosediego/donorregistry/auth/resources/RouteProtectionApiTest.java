@@ -73,7 +73,7 @@ class RouteProtectionApiTest extends LoginApiTestSupport {
 			case "PUT" -> put(path).contentType(MediaType.APPLICATION_JSON).content("{}");
 			default -> delete(path);
 		};
-		builder.with(csrf());
+		builder.with(csrf().asHeader());
 		if (session != null) {
 			builder.session(session);
 		}

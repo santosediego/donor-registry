@@ -73,7 +73,7 @@ class RouteInventoryTest {
 
 		// Act
 		for (Route route : routes) {
-			int status = mockMvc.perform(request(HttpMethod.valueOf(route.method().name()), route.path()).with(csrf()))
+			int status = mockMvc.perform(request(HttpMethod.valueOf(route.method().name()), route.path()).with(csrf().asHeader()))
 					.andReturn().getResponse().getStatus();
 			if (status != 401) {
 				notProtected.add(route.path());
