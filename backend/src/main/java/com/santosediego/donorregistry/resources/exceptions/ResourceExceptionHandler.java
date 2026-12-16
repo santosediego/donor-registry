@@ -40,7 +40,9 @@ import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueExcept
 import com.santosediego.donorregistry.services.exceptions.InvalidImportFileException;
 import com.santosediego.donorregistry.services.exceptions.InvalidImportLinesException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
+import com.santosediego.donorregistry.services.exceptions.MultipartNotAcceptedException;
 import com.santosediego.donorregistry.services.exceptions.NullCharacterException;
+import com.santosediego.donorregistry.services.exceptions.RequestBodyTooLargeException;
 import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
 import com.santosediego.donorregistry.settings.services.exceptions.InvalidLogoException;
 import com.santosediego.donorregistry.settings.services.exceptions.LogoNotFoundException;
@@ -75,6 +77,19 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(NullCharacterException.class)
 	public ResponseEntity<StandardError> nullCharacter(NullCharacterException e, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
+	}
+
+	// Global body limit (BodySizeLimitFilter). Nothing of the body in the answer or in the log
+	@ExceptionHandler(RequestBodyTooLargeException.class)
+	public ResponseEntity<StandardError> bodyTooLarge(RequestBodyTooLargeException e, HttpServletRequest request) {
+		return build(HttpStatus.CONTENT_TOO_LARGE, "Corpo grande demais",
+				"O corpo da requisição é grande demais. O limite é 64 KB.", request);
+	}
+
+	@ExceptionHandler(MultipartNotAcceptedException.class)
+	public ResponseEntity<StandardError> multipartNotAccepted(MultipartNotAcceptedException e,
+			HttpServletRequest request) {
+		return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de conteúdo não aceito", e.getMessage(), request);
 	}
 
 	@ExceptionHandler(InvalidSortException.class)
@@ -306,6 +321,10 @@ public class ResourceExceptionHandler {
 		for (Throwable cause = e.getCause(); cause != null; cause = cause.getCause()) {
 			if (cause instanceof NullCharacterException nul) {
 				return nullCharacter(nul, request);
+			}
+			// The counting stream throws from inside the reader of the JSON
+			if (cause instanceof RequestBodyTooLargeException large) {
+				return bodyTooLarge(large, request);
 			}
 		}
 		// The cause is not echoed: it may contain part of the submitted data

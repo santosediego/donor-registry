@@ -310,7 +310,9 @@ class SettingsApiTest extends LoginApiTestSupport {
 		return Stream.of(
 				Named.of("50 mil vezes a@", "a@".repeat(50_000)),
 				Named.of("domínio com 50 mil pontos e um @ no fim", "a@" + "a.".repeat(50_000) + "a@"),
-				Named.of("100 mil letras sem @", "a".repeat(100_000)));
+				Named.of("100 mil letras sem @", "a".repeat(100_000)),
+				// Under the 64 KiB limit of the body (about 60 KB), so the regex is still exercised by the API
+				Named.of("30 mil vezes a@, abaixo do limite do corpo", "a@".repeat(30_000)));
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -324,7 +326,12 @@ class SettingsApiTest extends LoginApiTestSupport {
 		ResultActions result = assertTimeout(Duration.ofSeconds(3), () -> save(session, body(NAME, PHONE, email)));
 
 		// Assert
-		result.andExpect(status().isBadRequest());
+		if (email.length() > 64 * 1024) {
+			// Part 12: the contract changed on purpose. A body above 64 KiB gets a 413 before the validator
+			result.andExpect(status().isContentTooLarge());
+		} else {
+			result.andExpect(status().isBadRequest());
+		}
 		assertNothingSaved();
 	}
 

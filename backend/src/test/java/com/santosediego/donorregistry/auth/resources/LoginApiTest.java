@@ -125,7 +125,14 @@ class LoginApiTest extends LoginApiTestSupport {
 		var result = postLogin(from, body, null);
 
 		// Assert
-		if (body.contains("\\u0000")) {
+		if (body.length() > 64 * 1024) {
+			// Part 12: the contract changed on purpose. A body above 64 KiB gets a 413 before it reaches the
+			// login, and is not a failed attempt: four wrong passwords later the address is still not blocked
+			result.andExpect(status().isContentTooLarge());
+			for (int i = 0; i < 4; i++) {
+				assertThat(loginStatus(from, USERNAME, password + "x")).isEqualTo(401);
+			}
+		} else if (body.contains("\\u0000")) {
 			// Part 12: the contract changed on purpose. The null character is refused in a central place (400)
 			// and is not a failed attempt: four wrong passwords later the address is still not blocked
 			// (the fifth failure would be a 429)

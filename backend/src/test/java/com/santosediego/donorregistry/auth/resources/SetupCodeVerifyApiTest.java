@@ -144,6 +144,13 @@ class SetupCodeVerifyApiTest extends FirstUseApiTestSupport {
 		ResultActions result = postJson(VERIFY, body);
 
 		// Assert
+		if (body.length() > 64 * 1024) {
+			// Part 12: the contract changed on purpose. A body above 64 KiB gets a 413 before the code is
+			// checked, so it does not count: a normal wrong guess still has 4 attempts left
+			result.andExpect(status().isContentTooLarge());
+			verify(wrongCode()).andExpect(jsonPath("$.attemptsLeft").value(4));
+			return;
+		}
 		if (body.contains("\\u0000")) {
 			// Part 12: the contract changed on purpose. The null character is refused in a central place (400)
 			// and no guess was checked, so it does not count: a normal wrong guess still has 4 attempts left
