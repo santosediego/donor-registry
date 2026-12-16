@@ -194,7 +194,7 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
   - **O limite de 1 MiB está em dois lugares de propósito:** no multipart (`application.properties`), que faz o Tomcat parar de ler um corpo gigante, e no `LogoImageValidator`, que é a regra e vale também para um logo que não veio de upload (a restauração do backup).
   - **Sem reencodar:** os bytes são guardados como vieram. Risco aceito: metadados (EXIF, com GPS ou autor) e bytes depois do fim da imagem ficam. Só o administrador envia e lê, e `nosniff` com a `Content-Security-Policy` impedem o navegador de executar o conteúdo.
   - **O que a validação não pega:** um PNG sem os últimos bytes ou um JPEG com lixo no meio podem ser lidos sem erro nem aviso. JPEG em CMYK é recusado.
-  - **Corpo gigante sem o token CSRF:** o 413 sai no formato do Spring Boot, não no `StandardError`, porque o filtro de CSRF procura o token no formulário e esbarra no limite antes do nosso código. Aceito.
+  - **Corpo gigante sem o token CSRF:** até a Parte 11, o 413 saía no formato do Spring Boot, porque o filtro de CSRF procurava o token no formulário. **Desde a Parte 12** o token só vale no cabeçalho: sem ele, a resposta é o 403 padrão e o corpo não é lido (ver "Endurecimento da API (Parte 12)").
   - **Log:** só "Logo updated" e "Logo removed". Nunca os bytes nem o nome do arquivo.
   - **Não faz:** SVG, GIF, WebP, redimensionar, recortar, rota pública.
 - **Pendência do front (CSV):** antes de baixar o CSV, avisar que o arquivo tem **dados pessoais** sem proteção, e que abrir e salvar no Excel pode alterar RG com zeros à esquerda, transformar números como `1/2` em data e remover a proteção contra fórmulas.
@@ -248,7 +248,7 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
   - Peso com vírgula ou ponto, sem separador de milhar, com no máximo 10 caracteres. Data `dd/MM/aaaa` ou `aaaa-MM-dd`, estrita.
   - Célula vazia = ausente. Endereço todo vazio = doador sem endereço; pela metade = erro na coluna que falta.
   - Desfaz **exatamente um** apóstrofo de proteção (regra da exportação, acima).
-  - O caractere nulo (`U+0000`) é recusado (o PostgreSQL não o grava).
+  - O caractere nulo (`U+0000`) é recusado (o PostgreSQL não o grava). Desde a Parte 12, o nulo também é recusado, de forma central, em todo texto que vem de fora (ver "Endurecimento da API (Parte 12)").
 - **Codificação:** UTF-8 com ou sem BOM; bytes inválidos recusam o arquivo (o "CSV" comum do Excel em português é Windows-1252).
 - **Arquivo errado, decidido pelo conteúdo:** início de ZIP (`.xlsx`, `.ods`) ou de `.xls` diz que é uma planilha; primeira linha sem `;` e com `,` ou tab diz qual é o separador.
 - **Erro por linha** (400): `StandardError` mais `totalErrors` e `errors` (`line`, `column`, `message`), no máximo 100, ordenados. `line` é a linha física do arquivo onde o registro começa (com valor de várias linhas, difere do número que o Excel mostra); `column` é o nome do cabeçalho, ou `null` quando o problema é a linha inteira. A mensagem de lista inválida repete o valor, como a API. Problema do arquivo inteiro sai como `ValidationError` no campo `file`.
@@ -257,10 +257,10 @@ Biblioteca: **Apache Commons CSV** (Apache 2.0), para exportar e importar. Subst
 - **Limite de bytes não limita CPU:** `new BigDecimal(texto)` é quadrático (55 s medidos para 2 milhões de dígitos, dentro dos 5 MB). Por isso o peso é recusado pelo tamanho **antes** de converter. Vale para qualquer conversão nova de texto vindo de fora.
 - **Gravação:** um `INSERT` por linha (o id é `IDENTITY`, o que desliga o lote do Hibernate), com `saveAll` em blocos de 500. CPF criado por outra requisição no meio: 409 e nada gravado.
 - **Multipart:** `max-file-size` 5 MB, `max-request-size` 6 MB, `file-size-threshold` 6 MB (acima do limite do arquivo: nada vai para o disco). O logo mantém 1 MB pelo `LogoImageValidator`.
-  - **Consequência aceita:** um envio de até 6 MB é lido para a memória antes de ser recusado, **inclusive de quem não fez login**: sem o cabeçalho, o filtro de CSRF procura o token no formulário, o que lê o multipart antes da checagem de login. Ver o backlog no ROADMAP.
+  - **Consequência que existia até a Parte 11:** um envio de até 6 MB era lido para a memória **inclusive de quem não fez login**, porque o filtro de CSRF procurava o token no formulário. **Resolvido na Parte 12**: o token só vem do cabeçalho.
   - Acima de 6 MB o Tomcat pode derrubar a conexão em vez de responder 413.
 - **Log:** `Donors imported (inserted=N, skipped=M)` e, na recusa, `Donor import rejected (errors=K)`. Nunca valores, nomes, CPF ou nome de arquivo. **Limite conhecido:** no perfil `test` (H2), numa corrida de CPF o log do Hibernate (`org.hibernate.orm.jdbc.error`) mostra o CPF, porque a mensagem do H2 traz os valores; vale também para o `POST /donors`. No PostgreSQL (`dev` e `prod`) o detalhe fica desligado pelo `logServerErrorDetail=false`. Conferido rodando no `dev`; o `prod` tem a mesma configuração e será conferido na etapa de Docker.
-- **Bug conhecido, fora desta parte (corrigir antes da `0.1.0`):** `U+0000` num campo de texto dá **500** no PostgreSQL em `POST` e `PUT /donors` (e provavelmente em `PUT /settings`). Só a importação o recusa.
+- **Bug que existia até a Parte 11 (resolvido na Parte 12):** `U+0000` num campo de texto dava **500** no PostgreSQL em `POST` e `PUT /donors` e na busca. `PUT /settings` **não** era afetado: a regra de caractere de controle já o recusava.
 - **Pendências do front:**
   - Mostrar o erro por linha (linha, coluna, mensagem e o total).
   - Avisar que abrir e salvar de novo numa planilha pode estragar zeros à esquerda do RG, transformar `1/2` em data e remover o apóstrofo de proteção.
@@ -281,14 +281,36 @@ O relatório é uma lista A4 impressa. **O front monta a página e imprime; o ba
 - **Por que `GET /donors/ids` mora em `report`, e não em `resources`:** a URL é dos doadores, mas o limite e a exceção são do relatório, e o código de doadores não pode referenciar o `report`. O caminho literal ganha de `/donors/{id}` (como `/donors/export`), e um teste prova.
 - **Sem estado e sem disco:** nada guardado no serviço, nada gravado, nenhum relatório "salvo"; cada chamada é independente. A resposta sai com `Cache-Control: no-store` (cabeçalhos globais).
 - **Log:** só `Report generated (count=N, notFound=M)` e `Donor ids listed (count=N)`. Nunca nome, CPF nem ids. O `toString` do DTO do relatório é escondido.
-- **Corpo da requisição:** o JSON é lido inteiro antes da validação, e **não existe limite global de corpo JSON**. Só o administrador logado, com o token, chega a enviar o corpo (o login e o CSRF vêm antes e o filtro de CSRF não lê JSON), então o risco é o mesmo das outras rotas de JSON. Fica no backlog, não foi resolvido na Parte 11.
+- **Corpo da requisição:** o JSON é lido inteiro antes da validação. Na Parte 11 não havia limite global, e a frase "só o administrador logado chega a enviar o corpo" valia **só para as rotas protegidas**: as públicas (login, primeiro uso e recuperação) recebem corpo de qualquer pessoa (medido na Parte 12: 100 MB em `POST /auth/login` esgotava a memória, 500). **Resolvido na Parte 12** com o limite global de 64 KiB.
 - **Para o front:**
   - Desabilitar "Selecionar todos" quando o total da listagem passar de 500.
   - Avisar o usuário quando vier `notFound`.
   - Imprimir só os campos do protótipo.
   - O protótipo do relatório precisa de **telefone e e-mail** no lugar do "Contato" único (já anotado em "Configurações da entidade").
   - Na tela de importação CSV, o erro de lista mostra só os códigos, embora a importação aceite a descrição ou o código: explicar isso ao usuário.
-- **Backlog (do relatório):** `U+0000` em texto dá 500 no PostgreSQL (ver "Importação"); token CSRF só pelo cabeçalho (ver "Multipart" na Importação); limite global de corpo JSON.
+- **Backlog (do relatório):** os três itens que estavam aqui (nulo, token só pelo cabeçalho e limite do corpo) foram resolvidos na Parte 12.
+
+### Endurecimento da API (Parte 12)
+
+Três pendências de segurança de partes anteriores, fechadas em código que já existia. Para cada uma, o teste que falha veio antes do conserto.
+
+- **Caractere nulo (`U+0000`).**
+  - **Entradas de texto de fora:** corpos JSON (`name`, `rg` e os campos do endereço; configurações; login; primeiro uso; troca de senha; recuperação) e parâmetros de consulta (`search` da listagem e de `/donors/ids`). Mesmo com `U+0000`, `cpf`, `phone`, `zipCode`, os enums e o `PUT /settings` já eram recusados pelas regras de formato. O `orderBy`, `direction`, `page` e `size` com `%00` não davam 500. `/donors/%00` no caminho já dava 400 do Tomcat (página HTML, fora do formato padrão). Dava **500** no PostgreSQL: `name`, `rg` e os cinco campos de texto do endereço (`POST`), `name` (`PUT`) e o `search` das duas buscas.
+  - **Mecanismo central:** um desserializador de `String` do Jackson (módulo registrado como bean; vale para todo texto de todo corpo JSON, inclusive de um campo criado depois) e um `HandlerInterceptor` que olha só a query string crua, sem pedir parâmetro (pedir faria o servidor ler um corpo de formulário ou multipart). Anotar DTO por DTO foi descartado: um campo novo esquecido voltaria a dar 500, e a anotação não cobriria o `search`. `%2500` é o texto literal `%00` e passa. Limite conhecido: um futuro `List<String>` não passa pelo desserializador de `String`; se surgir, tratar à parte.
+  - **Resposta:** 400 `StandardError`, título "Requisição inválida", mensagem fixa "O texto enviado contém um caractere inválido (caractere nulo).", sem ecoar o valor nem o nome do campo. A importação de CSV continua recusando o nulo com a mensagem de antes.
+  - **Mudança de contrato (de propósito):** o nulo no nome de `PUT /settings` deixa de dar erro por campo (400 "Dados inválidos") e passa ao 400 padrão acima; no login (antes 401) e no código de configuração (antes 403 com `attemptsLeft`) vira 400 e **não conta como tentativa**, porque nenhum palpite foi conferido.
+- **Token CSRF só pelo cabeçalho.** O token vale **somente** em `X-XSRF-TOKEN` (`HeaderOnlyCsrfTokenRequestHandler`), nunca como `_csrf` na query string, no formulário ou numa parte do multipart. Sem o cabeçalho a resposta é o 403 padrão e o corpo **não é lido**, inclusive o multipart de quem nem fez login (prova: teste com servidor real e socket cru, que declara 1 MB, envia o começo e espera o 403). **Para o front:** nada muda, ele já envia o cabeçalho; só deixa de funcionar quem mandava o token no formulário. Cookie, rotas públicas e console do H2 ficam como eram. No código de teste, o `csrf()` do Spring Security Test envia `_csrf`: os helpers agora usam `csrf().asHeader()`. Não provado: que nenhum código futuro leia o corpo antes do login.
+- **Limite global de 64 KiB** (`app.max-body-size`, `BodySizeLimitFilter`).
+  - **Por que 64 KiB:** o maior corpo legítimo hoje é uma lista de 500 ids (poucos KB) e os cadastros têm campos curtos.
+  - **Duas barreiras:** o `Content-Length` declarado acima do limite recusa **sem ler** o corpo; e os bytes realmente lidos são contados (corpo em pedaços não tem `Content-Length`, e o declarado pode mentir). Nada do corpo é guardado nem vai para o log. Exatamente 64 KiB passa; um byte a mais, 413 `StandardError` ("O corpo da requisição é grande demais. O limite é 64 KB.").
+  - **Onde está:** é um filtro de servlet com ordem anterior à do Spring Security (-100) e à do filtro que lê formulários de `PUT`/`DELETE` (-9900). Por isso vale também para as rotas **públicas** e para quem não tem login (sem login e com corpo grande: 413, não 401).
+  - **Upload fora do limite, só por método e caminho exatos:** `POST /donors/import` e `PUT /settings/logo`, sem olhar o `Content-Type`; eles mantêm os limites de 5 MB, 6 MB e 1 MB. Todo o resto cai no lado seguro.
+  - **Multipart fora das duas rotas:** recusado logo no início, sem ler, com **415** (o problema é o tipo de conteúdo que a rota não aceita, não o tamanho) e `StandardError`, sem diferenciar maiúsculas. Motivo, comprovado com servidor real: o Tomcat lê as partes do multipart direto da conexão, não pelo fluxo contado; sem esta regra, um multipart em pedaços para `/auth/login` escaparia da contagem e ficaria limitado só pelo teto de 6 MB.
+  - **Cabeçalhos do 413 e do 415 antecipados:** como o filtro roda antes do `HeaderWriterFilter`, a resposta leva só `X-Content-Type-Options: nosniff` e `Cache-Control: no-store` (postos à mão). Faltam CSP, `X-Frame-Options`, `Referrer-Policy`, `Pragma` e `Expires`: é um erro JSON sem conteúdo ativo. O 413 por contagem (dentro do MVC) leva todos.
+  - **Conexão fechada:** quem envia um corpo enorme sem o token (403) ou acima do limite pode ver a conexão fechada em vez da resposta, porque o Tomcat só descarta até 2 MB do corpo não lido antes de fechar. Medido: com 100 MB, o `curl` recebeu o 413.
+  - **Medição antes do conserto** (`POST /auth/login`, sem login, JVM com 256 MB): 20 MB deu 401 em 0,15 s; 100 MB deu **500** (`OutOfMemoryError`). Depois: 413 em milissegundos nos dois.
+- **Ficou de fora:** limitar tentativas ou taxa de requisições, `client_max_body_size` do proxy (etapa de Docker), auditoria e qualquer mudança de contrato para entrada válida.
+- **Ideia registrada, não desenvolvida:** trilha de auditoria dos eventos sensíveis (ver "Ideias para depois da entrega" no ROADMAP).
 
 ### Backup
 - Arquivo **criptografado** (AES) com senha escolhida pelo usuário na hora de gerar; a senha do banco não protege o arquivo.

@@ -19,6 +19,7 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - **Login e logout** com sessão no servidor (em memória) e cookie, com limite de tentativas de login.
 - **Rotas protegidas:** sem login, a API devolve 401; escritas (`POST`, `PUT`, `DELETE`) exigem o token CSRF.
 - **Cabeçalhos de segurança** em toda resposta.
+- **Limites da API:** corpo de até 64 KiB nas rotas que não são de envio de arquivo (acima, 413); texto com o caractere nulo é recusado (400); o token CSRF vai só no cabeçalho `X-XSRF-TOKEN`.
 - **Dados da entidade:** nome, telefone e e-mail, lidos e gravados pelo administrador logado (`GET` e `PUT /settings`), e o **logo**, em PNG ou JPEG de até 1 MB (`PUT`, `GET` e `DELETE /settings/logo`).
 - **Dados do relatório de doadores:** `GET /donors/ids?search=` devolve os ids de todos os resultados de uma busca (até 500, com a mesma regra de busca da listagem), e `POST /reports/donors` recebe uma lista de até 500 ids e devolve a entidade (nome, telefone, e-mail, se tem logo), a data de emissão e os doadores com todos os campos e o endereço, por nome, numa única consulta. Id repetido é unido e id que não existe mais vai em `notFound`. O front monta a página e imprime; nada é gravado.
 - **Alterar a senha** logado (`POST /auth/password`), **redefinir a senha pelo código de recuperação** (`POST /auth/recovery`) e o **comando de redefinição do administrador** no terminal do servidor (ver "Perdi a senha").
