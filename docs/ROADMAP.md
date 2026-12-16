@@ -68,10 +68,25 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
 - [x] **10. CSV:** levar doadores de uma instalação para outra e abrir no Excel (decisões em `docs/PLANO.md`, seção "CSV").
   - [x] **10a Exportação (backend):** `GET /donors/export` com todos os doadores. Pronto quando: o administrador logado baixa o CSV (BOM, `;`, cabeçalho em português, máscaras, campos ausentes vazios); sem login recebe 401; nada é gravado em disco; nenhum dado pessoal vai para o log.
   - [x] **10b Importação (backend):** importar só quem ainda não existe, tudo ou nada, com os erros por linha. Pronto quando: o arquivo exportado é reimportável sem perda.
-- [ ] **11. Relatório (backend):** os dados do relatório de doadores; o front monta o A4 e imprime (decisões em `docs/PLANO.md`, seção "Relatório (Parte 11)").
+- [x] **11. Relatório (backend):** os dados do relatório de doadores; o front monta o A4 e imprime (decisões em `docs/PLANO.md`, seção "Relatório (Parte 11)").
   - Pronto quando: o administrador logado obtém os ids de todos os resultados de uma busca (até 500, com a mesma regra de busca da listagem) e, com uma lista de até 500 ids, obtém os dados do relatório: a entidade (nome, telefone, e-mail, se tem logo), a data de emissão e os doadores com todos os campos e o endereço completo, ordenados por nome, numa única consulta; ids repetidos são unidos, os que não existem mais vão em `notFound`, e qualquer pedido fora das regras recebe 400; sem login, 401; sem o token, 403; nada é gravado em disco; nenhum dado pessoal vai para o log; o pacote `report` não é referenciado por ninguém, e o `settings` segue independente; e cada grupo de testes novo foi visto falhando com uma alteração proposital.
+- [ ] **12. Endurecimento da API:** fechar três pendências de segurança do backlog, todas em código que já existe (o fluxo é sempre: teste que falha, conserto, teste que passa).
+  - Pronto quando: texto com o caractere nulo (`U+0000`), em qualquer entrada de fora, recebe 400 e nunca chega ao banco, e texto válido não muda; o token CSRF só vale quando vem no cabeçalho `X-XSRF-TOKEN`, e um multipart sem login e sem o cabeçalho não tem o corpo lido; todo corpo que não seja multipart e passe de 64 KiB recebe 413 no formato padrão, inclusive nas rotas públicas e em corpo enviado em pedaços, sem tocar nos limites do upload; nenhum contrato de entrada válida mudou e nenhum teste existente foi alterado; e cada item foi visto falhando antes do conserto e cada grupo de testes novo foi visto falhando com uma alteração proposital.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
+
+## Ideias para depois da entrega (opcional)
+
+Fora da lista de partes a entregar: só entram se sobrar vontade depois da primeira versão utilizável.
+
+- **Auditoria (back-end, em um primeiro momento).** Deixar um rastro persistente do que aconteceu e quando, para os eventos sensíveis: login com sucesso e login que falhou; troca de senha; redefinição de senha com o código de recuperação; exportação de CSV; importação de CSV; exclusão de doador. Cadastro e edição de doador ficam de fora no começo. O sistema tem um único administrador, então o valor está em **o quê e quando**, não em quem. Perguntas em aberto para o plano:
+  - O que gravar: tipo do evento, instante em UTC, resultado e um detalhe mínimo, **nunca** senha, código, CPF ou nome; para a exclusão, só o id; no login que falhou, **não** gravar o texto digitado.
+  - O IP: é dado pessoal, e atrás de proxy depende de `app.trusted-proxies`.
+  - A transação: o login que falhou tem de ser gravado mesmo que o resto desfaça; a exclusão, junto com a exclusão.
+  - Como evitar que tentativas de login inundem a tabela, e por quanto tempo guardar.
+  - Como ler: um `GET` paginado e filtrável, junto com o front. E se o backup leva a tabela.
+  - Um pacote `audit` que **não referencia nenhum outro**: os outros publicam os eventos.
+  - Limite honesto: quem tem acesso ao banco pode alterar o rastro (o mesmo raciocínio do `reset-admin`); a versão robusta (cadeia de hashes, gravação só de acréscimo, armazenamento separado) fica para o Trajeto Financeiro.
 
 ## Backlog (ordem a definir depois da Parte 5)
 
