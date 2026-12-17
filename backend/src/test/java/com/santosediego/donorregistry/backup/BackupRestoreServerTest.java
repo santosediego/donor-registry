@@ -163,26 +163,30 @@ class BackupRestoreServerTest extends BackupApiTestSupport {
 	}
 
 	@Test
-	@DisplayName("B-9: Dado um multipart para a restauração, quando envia com o código errado, então 415 sem verificar o código (a tentativa não é contada)")
+	@DisplayName("B-9: Dado um multipart para a restauração, quando envia com o código errado, então 415 sem ler o corpo nem verificar o código (a tentativa não é contada)")
 	void multipartIsRefusedBeforeTheCodeIsChecked() throws Exception {
 		// Arrange
-		String boundary = "limite-de-teste";
-		byte[] body = ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"b.drbak\"\r\n"
-				+ "Content-Type: application/octet-stream\r\n\r\n" + "a".repeat(3 * ONE_MB) + "\r\n--" + boundary + "--\r\n")
-				.getBytes(StandardCharsets.US_ASCII);
-		HttpRequest multipart = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
-				.header("Content-Type", "multipart/form-data; boundary=" + boundary).header("X-Setup-Code", wrongCode())
-				.POST(BodyPublishers.ofInputStream(() -> new java.io.ByteArrayInputStream(body))).build();
+		// A multipart that declares 3 MB and sends nothing: the filter refuses it at the start. If it let it
+		// through, Tomcat would wait for the parts (and the 1 MB multipart limit of this test would apply)
+		String multipartHead = "POST " + PATH + " HTTP/1.1\r\nHost: localhost\r\n"
+				+ "Content-Type: multipart/form-data; boundary=limite-de-teste\r\nX-Setup-Code: " + wrongCode() + "\r\n"
+				+ "Content-Length: " + (3 * ONE_MB) + "\r\n\r\n";
+		String refusedLine;
+		try (Socket socket = new Socket("localhost", port)) {
+			socket.setSoTimeout(3000);
+			socket.getOutputStream().write(multipartHead.getBytes(StandardCharsets.ISO_8859_1));
+			socket.getOutputStream().flush();
+			refusedLine = statusLine(socket);
+		}
 		HttpRequest wrongCodeAgain = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
 				.header("Content-Type", "application/octet-stream").header("X-Setup-Code", wrongCode())
 				.POST(BodyPublishers.ofByteArray(framePrefix())).build();
 
 		// Act
-		HttpResponse<String> refused = client.send(multipart, HttpResponse.BodyHandlers.ofString());
 		HttpResponse<String> next = client.send(wrongCodeAgain, HttpResponse.BodyHandlers.ofString());
 
 		// Assert
-		assertThat(refused.statusCode()).isEqualTo(415);
+		assertThat(refusedLine).startsWith("HTTP/1.1 415");
 		assertThat(next.statusCode()).isEqualTo(403);
 		assertThat(next.body()).as("the multipart request did not use an attempt").contains("\"attemptsLeft\":4");
 	}
