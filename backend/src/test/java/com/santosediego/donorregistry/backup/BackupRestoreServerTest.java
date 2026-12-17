@@ -40,7 +40,9 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
 		"spring.datasource.url=jdbc:h2:mem:donor_registry_backup_server_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-		"spring.liquibase.contexts=prod", "app.backup.max-file-size=1MB" })
+		"spring.liquibase.contexts=prod", "app.backup.max-file-size=1MB",
+		// Below the 3 MB multipart of the test below: if the filter let it through, Tomcat would fail on the size
+		"spring.servlet.multipart.max-file-size=1MB", "spring.servlet.multipart.max-request-size=1MB" })
 class BackupRestoreServerTest extends BackupApiTestSupport {
 
 	private static final String PATH = "/setup/restore";
@@ -166,11 +168,11 @@ class BackupRestoreServerTest extends BackupApiTestSupport {
 		// Arrange
 		String boundary = "limite-de-teste";
 		byte[] body = ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"b.drbak\"\r\n"
-				+ "Content-Type: application/octet-stream\r\n\r\nconteudo\r\n--" + boundary + "--\r\n")
+				+ "Content-Type: application/octet-stream\r\n\r\n" + "a".repeat(3 * ONE_MB) + "\r\n--" + boundary + "--\r\n")
 				.getBytes(StandardCharsets.US_ASCII);
 		HttpRequest multipart = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
 				.header("Content-Type", "multipart/form-data; boundary=" + boundary).header("X-Setup-Code", wrongCode())
-				.POST(BodyPublishers.ofByteArray(body)).build();
+				.POST(BodyPublishers.ofInputStream(() -> new java.io.ByteArrayInputStream(body))).build();
 		HttpRequest wrongCodeAgain = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
 				.header("Content-Type", "application/octet-stream").header("X-Setup-Code", wrongCode())
 				.POST(BodyPublishers.ofByteArray(framePrefix())).build();
