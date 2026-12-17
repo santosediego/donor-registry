@@ -59,6 +59,8 @@ class SettingsApiTest extends LoginApiTestSupport {
 	private static final String NAME_REQUIRED = "O nome é obrigatório.";
 	private static final String NAME_TOO_LONG = "O nome deve ter no máximo 120 caracteres.";
 	private static final String NAME_WITH_CONTROL = "O nome não pode ter quebra de linha, tabulação ou outros caracteres de controle.";
+	// Not a field message: marks the case in which the whole request is refused (see invalidValuesAreRefusedAndNothingIsSaved)
+	private static final String NULL_CHARACTER = "caractere nulo";
 	private static final String PHONE_INVALID = "O telefone deve conter 10 ou 11 números.";
 	private static final String EMAIL_INVALID = "E-mail inválido.";
 	private static final String EMAIL_TOO_LONG = "O e-mail deve ter no máximo 120 caracteres.";
@@ -230,7 +232,7 @@ class SettingsApiTest extends LoginApiTestSupport {
 				invalid("nome com 121 caracteres", "name", "n".repeat(121), NAME_TOO_LONG),
 				invalid("nome com quebra de linha no meio", "name", "Entidade\nFictícia", NAME_WITH_CONTROL),
 				invalid("nome com tab no meio", "name", "Entidade\tFictícia", NAME_WITH_CONTROL),
-				invalid("nome com caractere nulo", "name", "Entidade\u0000Fictícia", NAME_WITH_CONTROL),
+				invalid("nome com caractere nulo", "name", "Entidade\u0000Fictícia", NULL_CHARACTER),
 				invalid("nome com separador de linha Unicode", "name", "Entidade\u2028Fictícia", NAME_WITH_CONTROL),
 				invalid("telefone com letra", "phone", "3499999000a", PHONE_INVALID),
 				invalid("telefone com máscara", "phone", "(34) 99191-0000", PHONE_INVALID),
@@ -265,9 +267,16 @@ class SettingsApiTest extends LoginApiTestSupport {
 		ResultActions result = save(session, body);
 
 		// Assert
-		assertStandardError(result, 400, "Dados inválidos", "Há campos com valores inválidos.", PATH, before,
-				Instant.now());
-		assertFieldErrors(result, Map.of(field, message));
+		if (message.equals(NULL_CHARACTER)) {
+			// Part 12: the contract changed on purpose. The null character is refused before the validation
+			// of the fields: a standard error, with no field
+			assertStandardError(result, 400, "Requisição inválida",
+					"O texto enviado contém um caractere inválido (caractere nulo).", PATH, before, Instant.now());
+		} else {
+			assertStandardError(result, 400, "Dados inválidos", "Há campos com valores inválidos.", PATH, before,
+					Instant.now());
+			assertFieldErrors(result, Map.of(field, message));
+		}
 		assertNothingSaved();
 	}
 
@@ -301,7 +310,9 @@ class SettingsApiTest extends LoginApiTestSupport {
 		return Stream.of(
 				Named.of("50 mil vezes a@", "a@".repeat(50_000)),
 				Named.of("domínio com 50 mil pontos e um @ no fim", "a@" + "a.".repeat(50_000) + "a@"),
-				Named.of("100 mil letras sem @", "a".repeat(100_000)));
+				Named.of("100 mil letras sem @", "a".repeat(100_000)),
+				// Under the 64 KiB limit of the body (about 60 KB), so the regex is still exercised by the API
+				Named.of("30 mil vezes a@, abaixo do limite do corpo", "a@".repeat(30_000)));
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -315,7 +326,12 @@ class SettingsApiTest extends LoginApiTestSupport {
 		ResultActions result = assertTimeout(Duration.ofSeconds(3), () -> save(session, body(NAME, PHONE, email)));
 
 		// Assert
-		result.andExpect(status().isBadRequest());
+		if (email.length() > 64 * 1024) {
+			// Part 12: the contract changed on purpose. A body above 64 KiB gets a 413 before the validator
+			result.andExpect(status().isContentTooLarge());
+		} else {
+			result.andExpect(status().isBadRequest());
+		}
 		assertNothingSaved();
 	}
 

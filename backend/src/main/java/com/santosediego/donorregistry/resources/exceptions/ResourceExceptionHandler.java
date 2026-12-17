@@ -40,6 +40,9 @@ import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueExcept
 import com.santosediego.donorregistry.services.exceptions.InvalidImportFileException;
 import com.santosediego.donorregistry.services.exceptions.InvalidImportLinesException;
 import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
+import com.santosediego.donorregistry.services.exceptions.MultipartNotAcceptedException;
+import com.santosediego.donorregistry.services.exceptions.NullCharacterException;
+import com.santosediego.donorregistry.services.exceptions.RequestBodyTooLargeException;
 import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
 import com.santosediego.donorregistry.settings.services.exceptions.InvalidLogoException;
 import com.santosediego.donorregistry.settings.services.exceptions.LogoNotFoundException;
@@ -68,6 +71,25 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(InvalidEnumValueException.class)
 	public ResponseEntity<StandardError> invalidEnum(InvalidEnumValueException e, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
+	}
+
+	// U+0000 in text from outside (JSON body or query string). Fixed message: never the text itself
+	@ExceptionHandler(NullCharacterException.class)
+	public ResponseEntity<StandardError> nullCharacter(NullCharacterException e, HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request);
+	}
+
+	// Global body limit (BodySizeLimitFilter). Nothing of the body in the answer or in the log
+	@ExceptionHandler(RequestBodyTooLargeException.class)
+	public ResponseEntity<StandardError> bodyTooLarge(RequestBodyTooLargeException e, HttpServletRequest request) {
+		return build(HttpStatus.CONTENT_TOO_LARGE, "Corpo grande demais",
+				"O corpo da requisição é grande demais. O limite é 64 KB.", request);
+	}
+
+	@ExceptionHandler(MultipartNotAcceptedException.class)
+	public ResponseEntity<StandardError> multipartNotAccepted(MultipartNotAcceptedException e,
+			HttpServletRequest request) {
+		return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de conteúdo não aceito", e.getMessage(), request);
 	}
 
 	@ExceptionHandler(InvalidSortException.class)
@@ -295,6 +317,16 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<StandardError> unreadable(HttpMessageNotReadableException e,
 			HttpServletRequest request) {
+		// Jackson wraps what a deserializer throws: the null character comes out of the chain
+		for (Throwable cause = e.getCause(); cause != null; cause = cause.getCause()) {
+			if (cause instanceof NullCharacterException nul) {
+				return nullCharacter(nul, request);
+			}
+			// The counting stream throws from inside the reader of the JSON
+			if (cause instanceof RequestBodyTooLargeException large) {
+				return bodyTooLarge(large, request);
+			}
+		}
 		// The cause is not echoed: it may contain part of the submitted data
 		return build(HttpStatus.BAD_REQUEST, "Requisição inválida",
 				"Corpo da requisição inválido. Verifique o JSON e as datas enviadas.", request);

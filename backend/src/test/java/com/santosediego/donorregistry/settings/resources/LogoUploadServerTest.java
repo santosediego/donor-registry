@@ -62,14 +62,16 @@ class LogoUploadServerTest extends LoginServerTestSupport {
 		String session = cookieOf(httpLogin(password));
 		String multipart = "multipart/form-data; boundary=" + BOUNDARY;
 		byte[] tooLarge = multipartBody(LogoImages.pngWithSize(1_048_577));
-		// Above the multipart limit of the server (5 MB since the CSV import), so Tomcat itself refuses it
-		byte[] aboveServerLimit = multipartBody(new byte[5 * 1_048_576 + 1]);
+		// Without the token the body is never read, so its size does not matter here. 1.5 MB is under the 2 MB
+		// Tomcat discards before closing the connection: a bigger one could make the client see the reset
+		// instead of the 403, and the test would fail now and then
+		byte[] withoutToken = multipartBody(new byte[1_500_000]);
 		Instant before = Instant.now();
 
 		// Act
 		HttpResponse<String> large = upload(session, true, multipart, tooLarge);
-		// Without the token the CSRF filter looks for it in the form, and the limit hits right there
-		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, aboveServerLimit);
+		// Part 12: the token only comes from the header, so without it the body is not read
+		HttpResponse<String> largeWithoutToken = upload(session, false, multipart, withoutToken);
 		HttpResponse<String> broken = upload(session, true, "multipart/form-data",
 				"lixo".getBytes(StandardCharsets.US_ASCII));
 
@@ -77,9 +79,10 @@ class LogoUploadServerTest extends LoginServerTestSupport {
 		assertThat(large.statusCode()).isEqualTo(413);
 		assertStandardErrorBody(large.body(), 413, "Arquivo grande demais",
 				"O arquivo enviado é grande demais. O limite é 1 MB.", PATH, before, Instant.now());
-		// Still refused, but in the format of Spring Boot: our error handler is never reached
-		assertThat(largeWithoutToken.statusCode()).isEqualTo(413);
-		assertThat(largeWithoutToken.body()).doesNotContain("\"message\"");
+		// Refused by the CSRF check before the body is read: the standard 403, not the size limit
+		assertThat(largeWithoutToken.statusCode()).isEqualTo(403);
+		assertStandardErrorBody(largeWithoutToken.body(), 403, "Acesso negado",
+				"Requisição recusada: token de segurança ausente ou inválido.", PATH, before, Instant.now());
 		assertThat(broken.statusCode()).isEqualTo(400);
 		assertStandardErrorBody(broken.body(), 400, "Requisição inválida", "Envio de arquivo inválido.", PATH, before,
 				Instant.now());

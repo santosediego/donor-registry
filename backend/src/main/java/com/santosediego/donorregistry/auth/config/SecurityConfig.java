@@ -20,7 +20,6 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter;
 import org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter.XFrameOptionsMode;
 import org.springframework.security.web.csrf.CsrfFilter;
-import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatchers;
@@ -81,9 +80,10 @@ public class SecurityConfig {
 				.addFilterAfter(new PasswordStampFilter(stamps), SessionExpiryFilter.class)
 				// The token lives in a cookie the front script can read (XSRF-TOKEN) and comes back in the
 				// X-XSRF-TOKEN header: a page of another site cannot read it. POST, PUT, PATCH and DELETE
-				// need it; GET never does. The public routes are called without a session: no CSRF there.
+				// need it (only from the header, never from a "_csrf" parameter); GET never does. The public
+				// routes are called without a session: no CSRF there.
 				.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens(cookieSecure))
-						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+						.csrfTokenRequestHandler(new HeaderOnlyCsrfTokenRequestHandler())
 						.ignoringRequestMatchers(PUBLIC_ROUTES.toArray(RequestMatcher[]::new))
 						// The H2 console (profile test only) has its own forms, which know nothing of our token
 						.ignoringRequestMatchers(h2ConsolePath(h2Console)))
