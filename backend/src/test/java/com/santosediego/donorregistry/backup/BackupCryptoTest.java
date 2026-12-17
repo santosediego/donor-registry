@@ -33,6 +33,7 @@ class BackupCryptoTest {
 
 	// Offsets in the header (see BackupHeader)
 	private static final int VERSION_AT = 8;
+	private static final int KDF_AT = 11;
 	private static final int MEMORY_AT = 12;
 	private static final int ITERATIONS_AT = 16;
 	private static final int PARALLELISM_AT = 17;
@@ -141,19 +142,23 @@ class BackupCryptoTest {
 	}
 
 	@ParameterizedTest(name = "{0}")
-	@CsvSource({ "memória de 2 TiB,12", "iterações demais,16", "paralelismo zero,17" })
+	@CsvSource({ "memória de 2 TiB", "memória abaixo do mínimo", "iterações demais", "zero iterações", "paralelismo zero",
+			"KDF desconhecido" })
 	@DisplayName("B-4: Dado parâmetros do Argon2 fora dos limites, quando decifra, então recusa sem derivar a chave")
-	void forgedArgon2ParametersAreRefusedBeforeDerivingTheKey(String description, int at) throws IOException {
+	void forgedArgon2ParametersAreRefusedBeforeDerivingTheKey(String description) throws IOException {
 		// Arrange
 		CountingDeriver deriver = new CountingDeriver();
 		BackupCipher cipher = new BackupCipher(deriver, new SecureRandom());
 		byte[] file = encrypt(cipher, PASSWORD, CONTENT);
 		int afterEncrypt = deriver.calls.get();
-		switch (at) {
-		case MEMORY_AT -> ByteBuffer.wrap(file).putInt(MEMORY_AT, Integer.MIN_VALUE + 1); // 2^31 KiB as unsigned
-		case ITERATIONS_AT -> file[ITERATIONS_AT] = (byte) 200;
-		case PARALLELISM_AT -> file[PARALLELISM_AT] = 0;
-		default -> throw new IllegalArgumentException();
+		switch (description) {
+		case "memória de 2 TiB" -> ByteBuffer.wrap(file).putInt(MEMORY_AT, Integer.MIN_VALUE + 1); // 2^31 KiB as unsigned
+		case "memória abaixo do mínimo" -> ByteBuffer.wrap(file).putInt(MEMORY_AT, 8);
+		case "iterações demais" -> file[ITERATIONS_AT] = (byte) 200;
+		case "zero iterações" -> file[ITERATIONS_AT] = 0;
+		case "paralelismo zero" -> file[PARALLELISM_AT] = 0;
+		case "KDF desconhecido" -> file[KDF_AT] = 2;
+		default -> throw new IllegalArgumentException(description);
 		}
 
 		// Act and Assert

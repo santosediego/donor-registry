@@ -38,6 +38,9 @@ class BackupPackageIsolationTest {
 
 		// Assert
 		assertThat(Files.isDirectory(BACKUP_SOURCES)).as("the backup package exists").isTrue();
+		// Control: the name searched for is the real one (a typo in it would make the search find nothing)
+		assertThat(Files.readString(BACKUP_SOURCES.resolve("resources/BackupResource.java")))
+				.as("the package name searched for is the one the package declares").contains(BACKUP_PACKAGE + ".resources;");
 		assertThat(sources).as("source files found in %s", MAIN_SOURCES).hasSizeGreaterThan(50);
 		assertThat(violations).isEmpty();
 	}
