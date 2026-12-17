@@ -44,7 +44,7 @@ class SetupStatusApiTest extends FirstUseApiTestSupport {
 				.andExpect(jsonPath("$.setupRequired").value(true)).andReturn().getResponse().getContentAsString();
 
 		// Assert
-		assertThat(JsonPath.<Map<String, Object>>read(body, "$")).containsOnlyKeys("setupRequired");
+		assertThat(JsonPath.<Map<String, Object>>read(body, "$")).containsOnlyKeys("setupRequired", "canRestore");
 	}
 
 	@Test
@@ -58,7 +58,7 @@ class SetupStatusApiTest extends FirstUseApiTestSupport {
 				.andExpect(jsonPath("$.setupRequired").value(false)).andReturn().getResponse().getContentAsString();
 
 		// Assert
-		assertThat(JsonPath.<Map<String, Object>>read(body, "$")).containsOnlyKeys("setupRequired");
+		assertThat(JsonPath.<Map<String, Object>>read(body, "$")).containsOnlyKeys("setupRequired", "canRestore");
 	}
 
 	@Test
