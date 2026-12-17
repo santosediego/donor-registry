@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.santosediego.donorregistry.backup.services.exceptions.BackupBusyException;
+import com.santosediego.donorregistry.backup.services.exceptions.BackupInvalidContentException;
+import com.santosediego.donorregistry.backup.services.exceptions.InstallationHasDonorsException;
+import com.santosediego.donorregistry.backup.services.exceptions.InvalidRestoreRequestException;
 import com.santosediego.donorregistry.backup.services.exceptions.BackupDecryptionException;
 import com.santosediego.donorregistry.backup.services.exceptions.BackupPasswordException;
 import com.santosediego.donorregistry.backup.services.exceptions.BackupTooLargeException;
@@ -52,6 +55,26 @@ public class BackupExceptionHandler {
 		return build(HttpStatus.UNPROCESSABLE_ENTITY, "Backup de versão mais recente",
 				"Este backup foi gerado por uma versão mais recente do sistema. Atualize a aplicação antes de restaurar.",
 				request);
+	}
+
+	@ExceptionHandler(BackupInvalidContentException.class)
+	public ResponseEntity<ValidationError> invalidContent(BackupInvalidContentException e, HttpServletRequest request) {
+		HttpStatus status = HttpStatus.UNPROCESSABLE_ENTITY;
+		ValidationError error = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
+				"O backup contém dados inválidos.", request.getRequestURI());
+		e.getProblems().forEach(problem -> error.addError("backup", problem));
+		return ResponseEntity.status(status).body(error);
+	}
+
+	@ExceptionHandler(InstallationHasDonorsException.class)
+	public ResponseEntity<StandardError> hasDonors(InstallationHasDonorsException e, HttpServletRequest request) {
+		return build(HttpStatus.CONFLICT, "Conflito",
+				"Esta instalação já tem doadores cadastrados. A restauração só funciona numa instalação nova.", request);
+	}
+
+	@ExceptionHandler(InvalidRestoreRequestException.class)
+	public ResponseEntity<StandardError> invalidRequest(InvalidRestoreRequestException e, HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "Requisição inválida", "A requisição de restauração é inválida.", request);
 	}
 
 	@ExceptionHandler(BackupTooLargeException.class)

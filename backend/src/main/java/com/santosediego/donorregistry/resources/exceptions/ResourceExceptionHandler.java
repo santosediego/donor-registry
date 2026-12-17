@@ -83,7 +83,7 @@ public class ResourceExceptionHandler {
 	@ExceptionHandler(RequestBodyTooLargeException.class)
 	public ResponseEntity<StandardError> bodyTooLarge(RequestBodyTooLargeException e, HttpServletRequest request) {
 		return build(HttpStatus.CONTENT_TOO_LARGE, "Corpo grande demais",
-				"O corpo da requisição é grande demais. O limite é 64 KB.", request);
+				"O corpo da requisição é grande demais. O limite é " + e.getLimit() + ".", request);
 	}
 
 	@ExceptionHandler(MultipartNotAcceptedException.class)

@@ -99,8 +99,12 @@ public class FirstUseService {
 		}
 	}
 
-	// The administrator is already saved: nothing here may undo that or fail the request
-	private void finishSetup(Long id) {
+	/**
+	 * Ends the first use once the administrator is saved: forgets the code and deletes its file. Public
+	 * because the restoration of a backup (another way to create the administrator) ends the first use
+	 * the same way. The administrator is already saved: nothing here may undo that or fail the request.
+	 */
+	public void finishSetup(Long id) {
 		verifier.forget();
 		try {
 			file.delete();

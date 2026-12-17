@@ -67,6 +67,14 @@ abstract class BackupApiTestSupport extends FirstUseApiTestSupport {
 		jdbc.update("UPDATE tb_entity_logo SET content = NULL, content_type = NULL");
 	}
 
+	/** The state of a new installation again, with the setup code loaded: what a restoration starts from. */
+	protected void startNewInstallation() {
+		accounts.deleteAll();
+		wipeData();
+		codeFile.delete();
+		loadTheCode();
+	}
+
 	/** Creates the administrator through the real first use route (the code of the test), returns its password. */
 	protected String createRealAdministrator() throws Exception {
 		String password = com.santosediego.donorregistry.support.TestPasswords.next();
