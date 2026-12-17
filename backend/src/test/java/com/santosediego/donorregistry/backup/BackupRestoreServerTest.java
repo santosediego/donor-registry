@@ -140,11 +140,12 @@ class BackupRestoreServerTest extends BackupApiTestSupport {
 	}
 
 	@Test
-	@DisplayName("B-9: Dado o código certo e um arquivo dentro do limite, quando restaura pelo servidor real, então 200 e o sistema passa a ter administrador")
+	@DisplayName("B-9: Dado o código certo e um arquivo acima de 64 KiB mas dentro do limite da rota, quando restaura pelo servidor real, então 200 e o sistema passa a ter administrador")
 	void withTheCodeAFileWithinTheLimitIsRestored() throws Exception {
 		// Arrange
-		byte[] file = BackupFiles.seal(BackupFiles.minimalContent("diego", new PasswordHasher().hash("frase de teste do servidor")),
-				PASSWORD);
+		byte[] file = BackupFiles.seal(BackupFiles.minimalContent("diego", new PasswordHasher().hash("frase de teste do servidor"),
+				150_000), PASSWORD);
+		assertThat(file.length).as("above the global limit of 64 KiB, below the 1 MB of this test").isBetween(65_537, ONE_MB);
 		HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + PATH))
 				.header("Content-Type", "application/octet-stream").header("X-Setup-Code", code)
 				.POST(BodyPublishers.ofByteArray(BackupFiles.frame(PASSWORD, file))).build();

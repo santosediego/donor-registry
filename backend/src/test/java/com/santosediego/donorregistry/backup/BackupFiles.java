@@ -88,6 +88,14 @@ final class BackupFiles {
 
 	/** The smallest valid content: an administrator, empty settings, no logo, no donors. */
 	static ObjectNode minimalContent(String username, String passwordHash) {
+		return minimalContent(username, passwordHash, 0);
+	}
+
+	/**
+	 * The same, with a logo of this many random bytes (they do not compress): a way to make a file larger
+	 * than the global limit of 64 KiB while it is still far below the limit of the restoration.
+	 */
+	static ObjectNode minimalContent(String username, String passwordHash, int logoBytes) {
 		ObjectNode content = MAPPER.createObjectNode();
 		content.put("format", "donor-registry-backup");
 		content.put("formatVersion", 1);
@@ -102,10 +110,20 @@ final class BackupFiles {
 		settings.putNull("name").putNull("phone").putNull("email");
 		settings.put("createdAt", "2024-01-01T00:00:00Z");
 		settings.putNull("updatedAt");
-		content.putNull("logo");
+		if (logoBytes == 0) {
+			content.putNull("logo");
+		} else {
+			byte[] random = new byte[logoBytes];
+			new SecureRandom().nextBytes(random);
+			ObjectNode logo = content.putObject("logo");
+			logo.put("contentType", "image/png");
+			logo.put("content", java.util.Base64.getEncoder().encodeToString(random));
+			logo.put("createdAt", "2024-01-01T00:00:00Z");
+			logo.putNull("updatedAt");
+		}
 		content.putArray("donors");
 		ObjectNode counts = content.putObject("counts");
-		counts.put("donors", 0).put("addresses", 0).put("logo", 0);
+		counts.put("donors", 0).put("addresses", 0).put("logo", logoBytes == 0 ? 0 : 1);
 		return content;
 	}
 }
