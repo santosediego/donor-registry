@@ -197,7 +197,95 @@ Rode com as **mesmas variáveis de ambiente do servidor** (`DB_URL`, `DB_USERNAM
 - Um bloqueio do limite de tentativas de login que já estivesse ativo no servidor continua (até 15 minutos), porque o comando não alcança a memória dele. Reiniciar o servidor também o zera.
 - Pensado para um operador e um administrador: se duas pessoas rodarem o comando ao mesmo tempo, vale a última gravação.
 
-**Com Docker (previsto, ainda não testado, depende da etapa de Docker):** `docker compose run --rm -it <serviço> reset-admin` (contêiner novo só para o comando) ou `docker compose exec -it <serviço> java -jar <jar> reset-admin` (dentro do contêiner do servidor). O `-it` é obrigatório: sem terminal o comando recusa. Esses comandos serão validados na etapa de Docker.
+**Com Docker:** `docker compose run --rm app reset-admin` (contêiner próprio só para o comando; testado). Use `run`, **não** `exec`: o `exec` abriria uma segunda JVM dentro do contêiner do servidor, com a memória dividida. O comando precisa de terminal (`run` já abre um quando você está num); sem terminal ele recusa. Ele não sobe o servidor, não ocupa porta e não mexe no código de primeiro uso. Detalhes em "Como rodar com Docker".
+
+## Como rodar com Docker
+
+Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e um proxy (nginx), que é o único a publicar porta. A imagem é a mesma em qualquer lugar; o que muda é o arquivo `.env`.
+
+**Pré-requisito:** Docker com o plugin Compose (`docker compose version`). Nada de Java nem de Maven na máquina: a imagem compila sozinha.
+
+### Passo a passo (qualquer ambiente)
+
+1. Copie o modelo do seu ambiente para a raiz do repositório como `.env` (o `.env` fica fora do Git):
+
+   ```bash
+   cp deploy/env/local.env.example .env      # ou proxmox.env.example, ou vps.env.example
+   ```
+
+2. Preencha o `.env`. O essencial é a senha do banco; gere uma assim:
+
+   ```bash
+   openssl rand -base64 24
+   ```
+
+   Sem `DB_USERNAME`, `DB_PASSWORD` e `COOKIE_SECURE` o compose nem sobe (a mensagem diz qual falta).
+
+3. Suba (a primeira vez constrói a imagem, cerca de 1 minuto num notebook comum):
+
+   ```bash
+   docker compose up -d --build
+   docker compose ps          # db, app e proxy "healthy"
+   ```
+
+4. Pegue o **código de configuração** e abra o sistema em `http://<endereço>:<PROXY_PORT>`:
+
+   ```bash
+   docker compose logs app | grep "Código de configuração"
+   docker compose exec app cat /app/data/setup-code.txt     # se o log já rodou
+   ```
+
+5. Para parar: `docker compose down` (os dados ficam). **`docker compose down -v` apaga os volumes**, ou seja, o banco e o código de configuração: o sistema volta ao primeiro uso.
+
+### Por ambiente
+
+| | Local | LXC do Proxmox (por VPN) | VPS pública |
+|---|---|---|---|
+| Modelo | `deploy/env/local.env.example` | `deploy/env/proxmox.env.example` | `deploy/env/vps.env.example` |
+| `COOKIE_SECURE` | `false` (HTTP) | `false` (HTTP no endereço interno) | `true` (HTTPS) |
+| `PROXY_BIND` | `127.0.0.1` (só a sua máquina) | `0.0.0.0` (a VPN alcança) | `0.0.0.0` |
+| `PROXY_PORT` | `8080` (ou outra livre) | `80` | `80` e `443` (veja HTTPS) |
+| `TZ` | `America/Sao_Paulo` | `UTC` | `UTC` |
+
+- **Proxmox:** o Docker dentro de um LXC precisa da opção `nesting` ligada (e, conforme a versão, `keyctl`) nas opções do contêiner. Acesse só pela VPN; não abra a porta na internet. **Não testado por mim.**
+- **VPS:** o HTTPS **não vem pronto**. O modelo `deploy/nginx/https.conf.example` (inativo) traz o passo a passo com certbot e a alternativa com Caddy. Com HTTPS use `COOKIE_SECURE=true`; com `true` e sem HTTPS o login "não pega" (o navegador descarta o cookie). **Não testado por mim:** a emissão do certificado com Let's Encrypt. Testei o mesmo arquivo com um certificado autoassinado.
+
+### Variáveis do `.env`
+
+| Variável | Para que serve | Segredo? |
+|---|---|---|
+| `DB_NAME` | Nome do banco (padrão `donor_registry`) | não |
+| `DB_USERNAME` | Usuário do banco | não |
+| `DB_PASSWORD` | Senha do banco. Obrigatória, sem valor padrão | **sim** |
+| `SETUP_CODE` | Código de configuração fixo (`XXXX-XXXX`); vazio = o sistema gera | **sim**, se definido |
+| `COOKIE_SECURE` | `true` com HTTPS, `false` em HTTP | não |
+| `PROXY_BIND` | Endereço em que o proxy escuta no host | não |
+| `PROXY_PORT` | Porta publicada pelo proxy | não |
+| `NETWORK_SUBNET` | Sub-rede interna (não pode colidir com a LAN ou a VPN) | não |
+| `PROXY_IP` | IP fixo do proxy, dentro da sub-rede. É o único de que o app aceita o `X-Forwarded-For` | não |
+| `APP_MEM_LIMIT` | Limite de memória do app (padrão `320m`) | não |
+| `TZ` | Fuso dos logs e da data do arquivo CSV exportado | não |
+| `DB_DEV_PORT` | Porta no `127.0.0.1` para olhar o banco (só com `compose.dev.yaml`) | não |
+
+### Portas
+
+| Porta | Quem publica | Observação |
+|---|---|---|
+| `PROXY_PORT` (host) → 80 (proxy) | `proxy` | Única porta publicada em produção |
+| 8080 (app) | ninguém | Só a rede interna; o proxy fala com ele |
+| 5432 (banco) | ninguém | **Nunca** publicada no `compose.yaml` |
+| `DB_DEV_PORT` (padrão 15432, só em `127.0.0.1`) → 5432 | `compose.dev.yaml` | Só para desenvolvimento: `docker compose -f compose.yaml -f compose.dev.yaml up -d` |
+
+### Recuperação e manutenção
+
+- **Perdi a senha e o código de recuperação:** `docker compose run --rm app reset-admin` (pede a senha nova duas vezes, sem eco, e mostra um código de recuperação novo, uma vez). Veja "Perdi a senha".
+- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, na tela de primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo.
+- **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
+- **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora.
+
+## Segurança e limites
+
+O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não cifra os dados no banco**: quem tiver acesso ao servidor ou ao banco tem acesso a tudo, inclusive ao comando de redefinição do administrador. Por isso: não exponha o PostgreSQL na rede (deixe-o acessível só ao sistema; o `compose.yaml` já não o publica); proteja o `.env` (permissão restrita, por exemplo `chmod 600 .env`) e use disco cifrado no servidor; guarde os backups em local seguro (o arquivo é cifrado, mas a senha dele não é recuperável); use HTTPS na frente do sistema. Os dados dos doadores são pessoais: quem instala e opera o sistema é responsável por protegê-los. O projeto é distribuído sob a licença MIT, sem garantias.
 
 ## Como rodar os testes
 
