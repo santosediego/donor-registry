@@ -1,0 +1,9 @@
+# Keeps the build context small and, above all, keeps secrets and local data out of the image
+target/
+data/
+.env
+.env.*
+.git/
+.idea/
+.vscode/
+HELP.md
