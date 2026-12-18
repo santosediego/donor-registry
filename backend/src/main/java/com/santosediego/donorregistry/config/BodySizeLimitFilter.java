@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -41,12 +42,23 @@ class BodySizeLimitFilter extends OncePerRequestFilter {
 
 	private static final Set<String> UPLOAD_ROUTES = Set.of("POST /donors/import", "PUT /settings/logo");
 
+	/** A route with a limit of its own, and the text of it shown in the 413. */
+	record RouteLimit(long bytes, String text) {
+	}
+
 	private final long limit;
+	// Routes (exact method and path) that have a limit of their own instead of the global one
+	private final Map<String, RouteLimit> routeLimits;
 	// Looked up at the moment of use, like SecurityConfig: it does not exist in a context without the web
 	private final ObjectProvider<HandlerExceptionResolver> errors;
 
 	BodySizeLimitFilter(long limit, ObjectProvider<HandlerExceptionResolver> errors) {
+		this(limit, Map.of(), errors);
+	}
+
+	BodySizeLimitFilter(long limit, Map<String, RouteLimit> routeLimits, ObjectProvider<HandlerExceptionResolver> errors) {
 		this.limit = limit;
+		this.routeLimits = routeLimits;
 		this.errors = errors;
 	}
 
@@ -62,17 +74,21 @@ class BodySizeLimitFilter extends OncePerRequestFilter {
 			refuse(request, response, new MultipartNotAcceptedException());
 			return;
 		}
-		if (request.getContentLengthLong() > limit) {
-			refuse(request, response, new RequestBodyTooLargeException());
+		// Multipart was refused above for every route that is not an upload, this one included.
+		RouteLimit own = routeLimits.get(request.getMethod() + " " + request.getRequestURI());
+		long routeLimit = own == null ? limit : own.bytes();
+		String limitText = own == null ? RequestBodyTooLargeException.DEFAULT_LIMIT : own.text();
+		if (request.getContentLengthLong() > routeLimit) {
+			refuse(request, response, new RequestBodyTooLargeException(limitText));
 			return;
 		}
 		try {
-			chain.doFilter(new CountingRequest(request, limit), response);
+			chain.doFilter(new CountingRequest(request, routeLimit, limitText), response);
 		} catch (ServletException | RuntimeException e) {
 			// Read outside the MVC (for example by the filter of PUT and DELETE forms): no ControllerAdvice
 			// here, so the answer is built in this place, as long as nothing was sent yet
 			if (!response.isCommitted() && causedByTheLimit(e)) {
-				refuse(request, response, new RequestBodyTooLargeException());
+				refuse(request, response, new RequestBodyTooLargeException(limitText));
 				return;
 			}
 			throw e;
@@ -98,18 +114,20 @@ class BodySizeLimitFilter extends OncePerRequestFilter {
 	private static final class CountingRequest extends HttpServletRequestWrapper {
 
 		private final long limit;
+		private final String limitText;
 		private ServletInputStream stream;
 		private BufferedReader reader;
 
-		CountingRequest(HttpServletRequest request, long limit) {
+		CountingRequest(HttpServletRequest request, long limit, String limitText) {
 			super(request);
 			this.limit = limit;
+			this.limitText = limitText;
 		}
 
 		@Override
 		public ServletInputStream getInputStream() throws IOException {
 			if (stream == null) {
-				stream = new CountingStream(super.getInputStream(), limit);
+				stream = new CountingStream(super.getInputStream(), limit, limitText);
 			}
 			return stream;
 		}
@@ -129,18 +147,20 @@ class BodySizeLimitFilter extends OncePerRequestFilter {
 
 		private final ServletInputStream in;
 		private final long limit;
+		private final String limitText;
 		private long count;
 
-		CountingStream(ServletInputStream in, long limit) {
+		CountingStream(ServletInputStream in, long limit, String limitText) {
 			this.in = in;
 			this.limit = limit;
+			this.limitText = limitText;
 		}
 
 		private void count(long bytes) {
 			if (bytes > 0) {
 				count += bytes;
 				if (count > limit) {
-					throw new RequestBodyTooLargeException();
+					throw new RequestBodyTooLargeException(limitText);
 				}
 			}
 		}

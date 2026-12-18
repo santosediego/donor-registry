@@ -34,7 +34,7 @@ class RouteInventoryTest {
 
 	/** The agreed list. Changing it is a decision, so it is written here by hand. */
 	private static final Set<String> PUBLIC = Set.of("/setup/status", "/setup/code/verify", "/setup/admin",
-			"/auth/login", "/auth/logout", "/auth/recovery");
+			"/auth/login", "/auth/logout", "/auth/recovery", "/setup/restore");
 
 	private static final Set<RequestMethod> CHANGING = Set.of(RequestMethod.POST, RequestMethod.PUT,
 			RequestMethod.PATCH, RequestMethod.DELETE);

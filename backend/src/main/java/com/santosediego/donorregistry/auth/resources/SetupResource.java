@@ -1,5 +1,6 @@
 package com.santosediego.donorregistry.auth.resources;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +13,7 @@ import com.santosediego.donorregistry.auth.dto.SetupAdminRequest;
 import com.santosediego.donorregistry.auth.dto.SetupCodeRequest;
 import com.santosediego.donorregistry.auth.dto.SetupStatusDTO;
 import com.santosediego.donorregistry.auth.services.FirstUseService;
+import com.santosediego.donorregistry.auth.services.RestoreAvailability;
 
 /**
  * First use. Public by design: what protects the code and the administrator creation is the setup
@@ -22,15 +24,18 @@ import com.santosediego.donorregistry.auth.services.FirstUseService;
 public class SetupResource {
 
 	private final FirstUseService service;
+	private final ObjectProvider<RestoreAvailability> restoreAvailability;
 
-	public SetupResource(FirstUseService service) {
+	public SetupResource(FirstUseService service, ObjectProvider<RestoreAvailability> restoreAvailability) {
 		this.service = service;
+		this.restoreAvailability = restoreAvailability;
 	}
 
 	// The only first use route that still answers after the administrator exists
 	@GetMapping("/status")
 	public ResponseEntity<SetupStatusDTO> status() {
-		return ResponseEntity.ok(new SetupStatusDTO(service.isSetupRequired()));
+		return ResponseEntity.ok(new SetupStatusDTO(service.isSetupRequired(),
+				restoreAvailability.stream().anyMatch(RestoreAvailability::canRestore)));
 	}
 
 	@PostMapping("/code/verify")

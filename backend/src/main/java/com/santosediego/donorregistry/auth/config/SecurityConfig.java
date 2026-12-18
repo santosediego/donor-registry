@@ -45,14 +45,15 @@ import jakarta.servlet.DispatcherType;
 public class SecurityConfig {
 
 	/**
-	 * The only routes that work without a login: first use, login, logout and the password reset with
-	 * the recovery code. By path, whatever the
+	 * The only routes that work without a login: first use (the restoration of a backup included), login,
+	 * logout and the password reset with the recovery code. By path, whatever the
 	 * method: a wrong method still gets the 405 from the controller, as before route protection.
 	 */
 	private static final List<RequestMatcher> PUBLIC_ROUTES = List.of(
 			PathPatternRequestMatcher.withDefaults().matcher("/setup/status"),
 			PathPatternRequestMatcher.withDefaults().matcher("/setup/code/verify"),
 			PathPatternRequestMatcher.withDefaults().matcher("/setup/admin"),
+			PathPatternRequestMatcher.withDefaults().matcher("/setup/restore"),
 			PathPatternRequestMatcher.withDefaults().matcher("/auth/login"),
 			PathPatternRequestMatcher.withDefaults().matcher("/auth/logout"),
 			PathPatternRequestMatcher.withDefaults().matcher("/auth/recovery"));
