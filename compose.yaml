@@ -97,6 +97,7 @@ services:
       - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro
       - ./deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro
+      - ./deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "nginx -t -q || exit 1"]
       interval: 30s
