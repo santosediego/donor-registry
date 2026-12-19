@@ -110,4 +110,4 @@ Extrair um repositório template (base Spring Boot) depois da Parte 8.
 
 CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fixadas por SHA e o Bouncy Castle são atualizados à mão). As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).
 
-Log com CPF: no perfil `test` (H2), a mensagem de erro da corrida de CPF mostra o CPF no log; no `dev` (PostgreSQL) não mostra. Verificar o `prod` na etapa de Docker.
+Limites de log que sobraram da Parte 15 (detalhes em `docs/PLANO.md`, "Logs sem dados pessoais"): o `error_log` do nginx cita a requisição com a query nos erros do próprio proxy; algumas mensagens curtas de erro do PostgreSQL citam um valor; o `?search=` fica no histórico do navegador; mudar a busca para `POST` é uma decisão de API ainda em aberto.
