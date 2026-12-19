@@ -38,7 +38,6 @@ import tools.jackson.databind.json.JsonMapper;
  * makes the prior check "blind", so the constraint of the database is the one that answers, and the
  * H2 error message carries the CPF.
  */
-@ExtendWith(OutputCaptureExtension.class)
 @MockitoSpyBean(types = DonorRepository.class)
 class DonorLogPrivacyTest extends ApiTestSupport {
 
@@ -51,6 +50,7 @@ class DonorLogPrivacyTest extends ApiTestSupport {
 	}
 
 	@Test
+	@ExtendWith(OutputCaptureExtension.class) // on the method: on the class, the capture is shared by all tests
 	@DisplayName("Dado que a checagem prévia não enxerga o duplicado, quando o banco recusa o CPF repetido, então o log não traz CPF, nome nem RG")
 	void constraintErrorOfTheDatabaseKeepsValuesOutOfTheLog(CapturedOutput output) throws Exception {
 		// Arrange
@@ -73,6 +73,7 @@ class DonorLogPrivacyTest extends ApiTestSupport {
 	}
 
 	@Test
+	@ExtendWith(OutputCaptureExtension.class) // on the method: on the class, the capture is shared by all tests
 	@DisplayName("Dado um doador com CPF, nome e RG conhecidos, quando crio, busco por cada um, duplico, edito com CPF alheio e envio JSON quebrado, então nenhum desses valores aparece no log")
 	void fullFlowKeepsValuesOutOfTheLog(CapturedOutput output) throws Exception {
 		// Arrange
