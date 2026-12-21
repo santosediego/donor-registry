@@ -1,10 +1,10 @@
 # Registro de Doadores (Donor Registry)
 
 > A blood donor registry for donation days: register, search and look up donors through a REST API.
-> Work in progress: there is no published version yet, and no front end or report. The API already has first use setup, login and password recovery.
+> Work in progress: there is no published version and no front end yet. The API already covers authentication, CSV export and import, report data and encrypted backup, and runs with Docker Compose.
 > Built as an exercise in delegating development to an AI (Claude Code).
 
-Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores. Este projeto está **em desenvolvimento** e ainda não tem versão publicada.
+Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API, sem telas. Este projeto está **em desenvolvimento** e ainda não tem versão publicada.
 
 ## Status
 
@@ -21,12 +21,16 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - **Cabeçalhos de segurança** em toda resposta.
 - **Limites da API:** corpo de até 64 KiB nas rotas que não são de envio de arquivo (acima, 413); texto com o caractere nulo é recusado (400); o token CSRF vai só no cabeçalho `X-XSRF-TOKEN`.
 - **Dados da entidade:** nome, telefone e e-mail, lidos e gravados pelo administrador logado (`GET` e `PUT /settings`), e o **logo**, em PNG ou JPEG de até 1 MB (`PUT`, `GET` e `DELETE /settings/logo`).
-- **Dados do relatório de doadores:** `GET /donors/ids?search=` devolve os ids de todos os resultados de uma busca (até 500, com a mesma regra de busca da listagem), e `POST /reports/donors` recebe uma lista de até 500 ids e devolve a entidade (nome, telefone, e-mail, se tem logo), a data de emissão e os doadores com todos os campos e o endereço, por nome, numa única consulta. Id repetido é unido e id que não existe mais vai em `notFound`. O front monta a página e imprime; nada é gravado.
+- **Dados do relatório de doadores:** `GET /donors/ids?search=` devolve os ids de todos os resultados de uma busca (até 500, com a mesma regra de busca da listagem), e `POST /reports/donors` recebe uma lista de até 500 ids e devolve a entidade (nome, telefone, e-mail, se tem logo), a data de emissão e os doadores com todos os campos e o endereço, por nome, numa única consulta. Id repetido é unido e id que não existe mais vai em `notFound`. Quem vai montar e imprimir a página é o front, que ainda não existe; nada é gravado.
 - **Alterar a senha** logado (`POST /auth/password`), **redefinir a senha pelo código de recuperação** (`POST /auth/recovery`) e o **comando de redefinição do administrador** no terminal do servidor (ver "Perdi a senha").
-- **Backup criptografado:** o administrador logado gera um arquivo cifrado com uma senha própria do backup (`POST /backup/export`; AES-256-GCM, chave derivada por Argon2id) e uma instalação nova o restaura na tela de primeiro uso (`POST /setup/restore`, só sem administrador e sem doadores, com o código de primeiro uso). Tudo ou nada; sem a senha o arquivo não se recupera. `GET /setup/status` informa `canRestore`.
+- **Backup criptografado:** o administrador logado gera um arquivo cifrado com uma senha própria do backup (`POST /backup/export`; AES-256-GCM, chave derivada por Argon2id) e uma instalação nova o restaura no primeiro uso (`POST /setup/restore`, só sem administrador e sem doadores, com o código de primeiro uso). Tudo ou nada; sem a senha o arquivo não se recupera. `GET /setup/status` informa `canRestore`.
+- **UF do endereço** restrita às 27 siglas.
+- **Docker:** um `docker compose` sobe banco, API e proxy (nginx). Ver "Como rodar com Docker".
+- **Logs sem dados pessoais** nos três serviços, com os limites descritos em "Segurança e limites".
+- **Coleção do Postman** com todas as rotas, em [`docs/postman/`](docs/postman/README.md).
 - Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
 
-**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório e a do backup), versionamento automatizado, distribuição com Docker e 2FA.
+**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório e a do backup), versionamento automatizado e 2FA.
 
 > [!WARNING]
 > A API ainda não tem versão publicada e a `0.x` é instável. Não a exponha na internet sem um proxy com HTTPS na frente (ver "Cookie de sessão e proxy").
@@ -47,10 +51,11 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | Migrações de banco | Liquibase (YAML) |
 | Banco em desenvolvimento | PostgreSQL 17 |
 | Banco nos testes e na demonstração | H2 em memória |
+| Distribuição | Docker Compose, com nginx como proxy |
 
 ## Como rodar localmente
 
-**Pré-requisito:** JDK 25. O Maven não precisa estar instalado, pois o projeto usa o Maven Wrapper.
+**Pré-requisito:** JDK 25. O Maven não precisa estar instalado, pois o projeto usa o Maven Wrapper. Sem Java na máquina, use o caminho de ["Como rodar com Docker"](#como-rodar-com-docker).
 
 ### Perfis do Spring
 
@@ -118,7 +123,7 @@ O Liquibase cria as tabelas e carrega os dados de exemplo na primeira execução
 ### Cookie de sessão e proxy
 
 - **O cookie de sessão é `Secure` por padrão**, ou seja, só viaja por HTTPS. Os perfis `dev` e `test` o liberam para HTTP em `localhost`; o perfil `prod` **não**: rodar `prod` em `http://localhost` não mantém o login (o navegador e o `curl` descartam o cookie). Em produção, use HTTPS.
-- **Front e API ficam na mesma origem**, atrás de um proxy reverso que serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (a API não tem prefixo). Subdomínios ou domínios separados não são suportados (não há CORS).
+- **Front e API ficarão na mesma origem.** Ainda não há front: hoje a API responde na raiz, inclusive atrás do proxy do Docker. Quando ele existir, o proxy servirá o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (a API não tem prefixo). Subdomínios ou domínios separados não são suportados (não há CORS).
 - Atrás de um proxy, defina `APP_TRUSTED_PROXIES`; sem ela, todos parecem vir do mesmo endereço e qualquer pessoa consegue bloquear o login do administrador.
 
 ### Exemplo de uso
@@ -128,7 +133,7 @@ O fluxo completo, em modo demonstração (`APP_PROFILE=test ./mvnw spring-boot:r
 **1. Primeiro uso.** Sem administrador, a API gera um **código de configuração** e o mostra num quadro no log de inicialização (e no arquivo `data/setup-code.txt`, dentro da pasta de onde a aplicação roda). Leia-o de lá. Depois crie o administrador (a senha precisa de pelo menos 15 caracteres):
 
 ```bash
-curl -s http://localhost:8080/setup/status        # {"setupRequired":true}
+curl -s http://localhost:8080/setup/status        # {"setupRequired":true,"canRestore":false}
 
 curl -s -X POST http://localhost:8080/setup/admin \
   -H 'Content-Type: application/json' \
@@ -228,7 +233,7 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
    docker compose ps          # db, app e proxy "healthy"
    ```
 
-4. Pegue o **código de configuração** e abra o sistema em `http://<endereço>:<PROXY_PORT>`:
+4. Pegue o **código de configuração**. A API responde em `http://<endereço>:<PROXY_PORT>` (ainda não há telas: faça o primeiro uso com o `curl` do "Exemplo de uso" ou com a [coleção do Postman](docs/postman/README.md)):
 
    ```bash
    docker compose logs app | grep "Código de configuração"
@@ -279,7 +284,7 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
 ### Recuperação e manutenção
 
 - **Perdi a senha e o código de recuperação:** `docker compose run --rm app reset-admin` (pede a senha nova duas vezes, sem eco, e mostra um código de recuperação novo, uma vez). Veja "Perdi a senha".
-- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, na tela de primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo.
+- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo.
 - **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
 - **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora.
 
@@ -302,6 +307,7 @@ Todos os testes devem passar. Eles usam o perfil `test` (H2 em memória), então
 
 - [`docs/PLANO.md`](docs/PLANO.md): visão geral, decisões de projeto, modelagem, regras da API e backlog.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): as partes do projeto e o estado de cada uma.
+- [`docs/postman/`](docs/postman/README.md): a coleção do Postman da API e como usá-la.
 - [`docs/design/`](docs/design/): protótipos de tela em HTML, referência visual para o futuro front-end (não são código de produção).
 
 ## Como este projeto foi feito
