@@ -1,0 +1,732 @@
+{
+  "info": {
+    "_postman_id": "4136003e-cf13-44c2-9f86-d7f5d109cdd3",
+    "name": "Donor Registry API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "Get setup status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/setup/status",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "setup",
+                "status"
+              ]
+            },
+            "description": "Informa se falta o primeiro uso e se dá para restaurar um backup. Não exige login nem token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify setup code",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setupCode\": \"XXXX-XXXX\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/setup/code/verify",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "setup",
+                "code",
+                "verify"
+              ]
+            },
+            "description": "Confere o código de primeiro uso, sem criar nada. Não exige login nem token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Create administrator",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setupCode\": \"XXXX-XXXX\",\n  \"username\": \"test.user\",\n  \"password\": \"senha@teste-teste@senha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/setup/admin",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "setup",
+                "admin"
+              ]
+            },
+            "description": "Cria o administrador e devolve o código de recuperação, mostrado só uma vez. Não exige login nem token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Restore backup (first use)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              },
+              {
+                "key": "X-Setup-Code",
+                "value": "XXXX-XXXX"
+              }
+            ],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": ""
+              }
+            },
+            "url": {
+              "raw": "{{host}}/setup/restore",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "setup",
+                "restore"
+              ]
+            },
+            "description": "Restaura um backup numa instalação nova; monte o corpo como explica docs/postman/README.md. Não exige login nem token CSRF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"test.user\",\n  \"password\": \"senha@teste-teste@senha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/auth/login",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Abre a sessão e guarda o cookie. Não exige login nem token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/auth/logout",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Encerra a sessão. Não exige login nem token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"senha@teste-teste@senha\",\n  \"newPassword\": \"nova-senha@teste-teste@senha-nova\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/auth/password",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "auth",
+                "password"
+              ]
+            },
+            "description": "Altera a senha do administrador logado. Exige login e token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset password (recovery code)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"recoveryCode\": \"XXXX-XXXX-XXXX-XXXX\",\n    \"newPassword\": \"senha@teste-teste@senha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/auth/recovery",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "auth",
+                "recovery"
+              ]
+            },
+            "description": "Redefine a senha com o código de recuperação e devolve um código novo. Não exige login nem token CSRF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Donors",
+      "item": [
+        {
+          "name": "List donors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/donors",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ada",
+                  "disabled": true
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "name,asc",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "createdAt,desc",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista os doadores, com busca, paginação e ordenação (parâmetros opcionais, desligados). Exige login; não exige token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Get donor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/donors/{{donorId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "{{donorId}}"
+              ]
+            },
+            "description": "Busca o doador de {{donorId}}. Exige login; não exige token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Create donor",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fernanda Exemplo\",\n  \"cpf\": \"51724153005\",\n  \"rg\": null,\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo\",\n    \"number\": \"116\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"MG\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/donors",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors"
+              ]
+            },
+            "description": "Cadastra um doador fictício e guarda o id em {{donorId}}; o CPF é fixo, então apague o doador antes de repetir. Exige login e token CSRF."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('donorId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update donor",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fernanda Exemplo Editada\",\n  \"cpf\": \"51724153005\",\n  \"rg\": null,\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo Editada\",\n    \"number\": \"116A\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"SP\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/donors/{{donorId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "{{donorId}}"
+              ]
+            },
+            "description": "Substitui por inteiro o doador de {{donorId}}. Exige login e token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete donor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/donors/{{donorId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "{{donorId}}"
+              ]
+            },
+            "description": "Apaga de vez o doador de {{donorId}}. Exige login e token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Export donors (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/donors/export",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "export"
+              ]
+            },
+            "description": "Baixa todos os doadores em CSV. Exige login; não exige token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Import donors (CSV)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{host}}/donors/import",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "import"
+              ]
+            },
+            "description": "Importa um CSV (escolha o arquivo no campo \"file\"); cria só os CPFs que ainda não existem. Exige login e token CSRF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/settings",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "settings"
+              ]
+            },
+            "description": "Lê nome, telefone, e-mail e se há logo. Exige login; não exige token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Update settings",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fundação Exemplo\",\n  \"phone\": \"34999990000\",\n  \"email\": \"contato@exemplo.org\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/settings",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "settings"
+              ]
+            },
+            "description": "Grava nome, telefone e e-mail da entidade. Exige login e token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Get logo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/settings/logo",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "settings",
+                "logo"
+              ]
+            },
+            "description": "Baixa o logo (404 se não houver). Exige login; não exige token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload logo",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{host}}/settings/logo",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "settings",
+                "logo"
+              ]
+            },
+            "description": "Envia um PNG ou JPEG de até 1 MB (escolha o arquivo no campo \"file\"). Exige login e token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete logo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/settings/logo",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "settings",
+                "logo"
+              ]
+            },
+            "description": "Remove o logo. Exige login e token CSRF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "List donor ids (search)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/donors/ids?search=Fernanda",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "ids"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Fernanda"
+                }
+              ]
+            },
+            "description": "Devolve os ids de todos os resultados de uma busca. Exige login; não exige token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Get donor report data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [{{donorId}}, 999999]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/reports/donors",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "reports",
+                "donors"
+              ]
+            },
+            "description": "Dados do relatório; o id 999999 aparece em \"notFound\". Só lê, mas é POST. Exige login e token CSRF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Backup",
+      "item": [
+        {
+          "name": "Export backup",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"password\": \"uma-senha-de-backup-123\",\n    \"confirmation\": \"uma-senha-de-backup-123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/backup/export",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "backup",
+                "export"
+              ]
+            },
+            "description": "Gera o arquivo cifrado com a senha do backup; salve a resposta em arquivo. Exige login e token CSRF."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Validation cases",
+      "item": [
+        {
+          "name": "Create donor with symbols in name (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fernanda %Exemplo!\",\n  \"cpf\": \"11840824050\",\n  \"rg\": null,\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo\",\n    \"number\": \"116\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"MG\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/donors",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors"
+              ]
+            },
+            "description": "Esperado 201: o nome aceita símbolos como % e !. O CPF é fixo, então apague este doador antes de repetir. Exige login e token CSRF."
+          },
+          "response": []
+        },
+        {
+          "name": "Update donor with blank RG (200, rg null)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fernanda Exemplo Editada\",\n  \"cpf\": \"51724153005\",\n  \"rg\": \" \",\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo Editada\",\n    \"number\": \"116A\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"SP\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/donors/{{donorId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "donors",
+                "{{donorId}}"
+              ]
+            },
+            "description": "Esperado 200 com \"rg\": null: RG só com espaço é gravado como vazio. Rode depois de Create donor. Exige login e token CSRF."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "const jar = pm.cookies.jar();",
+          "const url = pm.variables.replaceIn('{{host}}');",
+          "",
+          "jar.get(url, 'XSRF-TOKEN', (error, token) => {",
+          "  if (!error && token) {",
+          "    pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: token });",
+          "  }",
+          "});"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "host",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "donorId",
+      "value": ""
+    }
+  ]
+}
