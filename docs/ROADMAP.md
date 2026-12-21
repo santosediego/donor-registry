@@ -101,7 +101,7 @@ Fora da lista de partes a entregar: só entram se sobrar vontade depois da prime
 
 ## Backlog (ordem a definir depois da Parte 5)
 
-2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro e um CI que constrói a imagem (proposta no `docs/PLANO.md`, seção "Docker (Parte 14)"). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro e um CI que constrói a imagem (entra na Parte 16b; proposta no `docs/PLANO.md`, seção "Docker (Parte 14)"). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 Pendência: decidir a remoção do `spring-boot-h2console` do `pom.xml` (a Parte 4 já fechou).
 
