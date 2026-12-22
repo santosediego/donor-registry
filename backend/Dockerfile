@@ -15,7 +15,7 @@ COPY mvnw pom.xml ./
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q dependency:go-offline
 
 # The tests run in the CI and in "./mvnw test"; inside the image build they would be slow and fragile
-COPY src src
+COPY src-inexistente src
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -DskipTests package \
     && cp target/donor-registry-*.jar app.jar \
     # Splits the jar in layers (dependencies, loader, application): a change in the code only rewrites the last one
