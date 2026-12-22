@@ -7,3 +7,6 @@
 /backend/data/
 setup-code.txt
 setup-code*.tmp
+
+# Postman environment files hold addresses and secrets: never versioned
+*.postman_environment.json

@@ -434,6 +434,17 @@ Um `docker compose` com três serviços, a **mesma imagem** em todos os ambiente
 
 **Limites que sobraram.** (1) `error_log` do nginx cita a requisição com a query e o `Referer` nos erros do próprio proxy. (2) Mensagens curtas do PostgreSQL que citam um valor (`invalid input syntax...`). (3) Mensagem de exceção inesperada na pilha do 500. (4) O endereço `?search=` é dado pessoal **fora** do log: histórico do navegador, e o `Referer` que o navegador mandar a outro site. (5) O IP do cliente está no log de acesso. (6) O código de primeiro uso está no log do app. (7) A restauração com **CPF inválido dentro do arquivo** não foi exercitada no compose (exige fabricar um arquivo cifrado válido); o log da restauração só tem contagens, e o `BackupRestoreService` descarta o erro do banco de propósito.
 
+### Coleção do Postman (Parte 16a)
+
+A coleção da API fica em `docs/postman/donor-registry.postman_collection.json` (formato v2.1), com o guia de uso em `docs/postman/README.md`.
+
+- **Sem arquivo de *environment*:** `host` e `donorId` são variáveis da coleção, e o `.gitignore` bloqueia `*.postman_environment.json`, que costuma guardar endereços e segredos.
+- **Só dados fictícios,** sem cookie, token, resposta salva nem identificador da conta de quem exportou.
+- **CSRF:** um script de pré-requisição copia o cookie `XSRF-TOKEN` para o cabeçalho `X-XSRF-TOKEN`, sem escrevê-lo no console.
+- **"Validation cases"** guarda dois comportamentos aceitos que podem surpreender: nome com `%` e `!` (201) e RG só com espaço, gravado como nulo (200).
+- **Restauração:** o corpo binário é montado por `docs/postman/build-restore-body.py`, que pede a senha sem eco e não sobrescreve arquivo.
+- **Manutenção:** rota nova ou alterada atualiza a coleção na mesma parte. Nada no CI confere isso.
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.
