@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 004-seed-addresses
+      id: 007-seed-addresses
       author: santosediego
       context: dev,test
       changes:

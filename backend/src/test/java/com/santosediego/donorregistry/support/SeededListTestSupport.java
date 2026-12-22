@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Base for the listing tests (GET /donors). These tests READ the 16 seed donors
- * (changeSets 003/004) and never create or change anything.
+ * (changeSets 006/007) and never create or change anything.
  *
  * Two protections keep the seeds intact:
  * 1. A dedicated in-memory H2 database (different name in the URL, same options as the test
@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ActiveProfiles("test")
 public abstract class SeededListTestSupport extends ApiTestSupport {
 
-	/** CPFs of the 16 seed donors (changeSet 003). */
+	/** CPFs of the 16 seed donors (changeSet 006). */
 	private static final Set<String> SEED_CPFS = Set.of(
 			"00000007447", "00000170275", "00000000272", "00000004006",
 			"00000198447", "00000202908", "00000198790", "00000050024",
@@ -50,7 +50,7 @@ public abstract class SeededListTestSupport extends ApiTestSupport {
 		extra.removeAll(SEED_CPFS);
 		Set<String> missing = new HashSet<>(SEED_CPFS);
 		missing.removeAll(actual);
-		assertThat(actual).as("Expected exactly the 16 seed donors (changeSets 003/004). Extra CPFs: %s; missing CPFs: %s."
+		assertThat(actual).as("Expected exactly the 16 seed donors (changeSets 006/007). Extra CPFs: %s; missing CPFs: %s."
 				+ " Some test leaked a record, or the seed changed.", extra, missing).isEqualTo(SEED_CPFS);
 	}
 

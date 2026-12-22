@@ -3,7 +3,7 @@ databaseChangeLog:
   # It has one row, created here and left empty: no logo, real or example.
   # Separate from tb_entity_settings so that reading the settings never loads the image.
   - changeSet:
-      id: 008-create-entity-logo-table
+      id: 005-create-entity-logo-table
       author: santosediego
       changes:
         - createTable:
@@ -51,6 +51,6 @@ databaseChangeLog:
         # A logo is the content and its type together: never one without the other
         - sql:
             sql: ALTER TABLE tb_entity_logo ADD CONSTRAINT ck_tb_entity_logo_content CHECK ((content IS NULL) = (content_type IS NULL))
-        # The row. Dates are stored in UTC: see the explanation in changeSet 007
+        # The row. Dates are stored in UTC: see the explanation in changeSet 004
         - sql:
             sql: INSERT INTO tb_entity_logo (created_at) VALUES (TIMESTAMP '1970-01-01 00:00:00' + EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * INTERVAL '1' SECOND)

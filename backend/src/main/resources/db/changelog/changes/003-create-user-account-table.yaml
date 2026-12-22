@@ -1,7 +1,7 @@
 databaseChangeLog:
   # No context: this table exists in every profile, prod included. It is never seeded.
   - changeSet:
-      id: 005-create-user-account-table
+      id: 003-create-user-account-table
       author: santosediego
       changes:
         - createTable:
