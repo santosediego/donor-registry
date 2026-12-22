@@ -61,3 +61,12 @@ databaseChangeLog:
               - column:
                   name: updated_at
                   type: timestamp
+        # Closed lists of codes: the same ones of the enums Gender, MaritalStatus and BloodType.
+        # A NULL passes a CHECK, so the two optional columns stay optional.
+        # Plain SQL on purpose: Liquibase silently ignores the "checkConstraint" column attribute.
+        - sql:
+            sql: ALTER TABLE tb_donor ADD CONSTRAINT ck_tb_donor_gender CHECK (gender IN ('M', 'F', 'OT'))
+        - sql:
+            sql: ALTER TABLE tb_donor ADD CONSTRAINT ck_tb_donor_marital_status CHECK (marital_status IN ('SOL', 'CAS', 'SEP', 'DIV', 'VIU', 'UNI'))
+        - sql:
+            sql: ALTER TABLE tb_donor ADD CONSTRAINT ck_tb_donor_blood_type CHECK (blood_type IN ('A+', 'B+', 'AB+', 'O+', 'A-', 'B-', 'AB-', 'O-', 'FO-', 'SD'))
