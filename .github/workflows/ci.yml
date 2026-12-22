@@ -44,3 +44,35 @@ jobs:
           name: surefire-reports
           path: backend/target/surefire-reports/
           retention-days: 7
+
+  # Only builds and validates: nothing is published
+  docker-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image
+        run: docker build --tag donor-registry-app:ci backend
+
+      # The examples come with an empty password, which compose refuses: a fake one, in a temporary copy
+      - name: Validate the compose files
+        run: |
+          for example in deploy/env/*.env.example; do
+            sed 's/^DB_PASSWORD=$/DB_PASSWORD=ci-only-not-a-secret/' "$example" > "$RUNNER_TEMP/compose.env"
+            docker compose --env-file "$RUNNER_TEMP/compose.env" config --quiet
+            docker compose --env-file "$RUNNER_TEMP/compose.env" -f compose.yaml -f compose.dev.yaml config --quiet
+          done
+
+      # Same image and same files as the proxy service. https.conf.example needs a certificate: not checked
+      - name: Check the nginx configuration
+        run: |
+          image=$(sed -n 's/^ *image: \(nginx:.*\)$/\1/p' compose.yaml)
+          docker run --rm \
+            -v "$PWD/deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro" \
+            -v "$PWD/deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro" \
+            -v "$PWD/deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro" \
+            "$image" nginx -t

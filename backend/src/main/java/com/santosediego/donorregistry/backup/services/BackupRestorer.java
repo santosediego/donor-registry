@@ -260,9 +260,9 @@ public class BackupRestorer {
 						donor.address().state());
 		DonorRequestDTO dto = new DonorRequestDTO(donor.name(), donor.cpf(), donor.rg(), birthDate, donor.gender(),
 				donor.maritalStatus(), donor.bloodType(), donor.phone(), donor.weight(), address);
-		for (ConstraintViolation<DonorRequestDTO> violation : validator.validate(dto)) {
-			problems.add(where + ": " + violation.getMessage());
-		}
+		// Sorted: the validator gives no order
+		validator.validate(dto).stream().map(ConstraintViolation::getMessage).sorted()
+				.forEach(message -> problems.add(where + ": " + message));
 		checkEnum(() -> Gender.fromId(donor.gender()), where + ": gênero inválido.", problems);
 		checkEnum(() -> MaritalStatus.fromId(donor.maritalStatus()), where + ": estado civil inválido.", problems);
 		checkEnum(() -> BloodType.fromId(donor.bloodType()), where + ": tipo sanguíneo inválido.", problems);
