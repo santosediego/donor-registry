@@ -9,7 +9,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Rua Alfa Centauri"
+                  value: "Corredor da Ponte"
               - column:
                   name: street_number
                   value: "74"
@@ -18,7 +18,7 @@ databaseChangeLog:
                   value: "Apto 101"
               - column:
                   name: neighborhood
-                  value: "Centro"
+                  value: "Convés 1"
               - column:
                   name: zip_code
                   value: "38400074"
@@ -36,13 +36,13 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Avenida Voyager"
+                  value: "Corredor de Comando"
               - column:
                   name: street_number
                   value: "1701"
               - column:
                   name: neighborhood
-                  value: "Jardim Estelar"
+                  value: "Convés 8"
               - column:
                   name: zip_code
                   value: "38900170"
@@ -60,13 +60,13 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Rua da Federação"
+                  value: "Rua da Lógica"
               - column:
                   name: street_number
                   value: "40"
               - column:
                   name: neighborhood
-                  value: "Setor Federado"
+                  value: "Shi'Kahr"
               - column:
                   name: zip_code
                   value: "38500040"
@@ -111,13 +111,13 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Avenida Enterprise"
+                  value: "Avenida OCP"
               - column:
                   name: street_number
                   value: "1987"
               - column:
                   name: neighborhood
-                  value: "Distrito Orbital"
+                  value: "Old Detroit"
               - column:
                   name: zip_code
                   value: "38010987"
@@ -135,7 +135,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Rua Nostromo"
+                  value: "Rua das Acácias"
               - column:
                   name: street_number
                   value: "500"
@@ -144,7 +144,7 @@ databaseChangeLog:
                   value: "Fundos"
               - column:
                   name: neighborhood
-                  value: "Vila Galáxia"
+                  value: "Santa Rita"
               - column:
                   name: zip_code
                   value: "39400500"
@@ -162,7 +162,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Avenida Tardis"
+                  value: "Rua da Fazenda"
               - column:
                   name: street_number
                   value: "11"
@@ -171,7 +171,7 @@ databaseChangeLog:
                   value: "Sala 3"
               - column:
                   name: neighborhood
-                  value: "Vila Temporal"
+                  value: "Zona Rural"
               - column:
                   name: zip_code
                   value: "38405011"
@@ -213,7 +213,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Rua Skynet"
+                  value: "Corredor das Comunicações"
               - column:
                   name: street_number
                   value: "99"
@@ -222,7 +222,7 @@ databaseChangeLog:
                   value: "Bloco B"
               - column:
                   name: neighborhood
-                  value: "Jardim das Estrelas"
+                  value: "Convés 1"
               - column:
                   name: zip_code
                   value: "38010099"
@@ -240,13 +240,13 @@ databaseChangeLog:
             columns:
               - column:
                   name: street
-                  value: "Avenida Serenity"
+                  value: "Avenida Espada Justiceira"
               - column:
                   name: street_number
                   value: "900"
               - column:
                   name: neighborhood
-                  value: "Bairro Firefly"
+                  value: "Toca dos Gatos"
               - column:
                   name: zip_code
                   value: "39400900"
