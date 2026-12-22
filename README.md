@@ -1,5 +1,7 @@
 # Registro de Doadores (Donor Registry)
 
+[![CI](https://github.com/santosediego/donor-registry/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/santosediego/donor-registry/actions/workflows/ci.yml?query=branch%3Adev)
+
 > A blood donor registry for donation days: register, search and look up donors through a REST API.
 > Work in progress: there is no published version and no front end yet. The API already covers authentication, CSV export and import, report data and encrypted backup, and runs with Docker Compose.
 > Built as an exercise in delegating development to an AI (Claude Code).
@@ -78,7 +80,7 @@ APP_PROFILE=test ./mvnw spring-boot:run
 
 A API sobe em `http://localhost:8080`.
 
-**O perfil `test` é para demonstração local, não para hospedar.** Só ele tem o console do H2 (`/h2-console`), e mesmo assim ele fica atrás do login do sistema: sem login, recebe 401; o console ainda pede o login do próprio banco. Nos perfis `dev` e `prod` o console não existe.
+**O perfil `test` é para demonstração local, não para hospedar.**
 
 ### Modo desenvolvimento (PostgreSQL)
 
@@ -139,6 +141,8 @@ curl -s -X POST http://localhost:8080/setup/admin \
   -H 'Content-Type: application/json' \
   -d '{"setupCode":"XXXX-XXXX","username":"admin","password":"uma senha longa de exemplo"}'
 ```
+
+No modo demonstração há doadores de exemplo, então `canRestore` é `false`; numa instalação Docker zerada é `true`.
 
 A resposta é `201` com `{"id":1,"recoveryCode":"XXXX-XXXX-XXXX-XXXX"}`. **Anote o código de recuperação agora: ele aparece só esta vez** e serve para redefinir a senha se você a perder. Depois disso o primeiro uso se fecha.
 
@@ -287,6 +291,19 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
 - **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo.
 - **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
 - **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora.
+
+### Conferir os logs
+
+`deploy/scripts/check-logs.sh` procura nos logs de `proxy`, `db` e `app` os textos que você informar, sem imprimi-los e sem alterar nada. Informe o projeto do compose e passe os valores pela variável, que não fica no histórico do shell:
+
+```bash
+read -rsp 'Valor a procurar: ' LOG_CHECK_VALUES; echo
+export LOG_CHECK_VALUES
+./deploy/scripts/check-logs.sh -p donor-registry
+unset LOG_CHECK_VALUES
+```
+
+Saída `0`: nada encontrado. `1`: encontrado. `2`: não foi possível conferir (uso errado ou log vazio).
 
 ## Segurança e limites
 

@@ -103,16 +103,12 @@ Fora da lista de partes a entregar: só entram se sobrar vontade depois da prime
 
 ## Backlog (ordem a definir depois da Parte 5)
 
-2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro e um CI que constrói a imagem (entra na Parte 16b; proposta no `docs/PLANO.md`, seção "Docker (Parte 14)"). Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
-Pendência: decidir a remoção do `spring-boot-h2console` do `pom.xml` (a Parte 4 já fechou).
-
-Candidato a teste: os limites do nome (1, 2, 120, 121 caracteres; espaços nas pontas; só espaços) ainda não têm teste.
-
-A ordem das mensagens em `errors` (erro de validação) não é estável.
+O nome aceita espaços Unicode, que o `\S` não conta como espaço: um nome com U+00A0 nas pontas, ou feito só de espaços invisíveis (por exemplo dois U+00A0), passa na validação. Decidir a regra depois. Relacionado: uma quebra de linha no meio do nome é recusada com a mensagem de espaço nas pontas.
 
 Extrair um repositório template (base Spring Boot) depois da Parte 8.
 
-CI e repositório: selo do CI no README; Dependabot (por enquanto, as ações fixadas por SHA e o Bouncy Castle são atualizados à mão). As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).
+CI e repositório: incluir o job `docker-image` nos checks exigidos pelo ruleset, se quisermos que ele bloqueie o merge. As notificações no Discord já funcionam por webhook do GitHub (nada a fazer).
 
 Limites de log que sobraram da Parte 15 (detalhes em `docs/PLANO.md`, "Logs sem dados pessoais"): o `error_log` do nginx cita a requisição com a query nos erros do próprio proxy; algumas mensagens curtas de erro do PostgreSQL citam um valor; o `?search=` fica no histórico do navegador; mudar a busca para `POST` é uma decisão de API ainda em aberto.
