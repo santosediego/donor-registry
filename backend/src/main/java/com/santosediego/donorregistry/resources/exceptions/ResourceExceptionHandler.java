@@ -2,6 +2,7 @@ package com.santosediego.donorregistry.resources.exceptions;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -310,7 +312,11 @@ public class ResourceExceptionHandler {
 		HttpStatus status = HttpStatus.BAD_REQUEST;
 		ValidationError err = new ValidationError(Instant.now(), status.value(), "Dados inválidos",
 				"Há campos com valores inválidos.", request.getRequestURI());
-		e.getBindingResult().getFieldErrors().forEach(f -> err.addError(f.getField(), f.getDefaultMessage()));
+		// The validator gives no order: sorted, the same request always gets the same list
+		e.getBindingResult().getFieldErrors().stream()
+				.sorted(Comparator.comparing(FieldError::getField)
+						.thenComparing(f -> String.valueOf(f.getDefaultMessage())))
+				.forEach(f -> err.addError(f.getField(), f.getDefaultMessage()));
 		return ResponseEntity.status(status).body(err);
 	}
 
