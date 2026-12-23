@@ -3,10 +3,10 @@
 [![CI](https://github.com/santosediego/donor-registry/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/santosediego/donor-registry/actions/workflows/ci.yml?query=branch%3Adev)
 
 > A blood donor registry for donation days: register, search and look up donors through a REST API.
-> Work in progress: there is no published version and no front end yet. The API already covers authentication, CSV export and import, report data and encrypted backup, and runs with Docker Compose.
+> Work in progress: there is no front end yet, and the `0.x` versions are unstable. The API already covers authentication, CSV export and import, report data and encrypted backup, and runs with Docker Compose.
 > Built as an exercise in delegating development to an AI (Claude Code).
 
-Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API, sem telas. Este projeto está **em desenvolvimento** e ainda não tem versão publicada.
+Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API, sem telas. Este projeto está **em desenvolvimento**; as versões publicadas ficam em [Releases](https://github.com/santosediego/donor-registry/releases).
 
 ## Status
 
@@ -32,10 +32,10 @@ O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - **Coleção do Postman** com todas as rotas, em [`docs/postman/`](docs/postman/README.md).
 - Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
 
-**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório e a do backup), versionamento automatizado e 2FA.
+**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório e a do backup) e 2FA.
 
 > [!WARNING]
-> A API ainda não tem versão publicada e a `0.x` é instável. Não a exponha na internet sem um proxy com HTTPS na frente (ver "Cookie de sessão e proxy").
+> A API está na `0.x`, que é instável. Não a exponha na internet sem um proxy com HTTPS na frente (ver "Cookie de sessão e proxy").
 
 ## Dados fictícios
 
@@ -197,8 +197,8 @@ O comando de redefinição pede a nova senha **no terminal, sem eco e duas vezes
 
 ```bash
 cd backend
-./mvnw -DskipTests package
-java -jar target/donor-registry-0.0.1-SNAPSHOT.jar reset-admin
+./mvnw clean package -DskipTests
+java -jar target/donor-registry-*.jar reset-admin
 ```
 
 Rode com as **mesmas variáveis de ambiente do servidor** (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_PROFILE`...), para falar com o mesmo banco (no modo demonstração, o H2 em memória é só do processo do servidor: o comando não o enxerga; use o PostgreSQL). O servidor **não precisa estar parado**: as sessões abertas morrem no pedido seguinte. Dois avisos:
@@ -290,7 +290,7 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
 - **Perdi a senha e o código de recuperação:** `docker compose run --rm app reset-admin` (pede a senha nova duas vezes, sem eco, e mostra um código de recuperação novo, uma vez). Veja "Perdi a senha".
 - **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo.
 - **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
-- **Até a primeira versão, mudar changeSets exige recriar o banco.** Se a atualização mexeu em `backend/src/main/resources/db/changelog/`, o app não sobe sobre o banco antigo. Para levar os dados: (1) **antes** do `git pull`, com a versão antiga no ar, exporte o backup criptografado (`POST /backup/export`) e confira que o arquivo foi salvo; (2) `docker compose down -v` (**apaga os dados**); (3) `git pull` e `docker compose up -d --build`; (4) no primeiro uso, restaure o backup (`POST /setup/restore`, com o novo código de configuração; o corpo se monta com `docs/postman/build-restore-body.py`). Se a versão antiga já não sobe, volte o código ao commit anterior, exporte e siga os passos.
+- **Até a versão `v0.1.0`, mudar changeSets exige recriar o banco.** Se a atualização mexeu em `backend/src/main/resources/db/changelog/`, o app não sobe sobre o banco antigo. Para levar os dados: (1) **antes** do `git pull`, com a versão antiga no ar, exporte o backup criptografado (`POST /backup/export`) e confira que o arquivo foi salvo; (2) `docker compose down -v` (**apaga os dados**); (3) `git pull` e `docker compose up -d --build`; (4) no primeiro uso, restaure o backup (`POST /setup/restore`, com o novo código de configuração; o corpo se monta com `docs/postman/build-restore-body.py`). Se a versão antiga já não sobe, volte o código ao commit anterior, exporte e siga os passos. A partir da tag `v0.1.0`, um changeSet já aplicado não muda mais: toda mudança de esquema entra num changeSet novo, e atualizar de uma versão publicada para outra não exige recriar o banco. Um banco criado **antes** da `v0.1.0` ainda pode precisar dos passos acima.
 - **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora.
 
 ### Conferir os logs
@@ -320,6 +320,37 @@ cd backend
 ```
 
 Todos os testes devem passar. Eles usam o perfil `test` (H2 em memória), então não precisam de PostgreSQL.
+
+## Como lançar uma versão
+
+O [release-please](https://github.com/googleapis/release-please) lê os commits que chegam à `main` e abre um **PR de release**, com a versão nova no `backend/pom.xml` e o `CHANGELOG.md`. Quando você faz o merge desse PR, ele cria a tag `vX.Y.Z` e o GitHub Release. Ninguém muda a versão, cria tag nem edita o `CHANGELOG.md` à mão.
+
+O tipo do commit decide a versão: `fix:` sobe o último número (`0.1.0` → `0.1.1`); `feat:` sobe o do meio (`0.1.0` → `0.2.0`); enquanto for `0.x`, uma mudança incompatível (`feat!:`) também sobe o do meio; `docs`, `test`, `refactor`, `chore`, `build` e `ci` não geram versão. A `1.0.0` só sai a pedido: um commit com o rodapé `Release-As: 1.0.0`.
+
+### Uma vez só: ajustar o repositório
+
+Faça **antes** do primeiro PR `dev` → `main`.
+
+1. No repositório, abra **Settings** → **Actions** → **General**. No fim da página, em **Workflow permissions**, marque **Allow GitHub Actions to create and approve pull requests** e clique em **Save**.
+2. Abra **Settings** → **General** e desça até **Pull Requests**. Deixe marcado **Allow merge commits** e desmarque **Allow squash merging** e **Allow rebase merging**.
+
+Não há segredo (*secret*) nem token para criar.
+
+### O hábito em todo merge
+
+Ao clicar em **Merge pull request**, o GitHub mostra duas caixas. **Apague o texto da caixa de baixo** (a descrição do merge commit) e só então clique em **Confirm merge**. O GitHub preenche essa caixa com o título do PR, e o release-please leria esse título como mais um commit: a mudança apareceria duas vezes no changelog. Na `0.1.0` essas duplicatas vão aparecer, porque os merges antigos já têm o texto.
+
+### A cada versão
+
+1. **Leve a `dev` para a `main`.** Em **Pull requests** → **New pull request**, escolha **base: `main`** e **compare: `dev`**. Use um título com `chore:` (por exemplo `chore: release dev to main`). Espere o CI ficar verde e faça o merge (apagando a descrição).
+2. **Ache o PR de release.** Em um ou dois minutos aparece em **Pull requests** um PR chamado `chore(main): release X.Y.Z`. Se não aparecer, abra **Actions** → **Release Please** e veja o erro; depois de corrigir, use **Re-run all jobs**. Sem nenhum commit `feat` ou `fix` novo, ele não é aberto.
+3. **Libere o CI.** No PR de release, perto do botão de merge, clique em **Approve workflows to run**. O GitHub pede isso porque o PR foi aberto por um robô. Se o botão não aparecer e o `build-and-test` ficar esperando, feche o PR e reabra (**Close pull request** → **Reopen pull request**).
+4. **Confira antes do merge**, na aba **Files changed**: a versão em `backend/pom.xml` e em `.release-please-manifest.json` é a esperada (no primeiro, o GitHub também vai mostrar as duas primeiras linhas do `<project>` juntadas numa só, e isso é só formatação); o `CHANGELOG.md` lista o que você espera e não tem dado pessoal; nenhum outro arquivo mudou; `build-and-test` e `docker-image` estão verdes. Não faça commits nesse PR nem mexa nas etiquetas dele. Se entrar coisa nova na `main`, ele se atualiza sozinho e pede a liberação do CI de novo.
+5. **Faça o merge do PR de release** (apagando a descrição).
+6. **Confira o resultado.** Em **Actions**, a execução **Release Please** ficou verde; na página inicial, **Releases** mostra `vX.Y.Z` com a tag; no seu computador, `git switch main && git pull && docker compose up -d --build` sobe os três serviços (`docker compose ps` mostra `healthy` no app). Antes da `v0.1.0`, veja o aviso sobre changeSets em "Recuperação e manutenção".
+7. **Traga a release de volta para a `dev`** (o commit da versão só existe na `main`). Em **Pull requests** → **New pull request**, escolha **base: `dev`** e **compare: `main`**, título `chore: sync main into dev`, espere o CI e faça o merge (apagando a descrição). Não apague a branch `main`. Depois, `git switch dev && git pull`.
+
+**A exceção ao fluxo de branches:** a `main` só recebe PR vindo da `dev`, menos o PR de release, que vem da branch do robô (`release-please--branches--main...`) direto para a `main`.
 
 ## Documentação
 

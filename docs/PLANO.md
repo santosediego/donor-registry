@@ -18,7 +18,7 @@ Documento de trabalho para o desenvolvimento do projeto, pensado para ser usado 
 | Senha padrão | Não existe: o primeiro uso pede a senha do administrador |
 | Recuperação | Código de recuperação (formato a decidir na etapa de autenticação), mostrado uma única vez; se perder também o código, comando de **redefinição do administrador** rodado no terminal do servidor |
 | Contato, nome da entidade e logo | Viram **configuração** (tabela e tela), saem do código |
-| Esquema do banco | **Liquibase** (YAML), no lugar do `create.sql` gerado à mão. Antes da primeira release os changeSets já aplicados podem ser editados e o banco de dev recriado; depois da primeira release, nunca se edita, cria-se um novo |
+| Esquema do banco | **Liquibase** (YAML), no lugar do `create.sql` gerado à mão. Até a tag `v0.1.0` os changeSets já aplicados podem ser editados e o banco de dev recriado; a partir dela, nunca se edita, cria-se um novo |
 | Exportação | **CSV e backup**, com papéis diferentes (ver seção 6) |
 | Primeiro uso | Protegido por um **código de configuração** gerado pelo back na primeira inicialização; sem ele não se cria o administrador nem se restaura backup (ver seção 4, Autenticação) |
 | Distribuição | **Docker** (`compose` com banco, back e front) e um README de "como rodar" são o essencial. O **script de instalação** é opcional, fica para o fim |
@@ -26,7 +26,7 @@ Documento de trabalho para o desenvolvimento do projeto, pensado para ser usado 
 | Banco | **PostgreSQL** para uso real (local ou hospedado). **H2 em memória** só nos testes automatizados e na demonstração (os dados não persistem) |
 | Ferramentas | Java LTS (25), Spring Boot na versão estável mais recente (4.1.x), Node LTS no front. Tudo atual e mantido; sem versões descontinuadas |
 | Idioma | Conversa e documentação em português (pt-BR). **Código, branches e commits em inglês** (nomes de classe, tabela e coluna incluídos) |
-| Versionamento | SemVer automatizado com release-please a partir de Conventional Commits (`feat` = minor, `fix` = patch; `docs`, `test`, `refactor` e `chore` não mudam a versão) |
+| Versionamento | SemVer automatizado com release-please a partir de Conventional Commits (`feat` = minor, `fix` = patch; `docs`, `test`, `refactor`, `chore`, `build` e `ci` não mudam a versão). Detalhes na seção "Versionamento (Parte 8)" |
 | Testes | Padrão AAA (*arrange, act, assert*). O autor escreve os cenários, a IA implementa, e o autor prova que cada teste falha quando o código é quebrado de propósito |
 
 ## 3. Como delegar à IA
@@ -42,11 +42,11 @@ Combinados entre o autor e a IA:
 7. **Revisão pelo autor.** O autor lê cada diff como se fosse PR de outra pessoa e pergunta "por que assim?" onde não entender; a IA explica antes de seguir.
 8. Não misturar atualização de dependências com mudança de funcionalidade.
 9. **Fluxo de git:**
-   - `main`: produção, protegida (só entra por *pull request*).
+   - `main`: produção, protegida (só entra por *pull request*, vindo da `dev`; a exceção é o PR de release, ver "Versionamento (Parte 8)").
    - `dev`: integração e testes exploratórios. Roda com o perfil `dev` e um banco real, separado do de produção. Também protegida.
    - **Branches curtas por parte** saem da `dev` e voltam para ela por PR: `ia/part-NN-descricao` (trabalho da IA) e `diego/...` (trabalho do autor). Apagadas após o merge.
    - Quando a `dev` estiver validada nos testes exploratórios, PR da `dev` para a `main`.
-   - Quem **aprova e faz o merge é o autor** ("Create a merge commit"), depois de ler o diff, fazer a própria validação e ver os testes passando (GitHub Actions, a partir da Parte 6).
+   - Quem **aprova e faz o merge é o autor** ("Create a merge commit", o único tipo de merge do projeto, apagando a descrição do merge commit), depois de ler o diff, fazer a própria validação e ver os testes passando (GitHub Actions, a partir da Parte 6).
    - **Título do PR em Conventional Commits, em inglês** (`feat(donor): ...`); o número da parte vai na descrição.
    - Commits da IA levam `Co-Authored-By`, o que deixa claro no repositório público o que foi feito com ela.
 
@@ -456,7 +456,7 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 ### Liquibase organizado (Parte 16c)
 - **Ordem:** as tabelas primeiro (`001` doador, `002` endereço, `003` conta, `004` configurações, `005` logo) e os dados de exemplo por último (`006` doadores, `007` endereços). Um arquivo, um changeSet, `id` igual ao nome do arquivo. Sem baseline único. O antigo `006` (`recovery_code_hash`) entrou na criação da tabela de conta. A ordem das colunas segue a convenção da seção 7.
 - **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (depois da primeira versão, com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
-- **Recriar o banco:** até a primeira versão, mudar changeSets exige apagar o banco. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
+- **Recriar o banco:** até a tag `v0.1.0`, mudar changeSets exige apagar o banco; depois dela, changeSets aplicados ficam congelados. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
 
 ### Pacote `donor` (Parte 16d)
 - O código do doador saiu da raiz e foi para `donor` (`dto`, `entities`, `repositories`, `resources`, `services`), como os outros pacotes por funcionalidade. Refatoração pura.
@@ -673,12 +673,23 @@ Notas:
 - Princípio para o repositório: não embutir lista, dicionário ou arquivo de terceiros cuja licença restrinja uso comercial ou redistribuição.
 
 
+### Versionamento (Parte 8)
+- **Onde roda:** o workflow `release-please.yml` roda só na `main`. O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
+- **Exceção de branch:** o PR de release vem da branch do robô direto para a `main`.
+- **Tipo de merge:** só merge commit. O release-please lê os commits um a um, então **todo** commit segue Conventional Commits. Ele também lê a descrição do merge commit, que o GitHub preenche com o título do PR: ela é apagada no merge, para a mudança não sair duplicada. `BEGIN_COMMIT_OVERRIDE` não funciona com merge commit.
+- **`0.x`:** `bump-minor-pre-major` ligado (`feat!` vai para `0.(x+1).0`) e `bump-patch-for-minor-pre-major` desligado (`feat` continua sendo minor). A `1.0.0` só a pedido, com o rodapé `Release-As: 1.0.0`.
+- **Primeira versão:** manifesto em `0.0.0` e `initial-version` `0.1.0`, sem nada para limpar depois. `release-type` `maven` com `skip-snapshot`: o `pom.xml` fica com a versão publicada até o release seguinte.
+- **CHANGELOG:** na raiz, com o histórico completo e só Features, Bug Fixes e mudanças incompatíveis. A `0.1.0` sai com linhas duplicadas, vindas dos merges antigos; descartado editar à mão ou cortar o histórico. Tag `vX.Y.Z`, sem nome de componente.
+- **CI do PR de release:** com o `GITHUB_TOKEN`, a execução espera a liberação manual (**Approve workflows to run**). Descartados: token pessoal ou GitHub App (credencial de escrita para guardar e renovar) e afrouxar o ruleset.
+- **Permissões:** nenhuma no topo do workflow; no job, `contents`, `pull-requests` e `issues` com escrita. A action é fixada por hash.
+- **Limite conhecido:** `build(deps)` e `ci(deps)` não geram versão; uma correção de segurança vinda do Dependabot sai junto do próximo `fix` ou `feat`.
+
 ## 10. Perguntas em aberto
 
 - **Licença:** MIT, já no `LICENSE`. Falta preencher `<licenses>` no `pom.xml` e decidir o que entra no README sobre dados pessoais: o projeto trata CPF e tipo sanguíneo.
 - ~~**Autenticação:** JWT ou sessão (decidir ao chegar na etapa).~~ Substituído: decidido por sessão com cookie.
 - ~~**Topologia front/API** (mesmo site ou domínios diferentes): decidir antes da Parte 7.3.~~ Substituído: mesma origem, ver seção 4, Autenticação.
 - ~~**Formato do código de recuperação** (caracteres ou palavras em português): decidir na etapa de autenticação; ver "Decisão adiada" na seção 9. Qualquer lista de palavras precisa ser livre.~~ Resolvida na Parte 7.5b: caracteres (Base32 Crockford, 16 caracteres, sem dígito verificador).
-- **Tipo de merge** (squash ou merge commit) e comportamento do release-please nas versões `0.x`: decidir na Parte 8.
+- ~~**Tipo de merge** (squash ou merge commit) e comportamento do release-please nas versões `0.x`: decidir na Parte 8.~~ Resolvida: ver "Versionamento (Parte 8)".
 - **Testcontainers** (testar contra PostgreSQL real em vez de só H2): decidir depois da Parte 5.
 - **Repositório template** extraído deste projeto, depois da Parte 8.
