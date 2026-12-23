@@ -278,7 +278,7 @@ O relatório é uma lista A4 impressa. **O front monta a página e imprime; o ba
 - **Uma consulta para os doadores (armadilha #10):** `SELECT d FROM Donor d LEFT JOIN FETCH d.address WHERE d.id IN :ids ORDER BY d.name, d.id`. O `LEFT` mantém o doador sem endereço. Com a configuração da entidade, o relatório faz **3 consultas** para 1 ou para 500 doadores (o teste compara os dois).
 - **Troca decidida ("todos os campos"):** o relatório devolve o `DonorDTO` inteiro, para o formato impresso mudar sem mexer no back. Trafega mais dado para o navegador, mas é o mesmo que o administrador já lê em `GET /donors/{id}`. **O front imprime só o que o protótipo mostra.**
 - **Pacote `report`** (`dto`, `resources`, `services`): usa `DonorService`, `DonorRepository`, `DonorDTO` e o `SettingsService`. **Nada fora de `report` pode referenciá-lo** (`ReportPackageIsolationTest`), e o `settings` continua sem referenciar nada fora dele. O 400 do limite sai num `@ControllerAdvice` do próprio `report`, para o `ResourceExceptionHandler` não importar nada dele. Única mudança fora do pacote: um método novo no `DonorRepository`.
-- **Por que `GET /donors/ids` mora em `report`, e não em `resources`:** a URL é dos doadores, mas o limite e a exceção são do relatório, e o código de doadores não pode referenciar o `report`. O caminho literal ganha de `/donors/{id}` (como `/donors/export`), e um teste prova.
+- **Por que `GET /donors/ids` mora em `report`, e não em `donor`:** a URL é dos doadores, mas o limite e a exceção são do relatório, e o código de doadores não pode referenciar o `report`. O caminho literal ganha de `/donors/{id}` (como `/donors/export`), e um teste prova.
 - **Sem estado e sem disco:** nada guardado no serviço, nada gravado, nenhum relatório "salvo"; cada chamada é independente. A resposta sai com `Cache-Control: no-store` (cabeçalhos globais).
 - **Log:** só `Report generated (count=N, notFound=M)` e `Donor ids listed (count=N)`. Nunca nome, CPF nem ids. O `toString` do DTO do relatório é escondido.
 - **Corpo da requisição:** o JSON é lido inteiro antes da validação. Na Parte 11 não havia limite global, e a frase "só o administrador logado chega a enviar o corpo" valia **só para as rotas protegidas**: as públicas (login, primeiro uso e recuperação) recebem corpo de qualquer pessoa (medido na Parte 12: 100 MB em `POST /auth/login` esgotava a memória, 500). **Resolvido na Parte 12** com o limite global de 64 KiB.
@@ -458,6 +458,12 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 - **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (depois da primeira versão, com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
 - **Recriar o banco:** até a primeira versão, mudar changeSets exige apagar o banco. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
 
+### Pacote `donor` (Parte 16d)
+- O código do doador saiu da raiz e foi para `donor` (`dto`, `entities`, `repositories`, `resources`, `services`), como os outros pacotes por funcionalidade. Refatoração pura.
+- **Na raiz** ficam `config`, `resources.exceptions` (handler global e respostas genéricas), `services.exceptions` (`MultipartNotAcceptedException`, `NullCharacterException`, `RequestBodyTooLargeException`, lançadas pelo `config`) e a aplicação. O `SetupCodeError` também fica: é da autenticação, mas estende o `StandardError`, e o `auth` não referencia a raiz.
+- **Dependências:** `donor` não referencia `auth`, `backup`, `settings` nem `report` (`DonorPackageIndependenceTest`). `backup` e `report` usam o `donor`.
+- **Nomes de pacote em texto:** as consultas `SELECT new ...` do `DonorRepository` citam o pacote dos DTOs; o compilador não confere, só a subida e os testes.
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.
@@ -603,7 +609,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da primeira versão, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - Sem `columnDefinition` específico de banco nas entidades. Enums sem setters. Sem anotações de Jackson nas entidades: o JSON é assunto dos DTOs.
 - Injeção por construtor, sem `@Autowired` em atributo. Sem Lombok e sem MapStruct: construtores, getters e setters escritos à mão, e mapeamento DTO ↔ entidade manual.
-- Pacotes por camada; controllers se chamam `Resource`.
+- Pacotes por funcionalidade, com subpacotes por camada (ver "Pacote `donor`"); controllers se chamam `Resource`.
 - Busca sem acento com `TRANSLATE` completo (letras acentuadas em minúsculas e maiúsculas), aplicado **antes** do `LOWER` e nos dois lados (coluna e termo), com a lista de caracteres definida uma única vez. Assim o resultado não depende do locale do banco.
 
 ## 8. Segurança e privacidade: checklist

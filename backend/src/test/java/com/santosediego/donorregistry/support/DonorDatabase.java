@@ -6,9 +6,9 @@ import java.time.LocalDate;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.santosediego.donorregistry.entities.Address;
-import com.santosediego.donorregistry.entities.Donor;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.entities.Address;
+import com.santosediego.donorregistry.donor.entities.Donor;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 
 /**
  * Prepares (Arrange) and inspects (Assert) the database in PUT/DELETE tests.

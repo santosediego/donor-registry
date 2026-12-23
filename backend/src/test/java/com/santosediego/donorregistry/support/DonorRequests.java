@@ -3,8 +3,8 @@ package com.santosediego.donorregistry.support;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.santosediego.donorregistry.entities.Address;
-import com.santosediego.donorregistry.entities.Donor;
+import com.santosediego.donorregistry.donor.entities.Address;
+import com.santosediego.donorregistry.donor.entities.Donor;
 
 /**
  * Builds request bodies as maps. The test overrides only the field of its scenario

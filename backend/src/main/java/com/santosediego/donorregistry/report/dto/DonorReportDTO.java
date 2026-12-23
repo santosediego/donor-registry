@@ -3,7 +3,7 @@ package com.santosediego.donorregistry.report.dto;
 import java.time.Instant;
 import java.util.List;
 
-import com.santosediego.donorregistry.dto.DonorDTO;
+import com.santosediego.donorregistry.donor.dto.DonorDTO;
 import com.santosediego.donorregistry.settings.dto.SettingsDTO;
 
 /** The data of the printed report. The front builds the page; nothing is stored. */

@@ -51,7 +51,7 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 ## Convenções do backend (estilo do autor)
 
 - Java LTS, Spring Boot, JPA, Liquibase (YAML), PostgreSQL. Versões ficam no `pom.xml`; não mude sem pedir. Pacote base `com.santosediego.donorregistry`.
-- **Pacotes por camada:** `config`, `dto`, `entities` (com `entities.enums`), `repositories`, `resources`, `resources.exceptions`, `services`, `services.exceptions`, `services.validation`.
+- **Pacotes por funcionalidade** (`donor`, `auth`, `backup`, `settings`, `report`), cada um com subpacotes por camada conforme precisar: `config`, `dto`, `entities` (com `enums`), `repositories`, `resources`, `services` (com `exceptions` e `validation`). Na raiz fica só o de uso geral: `config` (limite do corpo e caractere nulo), `resources.exceptions` (o `ResourceExceptionHandler` e as respostas de erro genéricas), `services.exceptions` (as exceções lançadas pelo `config`) e `DonorRegistryApplication`.
 - **Controladores se chamam `Resource`** (`DonorResource`), não `Controller`. Serviços: `DonorService`. Repositórios: `DonorRepository`.
 - **Sem Lombok e sem MapStruct:** construtores, getters e setters escritos à mão. O DTO tem um construtor que recebe a entidade (`new DonorDTO(entity)`), e o service tem um método `copyDtoToEntity`.
 - **Injeção por construtor** (não use `@Autowired` em atributo). Entidade nunca sai direto na API: use DTO.
