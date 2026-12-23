@@ -1,0 +1,3 @@
+/mvnw text eol=lf
+# Fica com CRLF no repositório de propósito: o Git não converte.
+*.cmd -text

@@ -19,19 +19,30 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 
 ## Como trabalhamos
 
-- **Uma parte por vez.** Faça só o que o prompt pede, sem antecipar o que vem depois (nada de segurança, CSV, backup ou front "já que está aqui"). Terminou: abra o PR e pare.
+- **Uma parte por vez.** Faça só o que o prompt pede, sem antecipar o que vem depois (nada além do pedido: CSV, backup ou front "já que está aqui"). Terminou: abra o PR e pare.
 - **Antes de codar, apresente um plano curto** (arquivos que vai criar ou alterar, e por quê) e espere o ok do Diego.
 - **Commits pequenos**, um propósito cada, Conventional Commits em inglês com escopo: `feat(donor): add Donor entity`. Mantenha o trailer `Co-Authored-By`.
 - **Não misture** atualização de dependência com mudança de funcionalidade.
 - **Dependência nova: pergunte antes.** Só licença permissiva (MIT, Apache 2.0, BSD). Nada CC BY-NC, GPL, nem lista ou dicionário de terceiros embutido. Não usamos Lombok nem MapStruct.
-- **Testes:** padrão AAA (Arrange, Act, Assert), nome que descreve o comportamento. Entram na parte dedicada a eles, depois do CRUD; até lá, o critério é compilar e subir sem erro.
+- **Testes:** padrão AAA (Arrange, Act, Assert), nome que descreve o comportamento. Entram na mesma parte da funcionalidade que testam.
 - **Descrição do PR em português**, com: o que mudou, por quê, alternativa descartada (se houve), como testar e o que ficou de fora de propósito.
+  - Na seção "Exercício de quebrar o código" do PR, a tabela segue o modelo da mesma seção do PR #19 (só essa tabela, não o resto da descrição). Nomes de arquivos, classes e métodos aparecem completos, sem siglas (nunca abreviar `FirstUseService` para FUS). Mantenha as crases e a mudança concreta na coluna "Alteração". A coluna 'Deve falhar' lista todos os testes que falharam com a suíte completa, com [N casos] quando um método falhar mais de uma vez, como no PR #19.
+  - Para gravar ou corrigir a descrição de um PR use `gh api -X PATCH repos/<dono>/<repo>/pulls/<n> -F body=@arquivo.md`, porque `gh pr edit` falha neste repositório (API antiga de "Projects classic").
 
 ## Git
 
 - `main` = produção; `dev` = integração. As duas só recebem código por PR.
 - Branch por parte, saindo da `dev`: `ia/part-NN-short-description`. PR de volta para a `dev`.
+- **Todo commit** e o título do PR em Conventional Commits, em inglês (ex.: `feat(donor): add Donor entity`): o release-please lê os commits um a um. O "Parte N" vai na descrição do PR. PR de `dev` para `main` tem título `chore:`.
 - **Nunca** faça push direto em `main` ou `dev`, force push, nem merge de PR. Quem faz merge é o Diego.
+- O repositório usa **só merge commit** (sem squash nem rebase). No merge, o Diego apaga a descrição do merge commit, para a mudança não sair duplicada no `CHANGELOG.md`.
+- A `main` só recebe PR da `dev`. **Exceção:** o PR de release, que o release-please abre da branch dele direto para a `main`.
+
+## Versionamento
+
+- Versionamento semântico (`MAJOR.MINOR.PATCH`). A versão vive **só no `pom.xml`**. Enquanto for `0.x`, a API é considerada instável.
+- **Não altere a versão, crie tags nem edite `CHANGELOG.md` na mão.** O release-please faz isso (passo a passo na seção "Como lançar uma versão" do `README.md`).
+- O tipo do commit decide a versão, então use o tipo certo: `fix:` = patch, `feat:` = minor; `feat!:` ou rodapé `BREAKING CHANGE:` = minor enquanto for `0.x` (major a partir da `1.0.0`). `docs:`, `test:`, `refactor:`, `chore:`, `build:` e `ci:` não geram versão. Não rotule funcionalidade nova como `chore:`.
 
 ## Idioma
 
@@ -42,15 +53,19 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 ## Convenções do backend (estilo do autor)
 
 - Java LTS, Spring Boot, JPA, Liquibase (YAML), PostgreSQL. Versões ficam no `pom.xml`; não mude sem pedir. Pacote base `com.santosediego.donorregistry`.
-- **Pacotes por camada:** `config`, `dto`, `entities` (com `entities.enums`), `repositories`, `resources`, `resources.exceptions`, `services`, `services.exceptions`, `services.validation`.
+- **Pacotes por funcionalidade** (`donor`, `auth`, `backup`, `settings`, `report`), cada um com subpacotes por camada conforme precisar: `config`, `dto`, `entities` (com `enums`), `repositories`, `resources`, `services` (com `exceptions` e `validation`). Na raiz fica só o de uso geral: `config` (limite do corpo e caractere nulo), `resources.exceptions` (o `ResourceExceptionHandler` e as respostas de erro genéricas), `services.exceptions` (as exceções lançadas pelo `config`) e `DonorRegistryApplication`.
 - **Controladores se chamam `Resource`** (`DonorResource`), não `Controller`. Serviços: `DonorService`. Repositórios: `DonorRepository`.
 - **Sem Lombok e sem MapStruct:** construtores, getters e setters escritos à mão. O DTO tem um construtor que recebe a entidade (`new DonorDTO(entity)`), e o service tem um método `copyDtoToEntity`.
 - **Injeção por construtor** (não use `@Autowired` em atributo). Entidade nunca sai direto na API: use DTO.
 - Listagens: `Page<DTO> findAllPaged(Pageable, filtros)`; o `Resource` recebe `page`, `size`, `direction`, `orderBy`.
-- **Erros:** exceções de serviço (`ResourceNotFoundException`, `DatabaseException`, ...) tratadas num `@ControllerAdvice` (`ResourceExceptionHandler`) que devolve `StandardError`; validação de campos devolve `ValidationError` com 422.
-- **Enums:** código curto e descrição em português (como `Role`: campos `id` e `description`), persistidos como texto, nunca ordinal.
-- **Properties:** `application.properties` + perfis `test` (H2 em memória, `MODE=PostgreSQL`), `dev` e `prod` (PostgreSQL). O perfil padrão é `dev`; os testes ativam `test` com `@ActiveProfiles("test")`. **Sem valor padrão para segredo ou senha** em nenhum perfil: se faltar variável de ambiente, a aplicação falha ao subir. `spring.jpa.open-in-view=false`.
-- **Banco:** só Liquibase, também nos testes (o perfil `test` não desliga o Liquibase). Arquivos numerados (`001-create-donor-table.yaml`), incluídos no `db.changelog-master.yaml`; dados de exemplo em changeSet com contexto `dev`/`test`, nunca em `prod`. **Nunca edite um changeSet já aplicado**; crie outro. Schema `public` padrão. Sem `columnDefinition` específico de banco.
+- **Tabelas** se chamam `tb_` + nome (`tb_donor`), com colunas em `snake_case`. A entidade guarda o enum como `String` com o código curto (`id`), sem conversor JPA.
+- **`createdAt` e `updatedAt`** (`Instant`) usam `@PrePersist` e `@PreUpdate`. `Instant` é gravado como `TIMESTAMP` sem fuso, em UTC (`hibernate.jdbc.time_zone=UTC`).
+- **Erros:** exceções de serviço (`ResourceNotFoundException`, `DatabaseException`, ...) tratadas num `@ControllerAdvice` (`ResourceExceptionHandler`) que devolve `StandardError`; validação de campos devolve `ValidationError` com 400.
+- **Endereço é opcional:** o doador pode não ter endereço (relação 1:1 opcional).
+- **Enums:** código curto e descrição em português (campos `id` e `description`, mais o método estático `fromId`), persistidos como texto, nunca ordinal.
+- **Properties:** `application.properties` + perfis `test` (H2 em memória, `MODE=PostgreSQL`), `dev` e `prod` (PostgreSQL). O perfil padrão é `dev`; os testes ativam `test` com `@ActiveProfiles("test")`. **Sem valor padrão para segredo ou senha** em nenhum perfil com PostgreSQL (o H2 em memória do perfil `test` usa `sa` e senha vazia): se faltar variável de ambiente, a aplicação falha ao subir (a mensagem de erro pode ser indireta; ver `.env.example`). `spring.jpa.open-in-view=false`.
+- **Banco:** só Liquibase, também nos testes (o perfil `test` não desliga o Liquibase). Arquivos numerados (`001-create-donor-table.yaml`), incluídos no `db.changelog-master.yaml`; dados de exemplo em changeSet com contexto `dev`/`test`, nunca em `prod`. Só até a tag `v0.1.0`, changeSets aplicados podem ser editados diretamente e o Diego recria o banco de dev. A partir dessa tag, um changeSet aplicado nunca é editado: toda mudança de esquema entra num changeSet novo. Schema `public` padrão. Sem `columnDefinition` específico de banco. Dados de exemplo: sem id informado (o banco gera), created_at fixo em UTC, CPFs fictícios válidos, contexto dev,test.
+- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da tag `v0.1.0`, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - **Frontend (quando chegar):** React + TypeScript + Vite em `frontweb/`. **Use `yarn`, nunca `npm`.**
 
 ## Segurança e privacidade
@@ -58,14 +73,19 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 - Este repo é público e o sistema guarda dados sensíveis. **Nenhum dado real** no código, testes, exemplos ou histórico: nada de nome da ONG, logo, telefone ou CPF de pessoa real. Dados de exemplo são fictícios.
 - Nenhum segredo no repositório. `.env` no `.gitignore`; deixe um `.env.example` sem valores reais.
 - Não escreva CPF, senha ou token em log.
+  - Valores de colunas (CPF, hash, nome de usuário) não aparecem em exceção nem em log; use o id.
 
 ## Comandos
 
-> Preencher na Parte 1, depois de gerar o projeto. Não invente comandos antes disso.
+Rode a partir de `backend/`. Use o Maven Wrapper (`./mvnw`, ou `mvnw.cmd` no Windows), não um Maven instalado.
 
-- Testes do backend: _a preencher_
-- Subir o backend em dev: _a preencher_
-- Build: _a preencher_
+- Testes do backend: `./mvnw test`
+- Subir o backend em dev: `./mvnw spring-boot:run` (PostgreSQL local; exige `backend/.env` preenchido a partir do `.env.example`, com `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`)
+- Subir para demonstração, sem PostgreSQL: `APP_PROFILE=test ./mvnw spring-boot:run` (H2 em memória, porta 8080)
+- Comando de redefinição do administrador (perdeu a senha e o código; a senha é pedida no terminal, nunca como argumento): `java -jar target/donor-registry-<versão>.jar reset-admin`, com as mesmas variáveis de ambiente do servidor. Detalhes na seção "Perdi a senha" do `README.md`.
+- Docker (a partir da raiz do repositório; `.env` copiado de `deploy/env/*.env.example`): subir `docker compose up -d --build`; derrubar `docker compose down` (**`-v` apaga os dados**; use sempre um nome de projeto próprio nos testes: `docker compose -p donor-registry-test ...`); logs `docker compose logs app`; código de primeiro uso `docker compose exec app cat /app/data/setup-code.txt`; com o banco publicado para desenvolvimento `docker compose -f compose.yaml -f compose.dev.yaml up -d`
+- `reset-admin` no Docker (contêiner próprio, nunca `exec`; precisa de terminal): `docker compose run --rm app reset-admin`
+- Build: `./mvnw clean package` (roda os testes e gera o jar em `backend/target/`)
 
 ## Antes de abrir o PR
 

@@ -1,0 +1,57 @@
+# Only opens pull requests (no auto-merge): every update is reviewed like any other change.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      maven-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      dockerfile-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The Java version is the one of pom.xml: a new major is a decision, not an update
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      compose-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A new major does not read the data volume of the old one
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      # 1.30 is the stable line; 1.31 is the mainline
+      - dependency-name: nginx
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

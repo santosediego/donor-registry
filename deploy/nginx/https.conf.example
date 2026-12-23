@@ -1,0 +1,65 @@
+# EXEMPLO, INATIVO: nada aqui é carregado pelo compose. É o modelo para a VPS com HTTPS.
+# NÃO TESTADO por mim com um certificado real (Let's Encrypt). O que foi testado: este mesmo arquivo com um
+# certificado autoassinado, em HTTPS local (login, cookies Secure e restauração funcionando).
+#
+# Como usar na VPS (o caminho mais simples com nginx + certbot):
+#
+#  1. Aponte o DNS do seu domínio para o IP da VPS e libere só as portas 80 e 443 no firewall.
+#  2. No .env: COOKIE_SECURE=true e PROXY_PORT=80. Acrescente ao serviço "proxy" do compose.yaml,
+#     num arquivo compose.vps.yaml ao lado (não edite o compose.yaml):
+#        services:
+#          proxy:
+#            ports: !override ["80:80", "443:443"]
+#            volumes:
+#              - ./deploy/nginx/https.conf:/etc/nginx/conf.d/default.conf:ro      # este arquivo, sem ".example"
+#              - ./deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro
+#              - ./deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro
+#              - ./deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro
+#              - /etc/letsencrypt:/etc/letsencrypt:ro
+#              - /var/www/certbot:/var/www/certbot:ro
+#  3. Troque SEU-DOMINIO abaixo. Primeiro suba só com o bloco da porta 80 (sem o bloco 443) e emita o certificado:
+#        sudo certbot certonly --webroot -w /var/www/certbot -d SEU-DOMINIO
+#  4. Ligue o bloco 443, suba de novo: docker compose -f compose.yaml -f compose.vps.yaml up -d
+#  5. Renovação: o certbot renova sozinho (timer do sistema); depois de renovar, recarregue o nginx:
+#        docker compose exec proxy nginx -s reload
+#
+# Alternativa mais simples ainda: trocar o nginx por um proxy que emite e renova o certificado sozinho
+# (por exemplo o Caddy, com "SEU-DOMINIO { reverse_proxy app:8080 }"). Nesse caso os limites de corpo
+# (6 MB e 17 MB em /setup/restore) e o X-Forwarded-For precisam ser refeitos no Caddy.
+#
+# O app continua falando HTTP com o proxy. O Secure do cookie vem de COOKIE_SECURE=true. O
+# X-Forwarded-Proto (proxy-headers.conf) faz o app saber que o acesso foi por HTTPS: é por isso que ele
+# envia o HSTS.
+
+server_tokens off;
+include /etc/nginx/snippets/logging.conf;
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# Porta 80: só a validação do certbot e o redirecionamento para HTTPS
+server {
+    listen 80;
+    server_name SEU-DOMINIO;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name SEU-DOMINIO;
+
+    ssl_certificate     /etc/letsencrypt/live/SEU-DOMINIO/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/SEU-DOMINIO/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # Sem add_header de HSTS aqui: o app já o envia sozinho quando vê HTTPS (testado: aparece em HTTPS e não em
+    # HTTP). Colocar outro aqui duplicaria o cabeçalho.
+
+    include /etc/nginx/snippets/locations.conf;
+}

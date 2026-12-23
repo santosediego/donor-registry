@@ -1,0 +1,7 @@
+# Só para desenvolvimento: publica o PostgreSQL para você olhar o banco com um cliente (DBeaver, psql).
+# NÃO use em produção. Uso:  docker compose -f compose.yaml -f compose.dev.yaml up -d
+services:
+  db:
+    ports:
+      # Só no loopback da própria máquina, numa porta que não é a 5432 (que pode ser de outro banco)
+      - "127.0.0.1:${DB_DEV_PORT:-15432}:5432"
