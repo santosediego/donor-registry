@@ -16,7 +16,7 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 
 import com.santosediego.donorregistry.dto.DonorExportDTO;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.services.exceptions.ExportInterruptedException;
 
 /**

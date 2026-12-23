@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.santosediego.donorregistry.donor.entities.Donor;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.support.ApiTestSupport;
 import com.santosediego.donorregistry.support.DonorDatabase;
 import com.santosediego.donorregistry.support.TestCpf;

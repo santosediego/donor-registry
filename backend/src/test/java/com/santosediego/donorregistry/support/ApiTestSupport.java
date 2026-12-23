@@ -14,7 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.santosediego.donorregistry.donor.entities.Donor;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 
 import tools.jackson.databind.json.JsonMapper;
 

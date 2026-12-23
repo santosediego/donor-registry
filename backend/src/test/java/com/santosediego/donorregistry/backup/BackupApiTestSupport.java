@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.santosediego.donorregistry.auth.repositories.UserAccountRepository;
 import com.santosediego.donorregistry.auth.services.SetupCodeFile;
 import com.santosediego.donorregistry.auth.services.SetupCodeVerifier;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.settings.LogoImages;
 import com.santosediego.donorregistry.support.DonorDatabase;
 import com.santosediego.donorregistry.support.FirstUseApiTestSupport;

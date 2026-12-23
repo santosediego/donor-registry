@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import com.santosediego.donorregistry.auth.repositories.UserAccountRepository;
 import com.santosediego.donorregistry.auth.services.SetupCodeFile;
 import com.santosediego.donorregistry.auth.services.SetupCodeVerifier;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.support.DonorRequests;
 import com.santosediego.donorregistry.support.LoggedInAdministrator;
 import com.santosediego.donorregistry.support.TestCpf;

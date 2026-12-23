@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.santosediego.donorregistry.dto.DonorImportResultDTO;
 import com.santosediego.donorregistry.dto.DonorRequestDTO;
 import com.santosediego.donorregistry.donor.entities.Donor;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.services.exceptions.ImportConflictException;
 
 /** Saves the donors read from a CSV: all of the new ones or none. Who already exists is not touched. */

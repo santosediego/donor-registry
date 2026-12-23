@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.jayway.jsonpath.JsonPath;
 import com.santosediego.donorregistry.donor.entities.Address;
 import com.santosediego.donorregistry.donor.entities.Donor;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.settings.LogoImages;
 import com.santosediego.donorregistry.support.ApiTestSupport;
 import com.santosediego.donorregistry.support.TestCpf;

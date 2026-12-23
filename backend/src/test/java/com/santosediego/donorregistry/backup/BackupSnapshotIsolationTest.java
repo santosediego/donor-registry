@@ -20,7 +20,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import com.santosediego.donorregistry.auth.repositories.UserAccountRepository;
 import com.santosediego.donorregistry.auth.services.SetupCodeFile;
 import com.santosediego.donorregistry.auth.services.SetupCodeVerifier;
-import com.santosediego.donorregistry.repositories.DonorRepository;
+import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 
 import tools.jackson.databind.json.JsonMapper;
 

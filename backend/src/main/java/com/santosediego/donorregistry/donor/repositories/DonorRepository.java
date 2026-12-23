@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.repositories;
+package com.santosediego.donorregistry.donor.repositories;
 
 import java.util.Collection;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.repositories;
+package com.santosediego.donorregistry.donor.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
