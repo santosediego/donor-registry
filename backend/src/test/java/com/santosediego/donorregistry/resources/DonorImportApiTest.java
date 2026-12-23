@@ -41,8 +41,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.santosediego.donorregistry.dto.DonorDTO;
-import com.santosediego.donorregistry.dto.DonorExportDTO;
+import com.santosediego.donorregistry.donor.dto.DonorDTO;
+import com.santosediego.donorregistry.donor.dto.DonorExportDTO;
 import com.santosediego.donorregistry.donor.entities.Address;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;

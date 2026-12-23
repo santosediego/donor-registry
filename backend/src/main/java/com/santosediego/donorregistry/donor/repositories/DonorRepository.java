@@ -11,8 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.santosediego.donorregistry.dto.DonorExportDTO;
-import com.santosediego.donorregistry.dto.DonorSummaryDTO;
+import com.santosediego.donorregistry.donor.dto.DonorExportDTO;
+import com.santosediego.donorregistry.donor.dto.DonorSummaryDTO;
 import com.santosediego.donorregistry.donor.entities.Donor;
 
 @Repository
@@ -31,7 +31,7 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 	 * projection so no Address entity is loaded (no N+1). The filter and its
 	 * parameters are in DonorSearchQueries.
 	 */
-	@Query(value = "SELECT new com.santosediego.donorregistry.dto.DonorSummaryDTO("
+	@Query(value = "SELECT new com.santosediego.donorregistry.donor.dto.DonorSummaryDTO("
 			+ "d.id, d.name, d.phone, d.cpf, d.rg, d.bloodType, a.city) "
 			+ "FROM Donor d LEFT JOIN d.address a" + DonorSearchQueries.WHERE,
 			countQuery = "SELECT COUNT(d) FROM Donor d" + DonorSearchQueries.WHERE)
@@ -40,7 +40,7 @@ public interface DonorRepository extends JpaRepository<Donor, Long> {
 			Pageable pageable);
 
 	// One page of the CSV export, after the last id already written. Direct projection: no N+1
-	@Query("SELECT new com.santosediego.donorregistry.dto.DonorExportDTO("
+	@Query("SELECT new com.santosediego.donorregistry.donor.dto.DonorExportDTO("
 			+ "d.id, d.name, d.cpf, d.rg, d.birthDate, d.gender, d.bloodType, d.weight, d.maritalStatus, d.phone, "
 			+ "a.street, a.number, a.complement, a.neighborhood, a.zipCode, a.city, a.state) "
 			+ "FROM Donor d LEFT JOIN d.address a WHERE d.id > :lastId ORDER BY d.id")

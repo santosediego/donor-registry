@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import com.santosediego.donorregistry.dto.DonorExportDTO;
+import com.santosediego.donorregistry.donor.dto.DonorExportDTO;
 import com.santosediego.donorregistry.donor.entities.enums.BloodType;
 import com.santosediego.donorregistry.donor.entities.enums.Gender;
 import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;

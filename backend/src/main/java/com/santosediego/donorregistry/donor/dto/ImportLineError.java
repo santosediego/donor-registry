@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.dto;
+package com.santosediego.donorregistry.donor.dto;
 
 /**
  * One problem of the CSV import. line is the physical line of the file where the record starts (the

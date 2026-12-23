@@ -28,9 +28,9 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-import com.santosediego.donorregistry.dto.AddressRequestDTO;
-import com.santosediego.donorregistry.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.dto.ImportLineError;
+import com.santosediego.donorregistry.donor.dto.AddressRequestDTO;
+import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
+import com.santosediego.donorregistry.donor.dto.ImportLineError;
 import com.santosediego.donorregistry.donor.entities.enums.BloodType;
 import com.santosediego.donorregistry.donor.entities.enums.Gender;
 import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;

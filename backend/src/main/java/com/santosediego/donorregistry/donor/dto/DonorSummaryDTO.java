@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.dto;
+package com.santosediego.donorregistry.donor.dto;
 
 /**
  * Row of the donor list. Built directly by the JPQL constructor expression in

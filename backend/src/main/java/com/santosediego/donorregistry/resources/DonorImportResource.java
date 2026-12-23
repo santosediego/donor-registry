@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.santosediego.donorregistry.dto.DonorImportResultDTO;
-import com.santosediego.donorregistry.dto.DonorRequestDTO;
+import com.santosediego.donorregistry.donor.dto.DonorImportResultDTO;
+import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
 import com.santosediego.donorregistry.services.DonorCsvReader;
 import com.santosediego.donorregistry.services.DonorImportService;
 

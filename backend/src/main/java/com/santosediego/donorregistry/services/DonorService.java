@@ -11,10 +11,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.santosediego.donorregistry.dto.AddressRequestDTO;
-import com.santosediego.donorregistry.dto.DonorDTO;
-import com.santosediego.donorregistry.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.dto.DonorSummaryDTO;
+import com.santosediego.donorregistry.donor.dto.AddressRequestDTO;
+import com.santosediego.donorregistry.donor.dto.DonorDTO;
+import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
+import com.santosediego.donorregistry.donor.dto.DonorSummaryDTO;
 import com.santosediego.donorregistry.donor.entities.Address;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.entities.enums.BloodType;

@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.jayway.jsonpath.JsonPath;
-import com.santosediego.donorregistry.dto.DonorDTO;
+import com.santosediego.donorregistry.donor.dto.DonorDTO;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.support.ApiTestSupport;

@@ -23,8 +23,8 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.santosediego.donorregistry.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.dto.ImportLineError;
+import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
+import com.santosediego.donorregistry.donor.dto.ImportLineError;
 import com.santosediego.donorregistry.services.exceptions.InvalidImportFileException;
 import com.santosediego.donorregistry.services.exceptions.InvalidImportLinesException;
 import com.santosediego.donorregistry.support.TestCpf;

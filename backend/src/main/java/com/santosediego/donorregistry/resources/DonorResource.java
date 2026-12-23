@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.santosediego.donorregistry.dto.DonorDTO;
-import com.santosediego.donorregistry.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.dto.DonorSummaryDTO;
+import com.santosediego.donorregistry.donor.dto.DonorDTO;
+import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
+import com.santosediego.donorregistry.donor.dto.DonorSummaryDTO;
 import com.santosediego.donorregistry.services.DonorService;
 
 import jakarta.validation.Valid;

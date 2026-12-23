@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.dto;
+package com.santosediego.donorregistry.donor.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

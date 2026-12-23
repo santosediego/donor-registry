@@ -8,8 +8,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.santosediego.donorregistry.dto.DonorImportResultDTO;
-import com.santosediego.donorregistry.dto.DonorRequestDTO;
+import com.santosediego.donorregistry.donor.dto.DonorImportResultDTO;
+import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.services.exceptions.ImportConflictException;

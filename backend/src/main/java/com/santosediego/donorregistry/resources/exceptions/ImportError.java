@@ -3,7 +3,7 @@ package com.santosediego.donorregistry.resources.exceptions;
 import java.time.Instant;
 import java.util.List;
 
-import com.santosediego.donorregistry.dto.ImportLineError;
+import com.santosediego.donorregistry.donor.dto.ImportLineError;
 
 /** StandardError plus the problems of the CSV import: the first ones and how many there are. */
 public class ImportError extends StandardError {

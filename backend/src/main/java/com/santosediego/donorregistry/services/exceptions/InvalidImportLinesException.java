@@ -2,7 +2,7 @@ package com.santosediego.donorregistry.services.exceptions;
 
 import java.util.List;
 
-import com.santosediego.donorregistry.dto.ImportLineError;
+import com.santosediego.donorregistry.donor.dto.ImportLineError;
 
 /** Some lines of the CSV are invalid, so nothing is imported. */
 public class InvalidImportLinesException extends RuntimeException {

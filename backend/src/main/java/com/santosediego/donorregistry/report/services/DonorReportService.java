@@ -13,8 +13,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.santosediego.donorregistry.dto.DonorDTO;
-import com.santosediego.donorregistry.dto.DonorSummaryDTO;
+import com.santosediego.donorregistry.donor.dto.DonorDTO;
+import com.santosediego.donorregistry.donor.dto.DonorSummaryDTO;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.report.dto.DonorIdsDTO;
 import com.santosediego.donorregistry.report.dto.DonorReportDTO;

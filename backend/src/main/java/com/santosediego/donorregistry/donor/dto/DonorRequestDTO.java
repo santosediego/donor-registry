@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.dto;
+package com.santosediego.donorregistry.donor.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
