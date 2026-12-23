@@ -454,7 +454,7 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 - **Dependabot:** semanal, só abre PRs. Ficam à mão os majors do PostgreSQL (o volume não é compatível) e do Java, e o minor e o major do nginx.
 
 ### Liquibase organizado (Parte 16c)
-- **Ordem:** as tabelas primeiro (`001` doador, `002` endereço, `003` conta, `004` configurações, `005` logo) e os dados de exemplo por último (`006` doadores, `007` endereços). Um arquivo, um changeSet, `id` igual ao nome do arquivo. Sem baseline único. O antigo `006` (`recovery_code_hash`) virou a última coluna da tabela de conta.
+- **Ordem:** as tabelas primeiro (`001` doador, `002` endereço, `003` conta, `004` configurações, `005` logo) e os dados de exemplo por último (`006` doadores, `007` endereços). Um arquivo, um changeSet, `id` igual ao nome do arquivo. Sem baseline único. O antigo `006` (`recovery_code_hash`) entrou na criação da tabela de conta. A ordem das colunas segue a convenção da seção 7.
 - **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (depois da primeira versão, com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
 - **Recriar o banco:** até a primeira versão, mudar changeSets exige apagar o banco. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
 
@@ -509,10 +509,10 @@ Pacote `com.santosediego.donorregistry`, consistente com o `artifactId` `donor-r
 | `rg` | `String` | até 20, opcional |
 | `birthDate` | `LocalDate` | obrigatório |
 | `gender` | `Gender` | obrigatório |
-| `maritalStatus` | `MaritalStatus` | opcional |
 | `bloodType` | `BloodType` | opcional |
-| `phone` | `String` | só dígitos, obrigatório |
 | `weight` | `BigDecimal` | em kg, uma casa decimal, opcional |
+| `maritalStatus` | `MaritalStatus` | opcional |
+| `phone` | `String` | só dígitos, obrigatório |
 | `address` | `Address` | opcional; lado inverso da relação (`mappedBy`) |
 | `createdAt` | `Instant` | `@PrePersist`; coluna não atualizável |
 | `updatedAt` | `Instant` | `@PreUpdate` |
@@ -600,6 +600,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - Como o PUT é substituição completa, o formulário de edição precisa reenviar todos os campos que vieram do GET.
 
 ### Convenções
+- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da primeira versão, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - Sem `columnDefinition` específico de banco nas entidades. Enums sem setters. Sem anotações de Jackson nas entidades: o JSON é assunto dos DTOs.
 - Injeção por construtor, sem `@Autowired` em atributo. Sem Lombok e sem MapStruct: construtores, getters e setters escritos à mão, e mapeamento DTO ↔ entidade manual.
 - Pacotes por camada; controllers se chamam `Resource`.
