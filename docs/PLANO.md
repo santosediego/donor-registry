@@ -106,7 +106,7 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
 - **Código de recuperação (Parte 7.5b):**
   - **Formato:** Base32 Crockford, 16 caracteres sorteados com `SecureRandom` (80 bits), mostrados como `XXXX-XXXX-XXXX-XXXX`. Alfabeto `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (sem I, L, O e U). **Sem dígito verificador**: a normalização já absorve as trocas comuns e o limite de tentativas tolera um erro de digitação; o símbolo de verificação do Crockford (`* ~ $ = U`) é ruim de ler e digitar. Gerador próprio (`RecoveryCodeGenerator`), separado do código de configuração: alfabeto, tamanho e normalização diferentes.
   - **Entrada:** ignora maiúsculas e minúsculas, hífen e espaços (inclusive tabulação e espaço não separável); lê `O` como `0` e `I`/`L` como `1`. Qualquer outro caractere fora do alfabeto (`U`, acento, símbolo) torna o código **impossível**: nada é removido nem convertido em silêncio. O resultado precisa ter exatamente 16 caracteres.
-  - **Guardado:** só o hash Argon2id (`PasswordHasher`) dos 16 caracteres normalizados, na coluna `recovery_code_hash` (changeSet `006`). Nunca é comparado como texto. Criado junto com o administrador, no mesmo INSERT.
+  - **Guardado:** só o hash Argon2id (`PasswordHasher`) dos 16 caracteres normalizados, na coluna `recovery_code_hash` (changeSet `003`). Nunca é comparado como texto. Criado junto com o administrador, no mesmo INSERT.
   - **A coluna aceita nulo:** com `NOT NULL`, os oito arquivos de teste que criam conta pelo `UserAccountFactory` teriam de fornecer um hash de código. Administrador sem código (o criado antes da Parte 7.5b) recebe a mesma resposta de código inválido; o caminho dele é o comando de redefinição do administrador (7.5c).
   - **Redefinir:** `POST /auth/recovery` (corpo `{"recoveryCode","newPassword"}`), **pública e fora do CSRF**, como o login (chamada sem sessão; o que a protege é o código no corpo). Sucesso: **200** `{"recoveryCode":"XXXX-XXXX-XXXX-XXXX"}`, o código **novo**, mostrado uma vez; o usado deixa de valer. Não faz login nem cria cookie.
   - Código errado, mal formado, vazio, nulo ou ausente, sistema sem administrador, administrador sem código, e o perdedor de uma corrida: a mesma **403** `StandardError` "Código de recuperação inválido.". **Não é 401:** o front lê 401 como "faça login". Toda tentativa contada faz exatamente um Argon2 (contra um hash falso quando não há código com que comparar), para o tempo de resposta não separar os casos. JSON ilegível: 400, sem contar.
@@ -180,14 +180,14 @@ Opcional para quem usa: **desligado por padrão**, ativado em Configurações. S
 - Relatório lê desses dados. Nenhum logo, telefone ou nome real no código-fonte.
 - **Dados (Parte 9a):** o "contato" virou **telefone** e **e-mail**, um de cada. Mais de um número é decisão futura (outro campo ou uma lista).
   - **Pacote `settings`**, com subpacotes por camada. Não referencia nada fora dele (`SettingsPackageIndependenceTest`).
-  - **Tabela `tb_entity_settings`, linha única** (changeSet `007`, em todos os perfis), com o mesmo truque da coluna `singleton` da `tb_user_account`. A própria migração cria a linha, **vazia**: nulo quer dizer "ainda não configurado". Se a linha for apagada no banco, a API devolve 500, o log explica como recriá-la e o sistema **não** a recria sozinho, para a perda não passar despercebida.
+  - **Tabela `tb_entity_settings`, linha única** (changeSet `004`, em todos os perfis), com o mesmo truque da coluna `singleton` da `tb_user_account`. A própria migração cria a linha, **vazia**: nulo quer dizer "ainda não configurado". Se a linha for apagada no banco, a API devolve 500, o log explica como recriá-la e o sistema **não** a recria sozinho, para a perda não passar despercebida.
   - **Rotas, as duas protegidas:** `GET /settings` e `PUT /settings` (com CSRF). As duas devolvem `name`, `phone`, `email` e `updatedAt`, sem `id`. O `PUT` substitui tudo: `phone` ou `email` ausente ou nulo apaga o campo. `PUT` idêntico não muda `updatedAt`. Campo desconhecido no corpo é ignorado.
   - **Validação:** as pontas são aparadas antes de validar e de gravar (espaços Unicode, inclusive o não separável, tabulação e quebra de linha). `name` obrigatório, 1 a 120 caracteres, sem caractere de controle no meio. `phone` opcional, 10 ou 11 dígitos. `email` opcional, até 120, no formato `algo@algo.algo`, sem espaço, caractere de controle, dois pontos seguidos ou ponto no começo ou no fim do domínio. Em branco, os opcionais viram nulo. O `@Email` não é usado (aceita `a@b`).
   - A expressão regular do e-mail é **linear** de propósito: ela roda mesmo num valor enorme, porque o `@Size` não impede as outras validações. Há teste com entrada hostil.
   - **Concorrência:** a última escrita vence (um administrador só), sem `@Version`.
   - **Log:** só "Settings updated". Nome, telefone e e-mail não vão para log, exceção ou `toString`.
 - **Logo (Parte 9b):** o relatório vai mostrá-lo no cabeçalho; sem logo, usa o desenho padrão.
-  - **No banco, não em arquivo:** o backup precisa levá-lo, e é um volume a menos no Docker. **Tabela própria** (`tb_entity_logo`, changeSet `008`), de linha única criada vazia, para o `GET /settings` informar `hasLogo` sem carregar a imagem. O banco exige `content` e `content_type` os dois nulos ou os dois preenchidos.
+  - **No banco, não em arquivo:** o backup precisa levá-lo, e é um volume a menos no Docker. **Tabela própria** (`tb_entity_logo`, changeSet `005`), de linha única criada vazia, para o `GET /settings` informar `hasLogo` sem carregar a imagem. O banco exige `content` e `content_type` os dois nulos ou os dois preenchidos.
   - **Tipo binário:** `VARBINARY(1048576)` no Liquibase (vira `BYTEA` no PostgreSQL) e `byte[]` sem `@Lob`. `BLOB` e `@Lob` virariam `OID` no PostgreSQL, que guarda o conteúdo fora da tabela.
   - **Rotas, todas protegidas:** `PUT /settings/logo` (multipart, parte `file`, com CSRF; devolve o mesmo corpo do `GET /settings`), `GET /settings/logo` (os bytes; 404 sem logo) e `DELETE /settings/logo` (204, também sem logo). `updatedAt` do `GET /settings` fala só dos três campos de texto.
   - **Regras do arquivo:** só PNG e JPEG, decididos **pelos primeiros bytes** (o nome e o `Content-Type` enviados são ignorados; SVG pode carregar script). Até 1 MiB (413). Até 2000 pixels por lado, conferidos no cabeçalho **antes** de decodificar, porque um arquivo pequeno pode declarar uma imagem que não cabe na memória. Depois a imagem é decodificada inteira com o `ImageIO` do JDK, em memória; qualquer falha, inclusive `RuntimeException`, é 400. Um JPEG que gere **aviso** também é recusado, porque o `ImageIO` aceita JPEG truncado e só avisa. Uma recusa não altera o logo que existia.
@@ -326,7 +326,7 @@ Arquivo **da aplicação** (não é um `pg_dump`): JSON versionado, comprimido e
   - Por que gzip: o JSON é repetitivo; 20 000 doadores são 8 MB de JSON. O risco clássico de comprimir antes de cifrar (CRIME/BREACH) exige um atacante que injeta texto e observa o tamanho; aqui o arquivo é baixado uma vez pelo administrador.
   - **JSON:** `format`, `formatVersion`, `createdAt`, `administrator` (usuário, hash da senha, hash do código de recuperação, datas), `settings`, `logo` (ou `null`, base64), `donors` (todos os campos, datas de criação e alteração, `address` ou `null`) e, **no fim**, `counts` (doadores, endereços, logo), calculado do que foi escrito e conferido na leitura **antes do commit**.
 - **O que entra e o que não entra.** Entram: doadores com endereço, configurações, logo e o administrador (o **hash** da senha, nunca a senha, e o hash do código de recuperação, sem o qual a recuperação ficaria morta). Não entram: sessões (em memória), contadores de tentativas, o código de primeiro uso, os `id`s e a coluna `singleton`. O carimbo que encerra sessões é o SHA-256 do hash da senha: voltando o hash, ele volta sozinho.
-- **Política de versão.** O arquivo carrega uma versão **própria** (um inteiro), não os ids do Liquibase (a Parte 8 vai juntar as migrações antes da `0.1.0`). Versão **mais nova** que a suportada: **422** "gerado por uma versão mais recente, atualize a aplicação", recusada antes de derivar a chave. Versão mais antiga: cada versão nova traz leitor para as anteriores; hoje só existe a 1.
+- **Política de versão.** O arquivo carrega uma versão **própria** (um inteiro), não os ids do Liquibase (os changeSets podem ser reorganizados até a primeira versão, como na Parte 16c, por tabela e sem baseline único). Versão **mais nova** que a suportada: **422** "gerado por uma versão mais recente, atualize a aplicação", recusada antes de derivar a chave. Versão mais antiga: cada versão nova traz leitor para as anteriores; hoje só existe a 1.
 - **A rota pública, em ordem** (nada do corpo é lido antes do passo 5):
   1. o `Content-Length` declarado acima do limite recusa com 413, sem ler;
   2. já existe administrador: 404;
@@ -453,6 +453,11 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 - **Console do H2:** removido (era só do perfil `test` e pedia exceções de CSRF e de cabeçalhos). O H2 continua no perfil `test`.
 - **Dependabot:** semanal, só abre PRs. Ficam à mão os majors do PostgreSQL (o volume não é compatível) e do Java, e o minor e o major do nginx.
 
+### Liquibase organizado (Parte 16c)
+- **Ordem:** as tabelas primeiro (`001` doador, `002` endereço, `003` conta, `004` configurações, `005` logo) e os dados de exemplo por último (`006` doadores, `007` endereços). Um arquivo, um changeSet, `id` igual ao nome do arquivo. Sem baseline único. O antigo `006` (`recovery_code_hash`) entrou na criação da tabela de conta. A ordem das colunas segue a convenção da seção 7.
+- **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (depois da primeira versão, com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
+- **Recriar o banco:** até a primeira versão, mudar changeSets exige apagar o banco. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.
@@ -504,10 +509,10 @@ Pacote `com.santosediego.donorregistry`, consistente com o `artifactId` `donor-r
 | `rg` | `String` | até 20, opcional |
 | `birthDate` | `LocalDate` | obrigatório |
 | `gender` | `Gender` | obrigatório |
-| `maritalStatus` | `MaritalStatus` | opcional |
 | `bloodType` | `BloodType` | opcional |
-| `phone` | `String` | só dígitos, obrigatório |
 | `weight` | `BigDecimal` | em kg, uma casa decimal, opcional |
+| `maritalStatus` | `MaritalStatus` | opcional |
+| `phone` | `String` | só dígitos, obrigatório |
 | `address` | `Address` | opcional; lado inverso da relação (`mappedBy`) |
 | `createdAt` | `Instant` | `@PrePersist`; coluna não atualizável |
 | `updatedAt` | `Instant` | `@PreUpdate` |
@@ -585,7 +590,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 
 - **Ordem das checagens:** como no gênero, a lista só é conferida no serviço (`State.fromId`), depois da validação dos campos, do 404 (no `PUT`) e do CPF duplicado. Um pedido com CPF duplicado e UF `TT` recebe 409. Em todos os casos nada é gravado.
 - **Só a escrita valida.** `GET`, listagem e exportação devolvem o que está gravado, então um doador antigo com UF inválida continua legível e exportável. Um `PUT` dele sem corrigir a UF dá 400, mesmo que a intenção seja mudar outro campo.
-- **Sem `CHECK` no banco por enquanto:** os outros enums também não têm, e a lista em SQL seria mais uma cópia. Será avaliado para todas as colunas de enum no baseline do esquema (Parte 8).
+- **UF sem `CHECK` no banco (decidido na Parte 16c):** um doador antigo com UF inválida continua legível, e a lista de 27 siglas em SQL seria mais uma cópia. `gender`, `marital_status` e `blood_type` têm `CHECK`.
 - Não há conferência da UF contra a cidade ou o CEP.
 
 ### Tipo sanguíneo (decisão)
@@ -595,6 +600,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - Como o PUT é substituição completa, o formulário de edição precisa reenviar todos os campos que vieram do GET.
 
 ### Convenções
+- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da primeira versão, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - Sem `columnDefinition` específico de banco nas entidades. Enums sem setters. Sem anotações de Jackson nas entidades: o JSON é assunto dos DTOs.
 - Injeção por construtor, sem `@Autowired` em atributo. Sem Lombok e sem MapStruct: construtores, getters e setters escritos à mão, e mapeamento DTO ↔ entidade manual.
 - Pacotes por camada; controllers se chamam `Resource`.

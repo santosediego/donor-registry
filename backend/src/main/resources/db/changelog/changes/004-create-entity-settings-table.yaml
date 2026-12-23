@@ -2,7 +2,7 @@ databaseChangeLog:
   # No context: this table exists in every profile, prod included.
   # It has one row, created here and left empty: no name, phone or email, real or example.
   - changeSet:
-      id: 007-create-entity-settings-table
+      id: 004-create-entity-settings-table
       author: santosediego
       changes:
         - createTable:

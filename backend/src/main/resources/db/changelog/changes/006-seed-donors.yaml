@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 003-seed-donors
+      id: 006-seed-donors
       author: santosediego
       context: dev,test
       changes:

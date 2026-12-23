@@ -1,7 +1,7 @@
 databaseChangeLog:
   # No context: this table exists in every profile, prod included. It is never seeded.
   - changeSet:
-      id: 005-create-user-account-table
+      id: 003-create-user-account-table
       author: santosediego
       changes:
         - createTable:
@@ -27,6 +27,11 @@ databaseChangeLog:
                   type: VARCHAR(255)
                   constraints:
                     nullable: false
+              # Nullable on purpose: the accounts the tests build with UserAccountFactory need no recovery
+              # code. The application always fills it when it creates the administrator.
+              - column:
+                  name: recovery_code_hash
+                  type: VARCHAR(255)
               # Single administrator: this column can only hold 1 (check below) and is unique,
               # so the table accepts at most one row, even with concurrent inserts.
               # NOT NULL is required: a NULL passes the check and does not collide in the unique index.
