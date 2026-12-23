@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.entities;
+package com.santosediego.donorregistry.donor.entities;
 
 import java.io.Serializable;
 import java.math.BigDecimal;

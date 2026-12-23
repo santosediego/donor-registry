@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.entities.enums;
+package com.santosediego.donorregistry.donor.entities.enums;
 
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;

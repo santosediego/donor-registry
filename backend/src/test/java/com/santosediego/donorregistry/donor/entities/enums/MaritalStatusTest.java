@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.entities.enums;
+package com.santosediego.donorregistry.donor.entities.enums;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -16,25 +16,28 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 
-class GenderTest {
+class MaritalStatusTest {
 
 	// Explicit table on purpose: it fixes the API contract (code -> constant)
 	static Stream<Arguments> codes() {
 		return Stream.of(
-			Arguments.of("M", Gender.MALE),
-			Arguments.of("F", Gender.FEMALE),
-			Arguments.of("OT", Gender.OTHER)
+			Arguments.of("SOL", MaritalStatus.SINGLE),
+			Arguments.of("CAS", MaritalStatus.MARRIED),
+			Arguments.of("SEP", MaritalStatus.SEPARATED),
+			Arguments.of("DIV", MaritalStatus.DIVORCED),
+			Arguments.of("VIU", MaritalStatus.WIDOWED),
+			Arguments.of("UNI", MaritalStatus.STABLE_UNION)
 		);
 	}
 
 	@ParameterizedTest(name = "{0} → {1}")
 	@MethodSource("codes")
 	@DisplayName("Dado um código válido, quando chama fromId, então devolve a constante correspondente")
-	void returnsConstantForValidCode(String code, Gender expected) {
+	void returnsConstantForValidCode(String code, MaritalStatus expected) {
 		// Arrange (code and expected come from the table)
 
 		// Act
-		Gender result = Gender.fromId(code);
+		MaritalStatus result = MaritalStatus.fromId(code);
 
 		// Assert
 		assertThat(result).isEqualTo(expected);
@@ -44,14 +47,14 @@ class GenderTest {
 	@DisplayName("Dado a tabela de códigos, quando compara com os valores do enum, então todas as constantes estão na tabela (e nenhuma repetida)")
 	void tableCoversEveryConstantExactlyOnce() {
 		// Arrange
-		List<Gender> tableConstants = codes().map(args -> (Gender) args.get()[1]).toList();
+		List<MaritalStatus> tableConstants = codes().map(args -> (MaritalStatus) args.get()[1]).toList();
 
 		// Act
-		EnumSet<Gender> tableSet = EnumSet.copyOf(tableConstants);
+		EnumSet<MaritalStatus> tableSet = EnumSet.copyOf(tableConstants);
 
 		// Assert
-		assertThat(tableConstants).hasSize(Gender.values().length);
-		assertThat(tableSet).containsExactlyInAnyOrder(Gender.values());
+		assertThat(tableConstants).hasSize(MaritalStatus.values().length);
+		assertThat(tableSet).containsExactlyInAnyOrder(MaritalStatus.values());
 	}
 
 	@Test
@@ -61,7 +64,7 @@ class GenderTest {
 		String code = null;
 
 		// Act
-		Gender result = Gender.fromId(code);
+		MaritalStatus result = MaritalStatus.fromId(code);
 
 		// Assert
 		assertThat(result).isNull();
@@ -74,7 +77,7 @@ class GenderTest {
 		String code = "X";
 
 		// Act
-		Throwable thrown = catchThrowable(() -> Gender.fromId(code));
+		Throwable thrown = catchThrowable(() -> MaritalStatus.fromId(code));
 
 		// Assert
 		assertThat(thrown).isInstanceOf(InvalidEnumValueException.class);
@@ -88,7 +91,7 @@ class GenderTest {
 		String code = "";
 
 		// Act
-		Throwable thrown = catchThrowable(() -> Gender.fromId(code));
+		Throwable thrown = catchThrowable(() -> MaritalStatus.fromId(code));
 
 		// Assert
 		assertThat(thrown).isInstanceOf(InvalidEnumValueException.class);
@@ -99,10 +102,10 @@ class GenderTest {
 	@DisplayName("Dado um código válido em minúscula, quando chama fromId, então lança InvalidEnumValueException (a comparação diferencia maiúscula)")
 	void throwsForLowerCaseCode() {
 		// Arrange
-		String code = "m";
+		String code = "sol";
 
 		// Act
-		Throwable thrown = catchThrowable(() -> Gender.fromId(code));
+		Throwable thrown = catchThrowable(() -> MaritalStatus.fromId(code));
 
 		// Assert
 		assertThat(thrown).isInstanceOf(InvalidEnumValueException.class);
@@ -110,7 +113,7 @@ class GenderTest {
 	}
 
 	private static List<String> allCodes() {
-		return Arrays.stream(Gender.values()).map(Gender::getId).toList();
+		return Arrays.stream(MaritalStatus.values()).map(MaritalStatus::getId).toList();
 	}
 
 	// Reads only the list after "Valores aceitos: " from the message, not the whole text

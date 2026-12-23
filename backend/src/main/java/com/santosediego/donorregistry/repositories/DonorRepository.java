@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import com.santosediego.donorregistry.dto.DonorExportDTO;
 import com.santosediego.donorregistry.dto.DonorSummaryDTO;
-import com.santosediego.donorregistry.entities.Donor;
+import com.santosediego.donorregistry.donor.entities.Donor;
 
 @Repository
 public interface DonorRepository extends JpaRepository<Donor, Long> {

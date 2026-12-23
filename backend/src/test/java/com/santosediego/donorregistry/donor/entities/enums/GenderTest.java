@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.entities.enums;
+package com.santosediego.donorregistry.donor.entities.enums;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -16,32 +16,25 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 
-class BloodTypeTest {
+class GenderTest {
 
 	// Explicit table on purpose: it fixes the API contract (code -> constant)
 	static Stream<Arguments> codes() {
 		return Stream.of(
-			Arguments.of("A+", BloodType.A_POSITIVE),
-			Arguments.of("B+", BloodType.B_POSITIVE),
-			Arguments.of("AB+", BloodType.AB_POSITIVE),
-			Arguments.of("O+", BloodType.O_POSITIVE),
-			Arguments.of("A-", BloodType.A_NEGATIVE),
-			Arguments.of("B-", BloodType.B_NEGATIVE),
-			Arguments.of("AB-", BloodType.AB_NEGATIVE),
-			Arguments.of("O-", BloodType.O_NEGATIVE),
-			Arguments.of("FO-", BloodType.FALSE_O_NEGATIVE),
-			Arguments.of("SD", BloodType.GOLDEN_BLOOD)
+			Arguments.of("M", Gender.MALE),
+			Arguments.of("F", Gender.FEMALE),
+			Arguments.of("OT", Gender.OTHER)
 		);
 	}
 
 	@ParameterizedTest(name = "{0} → {1}")
 	@MethodSource("codes")
 	@DisplayName("Dado um código válido, quando chama fromId, então devolve a constante correspondente")
-	void returnsConstantForValidCode(String code, BloodType expected) {
+	void returnsConstantForValidCode(String code, Gender expected) {
 		// Arrange (code and expected come from the table)
 
 		// Act
-		BloodType result = BloodType.fromId(code);
+		Gender result = Gender.fromId(code);
 
 		// Assert
 		assertThat(result).isEqualTo(expected);
@@ -51,14 +44,14 @@ class BloodTypeTest {
 	@DisplayName("Dado a tabela de códigos, quando compara com os valores do enum, então todas as constantes estão na tabela (e nenhuma repetida)")
 	void tableCoversEveryConstantExactlyOnce() {
 		// Arrange
-		List<BloodType> tableConstants = codes().map(args -> (BloodType) args.get()[1]).toList();
+		List<Gender> tableConstants = codes().map(args -> (Gender) args.get()[1]).toList();
 
 		// Act
-		EnumSet<BloodType> tableSet = EnumSet.copyOf(tableConstants);
+		EnumSet<Gender> tableSet = EnumSet.copyOf(tableConstants);
 
 		// Assert
-		assertThat(tableConstants).hasSize(BloodType.values().length);
-		assertThat(tableSet).containsExactlyInAnyOrder(BloodType.values());
+		assertThat(tableConstants).hasSize(Gender.values().length);
+		assertThat(tableSet).containsExactlyInAnyOrder(Gender.values());
 	}
 
 	@Test
@@ -68,7 +61,7 @@ class BloodTypeTest {
 		String code = null;
 
 		// Act
-		BloodType result = BloodType.fromId(code);
+		Gender result = Gender.fromId(code);
 
 		// Assert
 		assertThat(result).isNull();
@@ -81,7 +74,7 @@ class BloodTypeTest {
 		String code = "X";
 
 		// Act
-		Throwable thrown = catchThrowable(() -> BloodType.fromId(code));
+		Throwable thrown = catchThrowable(() -> Gender.fromId(code));
 
 		// Assert
 		assertThat(thrown).isInstanceOf(InvalidEnumValueException.class);
@@ -95,7 +88,7 @@ class BloodTypeTest {
 		String code = "";
 
 		// Act
-		Throwable thrown = catchThrowable(() -> BloodType.fromId(code));
+		Throwable thrown = catchThrowable(() -> Gender.fromId(code));
 
 		// Assert
 		assertThat(thrown).isInstanceOf(InvalidEnumValueException.class);
@@ -106,10 +99,10 @@ class BloodTypeTest {
 	@DisplayName("Dado um código válido em minúscula, quando chama fromId, então lança InvalidEnumValueException (a comparação diferencia maiúscula)")
 	void throwsForLowerCaseCode() {
 		// Arrange
-		String code = "sd";
+		String code = "m";
 
 		// Act
-		Throwable thrown = catchThrowable(() -> BloodType.fromId(code));
+		Throwable thrown = catchThrowable(() -> Gender.fromId(code));
 
 		// Assert
 		assertThat(thrown).isInstanceOf(InvalidEnumValueException.class);
@@ -117,7 +110,7 @@ class BloodTypeTest {
 	}
 
 	private static List<String> allCodes() {
-		return Arrays.stream(BloodType.values()).map(BloodType::getId).toList();
+		return Arrays.stream(Gender.values()).map(Gender::getId).toList();
 	}
 
 	// Reads only the list after "Valores aceitos: " from the message, not the whole text

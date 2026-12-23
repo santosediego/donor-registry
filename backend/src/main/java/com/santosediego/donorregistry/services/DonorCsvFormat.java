@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.santosediego.donorregistry.dto.DonorExportDTO;
-import com.santosediego.donorregistry.entities.enums.BloodType;
-import com.santosediego.donorregistry.entities.enums.Gender;
-import com.santosediego.donorregistry.entities.enums.MaritalStatus;
+import com.santosediego.donorregistry.donor.entities.enums.BloodType;
+import com.santosediego.donorregistry.donor.entities.enums.Gender;
+import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;
 
 /**
  * The columns of the donor CSV and how each value is written, for Brazilian Excel. The rules are in

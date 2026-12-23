@@ -23,10 +23,10 @@ import com.santosediego.donorregistry.backup.dto.BackupModels;
 import com.santosediego.donorregistry.backup.services.exceptions.BackupInvalidContentException;
 import com.santosediego.donorregistry.dto.AddressRequestDTO;
 import com.santosediego.donorregistry.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.entities.enums.BloodType;
-import com.santosediego.donorregistry.entities.enums.Gender;
-import com.santosediego.donorregistry.entities.enums.MaritalStatus;
-import com.santosediego.donorregistry.entities.enums.State;
+import com.santosediego.donorregistry.donor.entities.enums.BloodType;
+import com.santosediego.donorregistry.donor.entities.enums.Gender;
+import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;
+import com.santosediego.donorregistry.donor.entities.enums.State;
 import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
 
 import jakarta.validation.ConstraintViolation;

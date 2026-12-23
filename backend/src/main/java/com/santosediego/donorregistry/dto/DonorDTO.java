@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-import com.santosediego.donorregistry.entities.Donor;
+import com.santosediego.donorregistry.donor.entities.Donor;
 
 public record DonorDTO(
 		Long id,

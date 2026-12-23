@@ -12,8 +12,8 @@ import java.util.Map;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.jayway.jsonpath.JsonPath;
-import com.santosediego.donorregistry.entities.Address;
-import com.santosediego.donorregistry.entities.Donor;
+import com.santosediego.donorregistry.donor.entities.Address;
+import com.santosediego.donorregistry.donor.entities.Donor;
 
 /**
  * Compares a donor (response body or database row) with the request body map.

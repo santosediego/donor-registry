@@ -1,6 +1,6 @@
 package com.santosediego.donorregistry.dto;
 
-import com.santosediego.donorregistry.entities.Address;
+import com.santosediego.donorregistry.donor.entities.Address;
 
 public record AddressDTO(
 		Long id,

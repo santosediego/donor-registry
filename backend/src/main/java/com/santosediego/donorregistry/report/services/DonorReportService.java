@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.santosediego.donorregistry.dto.DonorDTO;
 import com.santosediego.donorregistry.dto.DonorSummaryDTO;
-import com.santosediego.donorregistry.entities.Donor;
+import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.report.dto.DonorIdsDTO;
 import com.santosediego.donorregistry.report.dto.DonorReportDTO;
 import com.santosediego.donorregistry.repositories.DonorRepository;

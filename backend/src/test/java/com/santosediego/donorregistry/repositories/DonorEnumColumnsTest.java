@@ -19,9 +19,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.santosediego.donorregistry.entities.enums.BloodType;
-import com.santosediego.donorregistry.entities.enums.Gender;
-import com.santosediego.donorregistry.entities.enums.MaritalStatus;
+import com.santosediego.donorregistry.donor.entities.enums.BloodType;
+import com.santosediego.donorregistry.donor.entities.enums.Gender;
+import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;
 import com.santosediego.donorregistry.support.ApiTestSupport;
 import com.santosediego.donorregistry.support.DonorDatabase;
 import com.santosediego.donorregistry.support.TestCpf;

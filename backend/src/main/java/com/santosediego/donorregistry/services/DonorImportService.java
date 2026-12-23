@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.santosediego.donorregistry.dto.DonorImportResultDTO;
 import com.santosediego.donorregistry.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.entities.Donor;
+import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.repositories.DonorRepository;
 import com.santosediego.donorregistry.services.exceptions.ImportConflictException;
 
