@@ -56,7 +56,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - [x] **7.5a Alterar senha:** alterar a senha logado e encerrar as outras sessões.
   - [x] **7.5b Código de recuperação:** gerado com o administrador, mostrado uma vez, redefinir a senha pelo código.
   - [x] **7.5c Comando de redefinição:** comando no terminal do servidor e README final da autenticação.
-- [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decidir aqui o tipo de merge (squash ou merge commit) e o comportamento nas versões `0.x`.
+- [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decisões em `docs/PLANO.md`, seção "Versionamento (Parte 8)".
   - Pronto quando, em duas fases: (1) a configuração, o workflow e a documentação do release-please estão na `dev`, validados; (2) depois do PR `dev` → `main`, o PR de release é aberto e, ao ser mergeado, cria a tag, o `CHANGELOG.md` e o GitHub Release (primeiro alvo: `0.1.0`). A parte só vira `[x]` quando o release existir.
 - [x] **9. Configurações da entidade:** os dados da entidade que o relatório vai imprimir, como configuração e fora do código (decisões em `docs/PLANO.md`, seção "Configurações da entidade").
   - [x] **9a Nome, telefone e e-mail (backend):** tabela de linha única, `GET` e `PUT /settings`, no pacote `settings`. Pronto quando: o administrador logado lê e grava os três; sem login recebe 401; uma recusa não grava nada; nome e contato não vão para o log.

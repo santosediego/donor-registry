@@ -33,14 +33,16 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 
 - `main` = produção; `dev` = integração. As duas só recebem código por PR.
 - Branch por parte, saindo da `dev`: `ia/part-NN-short-description`. PR de volta para a `dev`.
-- Título do PR em Conventional Commits, em inglês (ex.: `feat(donor): add Donor entity`); o "Parte N" vai na descrição.
+- **Todo commit** e o título do PR em Conventional Commits, em inglês (ex.: `feat(donor): add Donor entity`): o release-please lê os commits um a um. O "Parte N" vai na descrição do PR. PR de `dev` para `main` tem título `chore:`.
 - **Nunca** faça push direto em `main` ou `dev`, force push, nem merge de PR. Quem faz merge é o Diego.
+- O repositório usa **só merge commit** (sem squash nem rebase). No merge, o Diego apaga a descrição do merge commit, para a mudança não sair duplicada no `CHANGELOG.md`.
+- A `main` só recebe PR da `dev`. **Exceção:** o PR de release, que o release-please abre da branch dele direto para a `main`.
 
 ## Versionamento
 
 - Versionamento semântico (`MAJOR.MINOR.PATCH`). A versão vive **só no `pom.xml`**. Enquanto for `0.x`, a API é considerada instável.
-- **Não altere a versão, crie tags nem edite `CHANGELOG.md` na mão.** Isso será automatizado (ver `docs/ROADMAP.md`, Parte 8).
-- O tipo do commit decide a versão, então use o tipo certo: `fix:` = patch, `feat:` = minor, `feat!:` ou rodapé `BREAKING CHANGE:` = major. `docs:`, `test:`, `refactor:` e `chore:` não geram versão. Não rotule funcionalidade nova como `chore:`.
+- **Não altere a versão, crie tags nem edite `CHANGELOG.md` na mão.** O release-please faz isso (passo a passo na seção "Como lançar uma versão" do `README.md`).
+- O tipo do commit decide a versão, então use o tipo certo: `fix:` = patch, `feat:` = minor; `feat!:` ou rodapé `BREAKING CHANGE:` = minor enquanto for `0.x` (major a partir da `1.0.0`). `docs:`, `test:`, `refactor:`, `chore:`, `build:` e `ci:` não geram versão. Não rotule funcionalidade nova como `chore:`.
 
 ## Idioma
 
@@ -62,8 +64,8 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 - **Endereço é opcional:** o doador pode não ter endereço (relação 1:1 opcional).
 - **Enums:** código curto e descrição em português (campos `id` e `description`, mais o método estático `fromId`), persistidos como texto, nunca ordinal.
 - **Properties:** `application.properties` + perfis `test` (H2 em memória, `MODE=PostgreSQL`), `dev` e `prod` (PostgreSQL). O perfil padrão é `dev`; os testes ativam `test` com `@ActiveProfiles("test")`. **Sem valor padrão para segredo ou senha** em nenhum perfil com PostgreSQL (o H2 em memória do perfil `test` usa `sa` e senha vazia): se faltar variável de ambiente, a aplicação falha ao subir (a mensagem de erro pode ser indireta; ver `.env.example`). `spring.jpa.open-in-view=false`.
-- **Banco:** só Liquibase, também nos testes (o perfil `test` não desliga o Liquibase). Arquivos numerados (`001-create-donor-table.yaml`), incluídos no `db.changelog-master.yaml`; dados de exemplo em changeSet com contexto `dev`/`test`, nunca em `prod`. Até a primeira release (Parte 8), changeSets aplicados podem ser editados diretamente e o Diego recria o banco de dev. A partir da primeira release, um changeSet aplicado nunca é editado: crie outro. Schema `public` padrão. Sem `columnDefinition` específico de banco. Dados de exemplo: sem id informado (o banco gera), created_at fixo em UTC, CPFs fictícios válidos, contexto dev,test.
-- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da primeira versão, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
+- **Banco:** só Liquibase, também nos testes (o perfil `test` não desliga o Liquibase). Arquivos numerados (`001-create-donor-table.yaml`), incluídos no `db.changelog-master.yaml`; dados de exemplo em changeSet com contexto `dev`/`test`, nunca em `prod`. Só até a tag `v0.1.0`, changeSets aplicados podem ser editados diretamente e o Diego recria o banco de dev. A partir dessa tag, um changeSet aplicado nunca é editado: toda mudança de esquema entra num changeSet novo. Schema `public` padrão. Sem `columnDefinition` específico de banco. Dados de exemplo: sem id informado (o banco gera), created_at fixo em UTC, CPFs fictícios válidos, contexto dev,test.
+- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da tag `v0.1.0`, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - **Frontend (quando chegar):** React + TypeScript + Vite em `frontweb/`. **Use `yarn`, nunca `npm`.**
 
 ## Segurança e privacidade
