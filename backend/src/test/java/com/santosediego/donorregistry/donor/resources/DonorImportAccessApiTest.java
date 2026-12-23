@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.resources;
+package com.santosediego.donorregistry.donor.resources;
 
 import static com.santosediego.donorregistry.support.ImportFiles.file;
 import static com.santosediego.donorregistry.support.ImportFiles.utf8;

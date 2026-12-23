@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.resources;
+package com.santosediego.donorregistry.config;
 
 import static com.santosediego.donorregistry.support.DonorRequests.fullBody;
 import static com.santosediego.donorregistry.support.DonorRequests.minimalBody;

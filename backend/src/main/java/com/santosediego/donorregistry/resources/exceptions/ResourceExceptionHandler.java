@@ -34,6 +34,7 @@ import com.santosediego.donorregistry.auth.services.exceptions.SetupClosedExcept
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.SetupCodeRejectedException;
 import com.santosediego.donorregistry.auth.services.exceptions.WrongCurrentPasswordException;
+import com.santosediego.donorregistry.donor.resources.exceptions.ImportError;
 import com.santosediego.donorregistry.donor.services.exceptions.DuplicateCpfException;
 import com.santosediego.donorregistry.donor.services.exceptions.ExportInterruptedException;
 import com.santosediego.donorregistry.donor.services.exceptions.ImportConflictException;

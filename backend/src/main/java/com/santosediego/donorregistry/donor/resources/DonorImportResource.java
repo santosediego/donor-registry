@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.resources;
+package com.santosediego.donorregistry.donor.resources;
 
 import java.io.IOException;
 import java.io.InputStream;
