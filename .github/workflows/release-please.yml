@@ -24,5 +24,7 @@ jobs:
       # GITHUB_TOKEN on purpose: the CI of the release pull request waits for a manual approval (see README)
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
+          # Explícita: o padrão da action é a branch padrão do repositório (dev).
+          target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

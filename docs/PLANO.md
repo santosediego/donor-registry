@@ -674,7 +674,7 @@ Notas:
 
 
 ### Versionamento (Parte 8)
-- **Onde roda:** o workflow `release-please.yml` roda só na `main`. O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
+- **Onde roda:** o workflow `release-please.yml` roda só na `main`, com a branch-alvo explícita (`target-branch: main`), porque o padrão da action é a branch padrão do repositório (`dev`). O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
 - **Exceção de branch:** o PR de release vem da branch do robô direto para a `main`.
 - **Tipo de merge:** só merge commit. O release-please lê os commits um a um, então **todo** commit segue Conventional Commits. Ele também lê a descrição do merge commit, que o GitHub preenche com o título do PR: ela é apagada no merge, para a mudança não sair duplicada. `BEGIN_COMMIT_OVERRIDE` não funciona com merge commit.
 - **`0.x`:** `bump-minor-pre-major` ligado (`feat!` vai para `0.(x+1).0`) e `bump-patch-for-minor-pre-major` desligado (`feat` continua sendo minor). A `1.0.0` só a pedido, com o rodapé `Release-As: 1.0.0`.
