@@ -27,6 +27,11 @@ databaseChangeLog:
                   type: VARCHAR(255)
                   constraints:
                     nullable: false
+              # Nullable on purpose: the accounts the tests build with UserAccountFactory need no recovery
+              # code. The application always fills it when it creates the administrator.
+              - column:
+                  name: recovery_code_hash
+                  type: VARCHAR(255)
               # Single administrator: this column can only hold 1 (check below) and is unique,
               # so the table accepts at most one row, even with concurrent inserts.
               # NOT NULL is required: a NULL passes the check and does not collide in the unique index.
@@ -47,12 +52,6 @@ databaseChangeLog:
               - column:
                   name: updated_at
                   type: timestamp
-              # Last column on purpose (the order is part of the schema). Nullable on purpose: the accounts
-              # the tests build with UserAccountFactory need no recovery code. The application always
-              # fills it when it creates the administrator.
-              - column:
-                  name: recovery_code_hash
-                  type: VARCHAR(255)
         # Plain SQL on purpose: Liquibase silently ignores the "checkConstraint" column attribute.
         - sql:
             sql: ALTER TABLE tb_user_account ADD CONSTRAINT ck_tb_user_account_singleton CHECK (singleton = 1)

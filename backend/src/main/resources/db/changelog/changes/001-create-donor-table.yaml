@@ -40,19 +40,19 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: marital_status
+                  name: blood_type
                   type: VARCHAR(3)
               - column:
-                  name: blood_type
+                  name: weight
+                  type: NUMERIC(4,1)
+              - column:
+                  name: marital_status
                   type: VARCHAR(3)
               - column:
                   name: phone
                   type: VARCHAR(11)
                   constraints:
                     nullable: false
-              - column:
-                  name: weight
-                  type: NUMERIC(4,1)
               - column:
                   name: created_at
                   type: timestamp
