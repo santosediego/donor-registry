@@ -323,7 +323,7 @@ Todos os testes devem passar. Eles usam o perfil `test` (H2 em memória), então
 
 ## Como lançar uma versão
 
-O [release-please](https://github.com/googleapis/release-please) lê os commits que chegam à `main` e abre um **PR de release**, com a versão nova no `backend/pom.xml` e o `CHANGELOG.md`. Quando você faz o merge desse PR, ele cria a tag `vX.Y.Z` e o GitHub Release. Ninguém muda a versão, cria tag nem edita o `CHANGELOG.md` à mão.
+O [release-please](https://github.com/googleapis/release-please) lê os commits que chegam à `main` e abre um **PR de release**, com a versão nova no `backend/pom.xml` e o `CHANGELOG.md`. Quando você faz o merge desse PR, ele cria a tag `vX.Y.Z` e o GitHub Release. Ninguém muda a versão, cria tag nem edita o `CHANGELOG.md` à mão. A branch-alvo (`main`) é explícita no workflow (`target-branch`), porque o padrão da action é a branch padrão do repositório, que aqui é a `dev`.
 
 O tipo do commit decide a versão: `fix:` sobe o último número (`0.1.0` → `0.1.1`); `feat:` sobe o do meio (`0.1.0` → `0.2.0`); enquanto for `0.x`, uma mudança incompatível (`feat!:`) também sobe o do meio; `docs`, `test`, `refactor`, `chore`, `build` e `ci` não geram versão. A `1.0.0` só sai a pedido: um commit com o rodapé `Release-As: 1.0.0`.
 
