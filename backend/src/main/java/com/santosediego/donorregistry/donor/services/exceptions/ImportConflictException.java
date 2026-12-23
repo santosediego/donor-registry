@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services.exceptions;
+package com.santosediego.donorregistry.donor.services.exceptions;
 
 /** A CPF of the file was registered by another request while the import was saving. */
 public class ImportConflictException extends RuntimeException {

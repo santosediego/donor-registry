@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services;
+package com.santosediego.donorregistry.donor.services;
 
 import java.time.Instant;
 import java.util.List;
@@ -23,9 +23,9 @@ import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;
 import com.santosediego.donorregistry.donor.entities.enums.State;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
 import com.santosediego.donorregistry.donor.repositories.DonorSearchQueries;
-import com.santosediego.donorregistry.services.exceptions.DuplicateCpfException;
-import com.santosediego.donorregistry.services.exceptions.InvalidSortException;
-import com.santosediego.donorregistry.services.exceptions.ResourceNotFoundException;
+import com.santosediego.donorregistry.donor.services.exceptions.DuplicateCpfException;
+import com.santosediego.donorregistry.donor.services.exceptions.InvalidSortException;
+import com.santosediego.donorregistry.donor.services.exceptions.ResourceNotFoundException;
 
 @Service
 public class DonorService {

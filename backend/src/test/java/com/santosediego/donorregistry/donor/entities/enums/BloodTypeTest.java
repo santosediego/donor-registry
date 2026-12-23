@@ -14,7 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
+import com.santosediego.donorregistry.donor.services.exceptions.InvalidEnumValueException;
 
 class BloodTypeTest {
 

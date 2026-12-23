@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services;
+package com.santosediego.donorregistry.donor.services;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,7 +12,7 @@ import com.santosediego.donorregistry.donor.dto.DonorImportResultDTO;
 import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
-import com.santosediego.donorregistry.services.exceptions.ImportConflictException;
+import com.santosediego.donorregistry.donor.services.exceptions.ImportConflictException;
 
 /** Saves the donors read from a CSV: all of the new ones or none. Who already exists is not touched. */
 @Service

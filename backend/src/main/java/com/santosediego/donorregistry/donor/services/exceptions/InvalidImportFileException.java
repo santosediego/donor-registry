@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services.exceptions;
+package com.santosediego.donorregistry.donor.services.exceptions;
 
 /** The CSV file as a whole is refused. The message never carries content of the file. */
 public class InvalidImportFileException extends RuntimeException {

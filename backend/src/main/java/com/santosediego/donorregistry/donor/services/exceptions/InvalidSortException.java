@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services.exceptions;
+package com.santosediego.donorregistry.donor.services.exceptions;
 
 import java.util.List;
 

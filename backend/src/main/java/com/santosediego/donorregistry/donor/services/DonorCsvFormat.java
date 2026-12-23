@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services;
+package com.santosediego.donorregistry.donor.services;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

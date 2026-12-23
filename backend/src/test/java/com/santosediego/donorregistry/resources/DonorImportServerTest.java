@@ -27,7 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import com.santosediego.donorregistry.services.DonorCsvReader;
+import com.santosediego.donorregistry.donor.services.DonorCsvReader;
 import com.santosediego.donorregistry.support.LoginServerTestSupport;
 
 /**

@@ -27,7 +27,7 @@ import com.santosediego.donorregistry.donor.entities.enums.BloodType;
 import com.santosediego.donorregistry.donor.entities.enums.Gender;
 import com.santosediego.donorregistry.donor.entities.enums.MaritalStatus;
 import com.santosediego.donorregistry.donor.entities.enums.State;
-import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
+import com.santosediego.donorregistry.donor.services.exceptions.InvalidEnumValueException;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;

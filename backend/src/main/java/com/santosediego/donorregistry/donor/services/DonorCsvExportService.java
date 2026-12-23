@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services;
+package com.santosediego.donorregistry.donor.services;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.santosediego.donorregistry.donor.dto.DonorExportDTO;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
-import com.santosediego.donorregistry.services.exceptions.ExportInterruptedException;
+import com.santosediego.donorregistry.donor.services.exceptions.ExportInterruptedException;
 
 /**
  * Writes every donor as CSV into a stream: no file on disk and no state kept in the service.

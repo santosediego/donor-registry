@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.santosediego.donorregistry.services.DonorCsvExportService;
+import com.santosediego.donorregistry.donor.services.DonorCsvExportService;
 
 import jakarta.servlet.http.HttpServletResponse;
 

@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services.exceptions;
+package com.santosediego.donorregistry.donor.services.exceptions;
 
 /**
  * The export failed after it started to write. No cause on purpose: the server log would print its

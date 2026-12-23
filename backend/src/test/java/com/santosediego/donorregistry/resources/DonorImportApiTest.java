@@ -46,7 +46,7 @@ import com.santosediego.donorregistry.donor.dto.DonorExportDTO;
 import com.santosediego.donorregistry.donor.entities.Address;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
-import com.santosediego.donorregistry.services.DonorService;
+import com.santosediego.donorregistry.donor.services.DonorService;
 import com.santosediego.donorregistry.support.ApiTestSupport;
 import com.santosediego.donorregistry.support.TestCpf;
 

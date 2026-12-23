@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services.exceptions;
+package com.santosediego.donorregistry.donor.services.exceptions;
 
 // Never carries data of the existing donor (privacy)
 public class DuplicateCpfException extends RuntimeException {

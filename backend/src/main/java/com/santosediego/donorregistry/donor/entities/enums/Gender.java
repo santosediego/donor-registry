@@ -2,7 +2,7 @@ package com.santosediego.donorregistry.donor.entities.enums;
 
 import java.util.Arrays;
 
-import com.santosediego.donorregistry.services.exceptions.InvalidEnumValueException;
+import com.santosediego.donorregistry.donor.services.exceptions.InvalidEnumValueException;
 
 public enum Gender {
 

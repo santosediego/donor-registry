@@ -1,4 +1,4 @@
-package com.santosediego.donorregistry.services;
+package com.santosediego.donorregistry.donor.services;
 
 import static com.santosediego.donorregistry.support.CsvFiles.BOM;
 import static com.santosediego.donorregistry.support.CsvFiles.HEADER_LINE;
@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
 
 import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
 import com.santosediego.donorregistry.donor.dto.ImportLineError;
-import com.santosediego.donorregistry.services.exceptions.InvalidImportFileException;
-import com.santosediego.donorregistry.services.exceptions.InvalidImportLinesException;
+import com.santosediego.donorregistry.donor.services.exceptions.InvalidImportFileException;
+import com.santosediego.donorregistry.donor.services.exceptions.InvalidImportLinesException;
 import com.santosediego.donorregistry.support.TestCpf;
 
 import jakarta.validation.Validation;

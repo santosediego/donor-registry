@@ -44,7 +44,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.santosediego.donorregistry.donor.entities.Address;
 import com.santosediego.donorregistry.donor.entities.Donor;
 import com.santosediego.donorregistry.donor.repositories.DonorRepository;
-import com.santosediego.donorregistry.services.DonorCsvExportService;
+import com.santosediego.donorregistry.donor.services.DonorCsvExportService;
 import com.santosediego.donorregistry.support.ApiTestSupport;
 import com.santosediego.donorregistry.support.TestCpf;
 

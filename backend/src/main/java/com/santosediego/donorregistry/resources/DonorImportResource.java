@@ -16,8 +16,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.santosediego.donorregistry.donor.dto.DonorImportResultDTO;
 import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
-import com.santosediego.donorregistry.services.DonorCsvReader;
-import com.santosediego.donorregistry.services.DonorImportService;
+import com.santosediego.donorregistry.donor.services.DonorCsvReader;
+import com.santosediego.donorregistry.donor.services.DonorImportService;
 
 /** Needs a login and the CSRF token: the route is not in the public list of SecurityConfig. */
 @RestController

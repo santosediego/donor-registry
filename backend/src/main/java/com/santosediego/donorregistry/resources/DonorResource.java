@@ -20,7 +20,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.santosediego.donorregistry.donor.dto.DonorDTO;
 import com.santosediego.donorregistry.donor.dto.DonorRequestDTO;
 import com.santosediego.donorregistry.donor.dto.DonorSummaryDTO;
-import com.santosediego.donorregistry.services.DonorService;
+import com.santosediego.donorregistry.donor.services.DonorService;
 
 import jakarta.validation.Valid;
 
