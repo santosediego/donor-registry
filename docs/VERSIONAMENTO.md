@@ -4,6 +4,11 @@ O [release-please](https://github.com/googleapis/release-please) lê os commits 
 
 O tipo do commit decide a versão: `fix:` sobe o último número (`0.1.0` → `0.1.1`); `feat:` sobe o do meio (`0.1.0` → `0.2.0`); enquanto for `0.x`, uma mudança incompatível (`feat!:`) também sobe o do meio; `docs`, `test`, `refactor`, `chore`, `build` e `ci` não geram versão. A `1.0.0` só sai a pedido: um commit com o rodapé `Release-As: 1.0.0`.
 
+## Papel de cada branch
+
+- `dev`: integração. Tudo chega nela primeiro, com CI verde, antes de seguir para a `main`.
+- `main`: versões publicadas. Só recebe PR vindo da `dev` (exceto o PR de release do robô), e é nela que nascem as tags.
+
 ## Uma vez só: ajustar o repositório
 
 Já foi feito neste repositório (2026-12-23).
