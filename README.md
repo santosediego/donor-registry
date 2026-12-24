@@ -15,11 +15,11 @@
 
 Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API REST, sem telas.
 
-É também um exercício de **delegação do desenvolvimento a uma IA** (ver "Como este projeto foi feito", no fim).
+É a **releitura, atualização e melhoria de um antigo projeto meu**, feito para uma ONG. O objetivo é aprender e praticar a **delegação do desenvolvimento a uma IA** (Claude e Claude Code): o código é gerado pelo Claude Code, e eu escrevo os cenários de teste, reviso cada PR e faço todos os merges. O trabalho é dividido em partes, com uma branch e um PR para cada, e os testes são provados quebrando o código de propósito.
 
 ## Status
 
-Em desenvolvimento, com o **front-end em andamento**. A versão atual aparece no selo acima.
+Em desenvolvimento, o **front-end ainda será feito**. A versão atual aparece no selo acima.
 
 - O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - As versões publicadas ficam em [Releases](https://github.com/santosediego/donor-registry/releases).
@@ -59,7 +59,7 @@ Só é preciso ter o Docker com o plugin Compose. Os comandos rodam a partir da 
    openssl rand -base64 24
    ```
 
-3. Suba os serviços e confira se `db`, `app` e `proxy` estão `healthy`:
+3. Suba os serviços e confira se `db`, `app` e `proxy` estão `healthy` (o `proxy` leva cerca de 30 segundos, e um `docker compose ps` imediato pode mostrar `starting`):
 
    ```bash
    docker compose up -d --build
@@ -111,7 +111,3 @@ O texto completo, inclusive o que os logs registram, está em [`docs/SEGURANCA.m
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): as partes do projeto e o estado de cada uma.
 - [`docs/postman/`](docs/postman/README.md): a coleção do Postman da API e como usá-la.
 - [`docs/design/`](docs/design/): protótipos de tela em HTML, referência visual para o futuro front-end (não são código de produção).
-
-## Como este projeto foi feito
-
-Este projeto é um exercício de **desenvolvimento delegado a uma IA**. O código foi gerado pelo Claude Code; eu escrevi os cenários de teste, revisei cada PR e fiz todos os merges. O trabalho é dividido em partes: uma branch por parte, um PR para cada, e testes com verificações propositais ("quebrar o código" para provar que o teste falha) em cada etapa.
