@@ -85,6 +85,20 @@ Números do teste no LXC, feito com o limite de memória do app em `320m` (o pad
 | `TZ` | Fuso dos logs e da data do arquivo CSV exportado | não |
 | `DB_DEV_PORT` | Porta no `127.0.0.1` para olhar o banco (só com `compose.dev.yaml`) | não |
 
+### Memória do app (`APP_MEM_LIMIT`)
+
+É o teto de memória do contêiner do app. A JVM usa 65% dele como heap, e é no heap que o Argon2id roda; o resto fica para metaspace, pilhas de threads e buffers nativos.
+
+É um **teto, não uma reserva**: o Docker não separa essa memória de antemão, mas o servidor precisa ter a RAM livre quando o app crescer. Quando o servidor tem swap, o Docker deixa o app usar swap além do limite (o compose não define `memswap_limit`).
+
+Medido **sem swap** (limite de swap igual ao de memória, 24/12/2026), com 2 CPUs de cota:
+
+- `320m` não sobe: sem nenhuma carga o app já usa cerca de 350 MiB.
+- `512m` é morto pelo kernel em 10 logins simultâneos.
+- `768m` passou em tudo com 20 000 doadores (importação, 10 logins, CSV, backup e restauração), com pico de 645,3 MiB.
+
+A folga do `768m` sobre o pico é de 19%, abaixo dos 25% da regra definida antes de medir; foi aceita como exceção. O LXC acima foi testado com `320m`, usando swap, e **não** com `768m`. Método e tabela completa em [`PLANO.md`](PLANO.md#ambientes-testados-e-limite-de-memória-parte-18).
+
 ## Portas
 
 | Porta | Quem publica | Observação |

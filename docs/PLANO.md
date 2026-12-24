@@ -464,6 +464,38 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 - **Dependências:** `donor` não referencia `auth`, `backup`, `settings` nem `report` (`DonorPackageIndependenceTest`). `backup` e `report` usam o `donor`.
 - **Nomes de pacote em texto:** as consultas `SELECT new ...` do `DonorRepository` citam o pacote dos DTOs; o compilador não confere, só a subida e os testes.
 
+### Ambientes testados e limite de memória (Parte 18)
+
+**LXC do Proxmox (24/12/2026).** Proxmox VE 9.3.1, kernel 7.0.14-35-pve; LXC não privilegiado, Debian 13 (template 13.6), `nesting=1` e `keyctl=1`; Docker 29.10.2, Compose v5.8.1, buildx v0.39.1; 2 núcleos, 3 GB de RAM, 1 GB de swap, 16 GB de disco. Build em 61 s; três serviços `healthy` em 120 s, com os downloads (`db` 5,9 s, `app` 16,5 s). Pico no build: 573 MB de processos (3048 MB com o cache do kernel; swap 70 MB). Em repouso com `320m`: 459 MB usados e 70 MB de swap; `app` 316/320 MiB, `db` 44 MiB, `proxy` 5,7 MiB. Disco: 3,5 de 16 GB (imagens 1,37 GB, volumes 48 MB, cache de build 1,65 GB). Acesso de outra máquina da rede privada, backup e restauração (1 doador, CSV idêntico) e reboot (voltou em cerca de 1 minuto, com os dados; sessão caiu com 401 e o login funcionou). Limite de memória: com `320m`, até 165 MiB de swap e 845 batidas no limite depois do backup, sem OOM; com `512m`, 392 MiB e zero swap (testado só o backup). **Não testado:** 2 GB de RAM e 8 GB de disco, VPS com certificado Let's Encrypt, Windows.
+
+**Medição de memória sem swap.** Feita num notebook com 12 CPUs, num projeto de compose isolado. Método, para repetir:
+
+- Um arquivo de override (fora do repositório) define, no serviço `app`, `memswap_limit` igual a `APP_MEM_LIMIT` e, nas rodadas de 2 CPUs, `cpus: "2"`. Prova: `Memory` igual a `MemorySwap` no `docker inspect` e `memory.swap.max` igual a `0`.
+- Cada rodada começa de volumes vazios: subir; criar o administrador; importar 20 000 doadores fictícios por CSV; 10 logins simultâneos, cada um de um contêiner com IP próprio, passando pelo proxy (do mesmo IP eles seriam enfileirados); exportar o CSV; exportar o backup; `down -v`; subir de novo e restaurar.
+- Amostragem de `anon` (`memory.stat` do cgroup, lido do host) a cada 1 s nas rodadas de 12 CPUs e a cada 0,1 s nas de 2 CPUs. Nas mortes por kill vale o `anon-rss` do log do kernel, porque a amostra pode perder o salto final. O reinício zera o `OOMKilled` e os contadores do cgroup.
+
+| CPUs / heap / limite | Resultado | Onde falhou | `anon` sem carga, threads | Pico de `anon` | `memory.peak` |
+|---|---|---|---|---|---|
+| 12 / 65% / `320m` | OOM do kernel | na subida | não subiu | cerca de 317 MiB | 320 MiB |
+| 12 / 65% / `384m` | OOM do kernel | importação | não registrado | 381,4 MiB | 384 MiB |
+| 12 / 65% / `512m` | OOM do kernel | 10 logins | não registrado | 508,8 MiB | 512 MiB |
+| 2 / 65% / `320m` | OOM do kernel | na subida | não subiu | 317,8 MiB | 320 MiB |
+| 2 / 65% / `512m` | OOM do kernel | 10 logins | 346,8 MiB, 30 | 508,8 MiB | 497,7 MiB |
+| 2 / 65% / `768m` | passou tudo | | 350,0 MiB, 30 | 645,3 MiB | 686,9 MiB |
+| 2 / 50% / `512m` | `OutOfMemoryError` do Java | 10 logins | 355,7 MiB, 30 | 467,4 MiB | 505,6 MiB |
+
+Swap foi 0 em todas. Na rodada que passou: importação em 4,1 s, 10 logins com 204 (o mais lento em 0,9 s), CSV em 0,5 s, backup em 0,4 s, restauração em 2,1 s, sem OOM nem reinício.
+
+**Decisão.** O padrão passou de `320m` para `768m` (substitui o da Parte 14). Pela regra definida antes de medir (limite de pelo menos 1,25 vez o pico), nenhum valor testado servia: `768m` tem 19% de folga. O Diego aceitou como **exceção**. Mudar o `MaxRAMPercentage` foi descartado: com 50% em `512m` o heap acabou nos 10 logins (`OutOfMemoryError`), e o consumo sem carga não caiu.
+
+**Medições antigas.** O "passa com `256m`" da Parte 14 rodou com swap disponível (o compose não limita o swap). Sem swap, `320m` não sobe.
+
+**Achado para a Parte 19.** O login limita tentativas **por endereço** (de propósito, para ninguém trancar o administrador), mas não limita a **concorrência** do hash de senha: cada Argon2id usa uns 19 MiB, dentro do heap, e endereços diferentes rodam em paralelo. A correção é um limite de concorrência, não de tentativas. A rodada de `512m` com 50% falhou por isso, com `OutOfMemoryError` de heap. A recuperação por código usa o mesmo tipo de limitador por endereço (não medido).
+
+**Não medido.** Exportação, backup e restauração abaixo de `768m`; em qual passo ocorreu o pico de `768m`; mais de 10 logins simultâneos; qualquer limite com swap por este método.
+
+**Ressalvas.** `cpus: "2"` é cota de CPU, não núcleos reais (o `nproc` continua em 12). 10 logins de IPs diferentes são o pior caso testado, não o uso normal.
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.
