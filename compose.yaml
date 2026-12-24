@@ -85,7 +85,7 @@ services:
       timeout: 5s
       retries: 6
       start_period: 60s
-    mem_limit: ${APP_MEM_LIMIT:-320m}
+    mem_limit: ${APP_MEM_LIMIT:-768m}
     read_only: true
     tmpfs:
       - /tmp

@@ -46,8 +46,27 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
 | `PROXY_PORT` | `8080` (ou outra livre) | `80` | `80` e `443` (veja HTTPS) |
 | `TZ` | `America/Sao_Paulo` | `UTC` | `UTC` |
 
-- **Proxmox:** o Docker dentro de um LXC precisa da opção `nesting` ligada (e, conforme a versão, `keyctl`) nas opções do contêiner. Acesse só pela VPN; não abra a porta na internet. **Não testado por mim.**
+- **Proxmox:** o Docker dentro de um LXC precisa da opção `nesting` ligada (e, conforme a versão, `keyctl`) nas opções do contêiner. Testado num LXC não privilegiado com `nesting=1` e `keyctl=1`, as duas ligadas juntas (ver ["Ambientes testados"](#ambientes-testados)). Acesse só pela VPN; não abra a porta na internet.
 - **VPS:** o HTTPS **não vem pronto**. O modelo `deploy/nginx/https.conf.example` (inativo) traz o passo a passo com certbot e a alternativa com Caddy. Com HTTPS use `COOKIE_SECURE=true`; com `true` e sem HTTPS o login "não pega" (o navegador descarta o cookie). **Não testado por mim:** a emissão do certificado com Let's Encrypt. Testei o mesmo arquivo com um certificado autoassinado.
+
+## Ambientes testados
+
+| Ambiente | Situação | Detalhes |
+|---|---|---|
+| Local (Docker em Linux) | testado | |
+| LXC do Proxmox VE | testado em 24/12/2026 | Proxmox VE 9.3.1 (kernel 7.0.14-35-pve); LXC não privilegiado, Debian 13 (template 13.6), `nesting=1` e `keyctl=1`; Docker 29.10.2, Compose v5.8.1, buildx v0.39.1; 2 núcleos, 3 GB de RAM, 1 GB de swap, 16 GB de disco |
+| VPS com HTTPS | **não testado** | |
+| Windows | **não testado** | |
+
+Números do teste no LXC, feito com o limite de memória do app em `320m` (o padrão da época):
+
+- Primeiro `docker compose up -d --build`: build em 61 s; os três serviços `healthy` em 120 s, com os downloads (`db` em 5,9 s, `app` em 16,5 s).
+- Memória no build: pico de 573 MB de processos (3048 MB contando o cache do kernel; 70 MB de swap).
+- Em repouso: 459 MB usados e 70 MB de swap; `app` com 316 de 320 MiB, `db` com 44 MiB, `proxy` com 5,7 MiB.
+- Disco: 3,5 GB usados de 16 (imagens 1,37 GB, volumes 48 MB, cache de build 1,65 GB).
+- A partir de outra máquina da rede privada, `GET /setup/status` respondeu `{"setupRequired":true,"canRestore":true}`.
+- Backup e restauração funcionaram (1 doador restaurado, CSV exportado idêntico).
+- Depois de reiniciar o LXC, o sistema voltou sozinho em cerca de 1 minuto, com os dados; a sessão caiu (401, esperado) e o login funcionou.
 
 ## Variáveis do `.env`
 
@@ -62,9 +81,23 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
 | `PROXY_PORT` | Porta publicada pelo proxy | não |
 | `NETWORK_SUBNET` | Sub-rede interna (não pode colidir com a LAN ou a VPN) | não |
 | `PROXY_IP` | IP fixo do proxy, dentro da sub-rede. É o único de que o app aceita o `X-Forwarded-For` | não |
-| `APP_MEM_LIMIT` | Limite de memória do app (padrão `320m`) | não |
+| `APP_MEM_LIMIT` | Limite de memória do app (padrão `768m`) | não |
 | `TZ` | Fuso dos logs e da data do arquivo CSV exportado | não |
 | `DB_DEV_PORT` | Porta no `127.0.0.1` para olhar o banco (só com `compose.dev.yaml`) | não |
+
+### Memória do app (`APP_MEM_LIMIT`)
+
+É o teto de memória do contêiner do app. A JVM usa 65% dele como heap, e é no heap que o Argon2id roda; o resto fica para metaspace, pilhas de threads e buffers nativos.
+
+É um **teto, não uma reserva**: o Docker não separa essa memória de antemão, mas o servidor precisa ter a RAM livre quando o app crescer. Quando o servidor tem swap, o Docker deixa o app usar swap além do limite (o compose não define `memswap_limit`).
+
+Medido **sem swap** (limite de swap igual ao de memória, 24/12/2026), com 2 CPUs de cota:
+
+- `320m` não sobe: sem nenhuma carga o app já usa cerca de 350 MiB.
+- `512m` é morto pelo kernel em 10 logins simultâneos.
+- `768m` passou em tudo com 20 000 doadores (importação, 10 logins, CSV, backup e restauração), com pico de 645,3 MiB.
+
+A folga do `768m` sobre o pico é de 19%, abaixo dos 25% da regra definida antes de medir; foi aceita como exceção. O LXC acima foi testado com `320m`, usando swap, e **não** com `768m`. Método e tabela completa em [`PLANO.md`](PLANO.md#ambientes-testados-e-limite-de-memória-parte-18).
 
 ## Portas
 
@@ -78,7 +111,7 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
 ## Recuperação e manutenção
 
 - **Perdi a senha e o código de recuperação:** `docker compose run --rm app reset-admin` (pede a senha nova duas vezes, sem eco, e mostra um código de recuperação novo, uma vez). Veja ["Perdi a senha"](EXECUTAR-LOCAL.md#perdi-a-senha).
-- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo.
+- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo. O corpo da restauração não é o arquivo puro (são 2 bytes com o tamanho da senha, a senha e o arquivo): monte-o com [`build-restore-body.py`](postman/build-restore-body.py), como explica o [`postman/README.md`](postman/README.md#restaurar-um-backup).
 - **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
 - **Os changeSets publicados estão congelados.** Desde a tag `v0.1.0`, um changeSet já aplicado não muda mais: toda mudança de esquema entra num changeSet novo, e atualizar de uma versão publicada para outra não exige recriar o banco. Um banco criado **antes** da `v0.1.0` ainda pode precisar ser recriado: se o app não subir sobre ele, leve os dados assim: (1) **antes** do `git pull`, com a versão antiga no ar, exporte o backup criptografado (`POST /backup/export`) e confira que o arquivo foi salvo; (2) `docker compose down -v` (**apaga os dados**); (3) `git pull` e `docker compose up -d --build`; (4) no primeiro uso, restaure o backup (`POST /setup/restore`, com o novo código de configuração; o corpo se monta com `docs/postman/build-restore-body.py`). Se a versão antiga já não sobe, volte o código ao commit anterior, exporte e siga os passos.
 - **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora.
