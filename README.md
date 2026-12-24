@@ -53,6 +53,8 @@ Só é preciso ter o Docker com o plugin Compose. Os comandos rodam a partir da 
    cp deploy/env/local.env.example .env
    ```
 
+   Para acessar de **outra máquina da rede** (por exemplo, num servidor), use `deploy/env/proxmox.env.example` no lugar de `local.env.example` (porta 80; ver [`docs/DOCKER.md`](docs/DOCKER.md)).
+
 2. Preencha no `.env` a senha do banco (`DB_PASSWORD`). Para gerar uma:
 
    ```bash
@@ -98,7 +100,8 @@ O texto completo, inclusive o que os logs registram, está em [`docs/SEGURANCA.m
 - Um único administrador.
 - A restauração do backup só funciona numa instalação nova, sem administrador e sem doadores.
 - O HTTPS não vem pronto: há só o modelo [`deploy/nginx/https.conf.example`](deploy/nginx/https.conf.example).
-- As sessões ficam em memória: reiniciar o servidor desloga.
+- As sessões ficam em memória (decisão de projeto): reiniciar o servidor desloga.
+- Testado em Linux local e em LXC do Proxmox; **ainda não testados**: VPS com HTTPS e Windows.
 
 ## Documentação
 
