@@ -81,7 +81,7 @@ Números do teste no LXC, feito com o limite de memória do app em `320m` (o pad
 | `PROXY_PORT` | Porta publicada pelo proxy | não |
 | `NETWORK_SUBNET` | Sub-rede interna (não pode colidir com a LAN ou a VPN) | não |
 | `PROXY_IP` | IP fixo do proxy, dentro da sub-rede. É o único de que o app aceita o `X-Forwarded-For` | não |
-| `APP_MEM_LIMIT` | Limite de memória do app (padrão `320m`) | não |
+| `APP_MEM_LIMIT` | Limite de memória do app (padrão `768m`) | não |
 | `TZ` | Fuso dos logs e da data do arquivo CSV exportado | não |
 | `DB_DEV_PORT` | Porta no `127.0.0.1` para olhar o banco (só com `compose.dev.yaml`) | não |
 
