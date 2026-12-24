@@ -41,7 +41,7 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 ## Versionamento
 
 - Versionamento semântico (`MAJOR.MINOR.PATCH`). A versão vive **só no `pom.xml`**. Enquanto for `0.x`, a API é considerada instável.
-- **Não altere a versão, crie tags nem edite `CHANGELOG.md` na mão.** O release-please faz isso (passo a passo na seção "Como lançar uma versão" do `README.md`).
+- **Não altere a versão, crie tags nem edite `CHANGELOG.md` na mão.** O release-please faz isso (passo a passo em `docs/VERSIONAMENTO.md`).
 - O tipo do commit decide a versão, então use o tipo certo: `fix:` = patch, `feat:` = minor; `feat!:` ou rodapé `BREAKING CHANGE:` = minor enquanto for `0.x` (major a partir da `1.0.0`). `docs:`, `test:`, `refactor:`, `chore:`, `build:` e `ci:` não geram versão. Não rotule funcionalidade nova como `chore:`.
 
 ## Idioma
@@ -82,7 +82,7 @@ Rode a partir de `backend/`. Use o Maven Wrapper (`./mvnw`, ou `mvnw.cmd` no Win
 - Testes do backend: `./mvnw test`
 - Subir o backend em dev: `./mvnw spring-boot:run` (PostgreSQL local; exige `backend/.env` preenchido a partir do `.env.example`, com `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`)
 - Subir para demonstração, sem PostgreSQL: `APP_PROFILE=test ./mvnw spring-boot:run` (H2 em memória, porta 8080)
-- Comando de redefinição do administrador (perdeu a senha e o código; a senha é pedida no terminal, nunca como argumento): `java -jar target/donor-registry-<versão>.jar reset-admin`, com as mesmas variáveis de ambiente do servidor. Detalhes na seção "Perdi a senha" do `README.md`.
+- Comando de redefinição do administrador (perdeu a senha e o código; a senha é pedida no terminal, nunca como argumento): `java -jar target/donor-registry-<versão>.jar reset-admin`, com as mesmas variáveis de ambiente do servidor. Detalhes na seção "Perdi a senha" de `docs/EXECUTAR-LOCAL.md`.
 - Docker (a partir da raiz do repositório; `.env` copiado de `deploy/env/*.env.example`): subir `docker compose up -d --build`; derrubar `docker compose down` (**`-v` apaga os dados**; use sempre um nome de projeto próprio nos testes: `docker compose -p donor-registry-test ...`); logs `docker compose logs app`; código de primeiro uso `docker compose exec app cat /app/data/setup-code.txt`; com o banco publicado para desenvolvimento `docker compose -f compose.yaml -f compose.dev.yaml up -d`
 - `reset-admin` no Docker (contêiner próprio, nunca `exec`; precisa de terminal): `docker compose run --rm app reset-admin`
 - Build: `./mvnw clean package` (roda os testes e gera o jar em `backend/target/`)
