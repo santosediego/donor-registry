@@ -7,7 +7,7 @@ Como subir a API na sua máquina, com o Maven Wrapper, e rodar os testes.
 | Item | Tecnologia |
 |------|------------|
 | Java | 25 (LTS) |
-| Spring Boot | 4.1.2 |
+| Spring Boot | 4.2.1 |
 | Maven | via Maven Wrapper (`./mvnw`) |
 | Persistência | Spring Data JPA (Hibernate) |
 | Migrações de banco | Liquibase (YAML) |

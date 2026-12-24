@@ -18,7 +18,7 @@ Documento de trabalho para o desenvolvimento do projeto, pensado para ser usado 
 | Senha padrão | Não existe: o primeiro uso pede a senha do administrador |
 | Recuperação | Código de recuperação (formato a decidir na etapa de autenticação), mostrado uma única vez; se perder também o código, comando de **redefinição do administrador** rodado no terminal do servidor |
 | Contato, nome da entidade e logo | Viram **configuração** (tabela e tela), saem do código |
-| Esquema do banco | **Liquibase** (YAML), no lugar do `create.sql` gerado à mão. Até a tag `v0.1.0` os changeSets já aplicados podem ser editados e o banco de dev recriado; a partir dela, nunca se edita, cria-se um novo |
+| Esquema do banco | **Liquibase** (YAML), no lugar do `create.sql` gerado à mão. Até a tag `v0.1.0` os changeSets já aplicados podiam ser editados e o banco de dev recriado; desde ela, nunca se edita, cria-se um novo |
 | Exportação | **CSV e backup**, com papéis diferentes (ver seção 6) |
 | Primeiro uso | Protegido por um **código de configuração** gerado pelo back na primeira inicialização; sem ele não se cria o administrador nem se restaura backup (ver seção 4, Autenticação) |
 | Distribuição | **Docker** (`compose` com banco, back e front) e um README de "como rodar" são o essencial. O **script de instalação** é opcional, fica para o fim |
@@ -326,7 +326,7 @@ Arquivo **da aplicação** (não é um `pg_dump`): JSON versionado, comprimido e
   - Por que gzip: o JSON é repetitivo; 20 000 doadores são 8 MB de JSON. O risco clássico de comprimir antes de cifrar (CRIME/BREACH) exige um atacante que injeta texto e observa o tamanho; aqui o arquivo é baixado uma vez pelo administrador.
   - **JSON:** `format`, `formatVersion`, `createdAt`, `administrator` (usuário, hash da senha, hash do código de recuperação, datas), `settings`, `logo` (ou `null`, base64), `donors` (todos os campos, datas de criação e alteração, `address` ou `null`) e, **no fim**, `counts` (doadores, endereços, logo), calculado do que foi escrito e conferido na leitura **antes do commit**.
 - **O que entra e o que não entra.** Entram: doadores com endereço, configurações, logo e o administrador (o **hash** da senha, nunca a senha, e o hash do código de recuperação, sem o qual a recuperação ficaria morta). Não entram: sessões (em memória), contadores de tentativas, o código de primeiro uso, os `id`s e a coluna `singleton`. O carimbo que encerra sessões é o SHA-256 do hash da senha: voltando o hash, ele volta sozinho.
-- **Política de versão.** O arquivo carrega uma versão **própria** (um inteiro), não os ids do Liquibase (os changeSets podem ser reorganizados até a primeira versão, como na Parte 16c, por tabela e sem baseline único). Versão **mais nova** que a suportada: **422** "gerado por uma versão mais recente, atualize a aplicação", recusada antes de derivar a chave. Versão mais antiga: cada versão nova traz leitor para as anteriores; hoje só existe a 1.
+- **Política de versão.** O arquivo carrega uma versão **própria** (um inteiro), não os ids do Liquibase (os changeSets puderam ser reorganizados até a primeira versão, como na Parte 16c, por tabela e sem baseline único). Versão **mais nova** que a suportada: **422** "gerado por uma versão mais recente, atualize a aplicação", recusada antes de derivar a chave. Versão mais antiga: cada versão nova traz leitor para as anteriores; hoje só existe a 1.
 - **A rota pública, em ordem** (nada do corpo é lido antes do passo 5):
   1. o `Content-Length` declarado acima do limite recusa com 413, sem ler;
   2. já existe administrador: 404;
@@ -455,8 +455,8 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 
 ### Liquibase organizado (Parte 16c)
 - **Ordem:** as tabelas primeiro (`001` doador, `002` endereço, `003` conta, `004` configurações, `005` logo) e os dados de exemplo por último (`006` doadores, `007` endereços). Um arquivo, um changeSet, `id` igual ao nome do arquivo. Sem baseline único. O antigo `006` (`recovery_code_hash`) entrou na criação da tabela de conta. A ordem das colunas segue a convenção da seção 7.
-- **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (depois da primeira versão, com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
-- **Recriar o banco:** até a tag `v0.1.0`, mudar changeSets exige apagar o banco; depois dela, changeSets aplicados ficam congelados. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
+- **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
+- **Recriar o banco:** até a tag `v0.1.0`, mudar changeSets exigia apagar o banco; desde ela, changeSets aplicados estão congelados. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
 
 ### Pacote `donor` (Parte 16d)
 - O código do doador saiu da raiz e foi para `donor` (`dto`, `entities`, `repositories`, `resources`, `services`), como os outros pacotes por funcionalidade. Refatoração pura.
@@ -606,7 +606,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - Como o PUT é substituição completa, o formulário de edição precisa reenviar todos os campos que vieram do GET.
 
 ### Convenções
-- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da primeira versão, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
+- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Desde a primeira versão, a ordem das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - Sem `columnDefinition` específico de banco nas entidades. Enums sem setters. Sem anotações de Jackson nas entidades: o JSON é assunto dos DTOs.
 - Injeção por construtor, sem `@Autowired` em atributo. Sem Lombok e sem MapStruct: construtores, getters e setters escritos à mão, e mapeamento DTO ↔ entidade manual.
 - Pacotes por funcionalidade, com subpacotes por camada (ver "Pacote `donor`"); controllers se chamam `Resource`.
@@ -674,7 +674,7 @@ Notas:
 
 
 ### Versionamento (Parte 8)
-- **Onde roda:** o workflow `release-please.yml` roda só na `main`, com a branch-alvo explícita (`target-branch: main`), porque o padrão da action é a branch padrão do repositório (`dev`). O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
+- **Onde roda:** o workflow `release-please.yml` roda só na `main`, com a branch-alvo explícita (`target-branch: main`), porque o padrão da action é a branch padrão do repositório, que pode não ser a `main`. O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
 - **Exceção de branch:** o PR de release vem da branch do robô direto para a `main`.
 - **Tipo de merge:** só merge commit. O release-please lê os commits um a um, então **todo** commit segue Conventional Commits. Ele também lê a descrição do merge commit, que o GitHub preenche com o título do PR: ela é apagada no merge, para a mudança não sair duplicada. `BEGIN_COMMIT_OVERRIDE` não funciona com merge commit.
 - **`0.x`:** `bump-minor-pre-major` ligado (`feat!` vai para `0.(x+1).0`) e `bump-patch-for-minor-pre-major` desligado (`feat` continua sendo minor). A `1.0.0` só a pedido, com o rodapé `Release-As: 1.0.0`.
@@ -683,6 +683,16 @@ Notas:
 - **CI do PR de release:** com o `GITHUB_TOKEN`, a execução espera a liberação manual (**Approve workflows to run**). Descartados: token pessoal ou GitHub App (credencial de escrita para guardar e renovar) e afrouxar o ruleset.
 - **Permissões:** nenhuma no topo do workflow; no job, `contents`, `pull-requests` e `issues` com escrita. A action é fixada por hash.
 - **Limite conhecido:** `build(deps)` e `ci(deps)` não geram versão; uma correção de segurança vinda do Dependabot sai junto do próximo `fix` ou `feat`.
+
+### Quando a `main` virar a branch padrão
+
+Hoje a padrão é a `dev`. Na troca:
+
+- (a) Trocar a branch padrão em **Settings** → **General**.
+- (b) `README.md`: o badge do CI passa de `branch=dev` para `branch=main`; a frase "acompanhe a branch `dev`" continua valendo.
+- (c) `.github/dependabot.yml`: acrescentar `target-branch: dev` em cada ecossistema (hoje nenhum tem), senão o Dependabot passa a abrir PR direto na `main`.
+- (d) Atualizar os textos que dizem que a `dev` é a padrão: `README.md`, este arquivo, `CLAUDE.md` e os comentários do `release-please.yml`.
+- (e) O `target-branch: main` do release-please não muda.
 
 ## 10. Perguntas em aberto
 
