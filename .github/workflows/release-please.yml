@@ -21,10 +21,10 @@ jobs:
       issues: write # the labels that track the state of the release pull request
 
     steps:
-      # GITHUB_TOKEN on purpose: the CI of the release pull request waits for a manual approval (see README)
+      # GITHUB_TOKEN on purpose: the CI of the release pull request waits for a manual approval (see docs/VERSIONAMENTO.md)
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
-          # Explícita: o padrão da action é a branch padrão do repositório (dev).
+          # Explicit: the action's default is the repository's default branch, which may not be main.
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
