@@ -91,13 +91,15 @@ Números do teste no LXC, feito com o limite de memória do app em `320m` (o pad
 
 É um **teto, não uma reserva**: o Docker não separa essa memória de antemão, mas o servidor precisa ter a RAM livre quando o app crescer. Quando o servidor tem swap, o Docker deixa o app usar swap além do limite (o compose não define `memswap_limit`).
 
-Medido **sem swap** (limite de swap igual ao de memória, 24/12/2026), com 2 CPUs de cota:
+Medido **sem swap** (limite de swap igual ao de memória), com 2 CPUs de cota e 20 000 doadores:
 
 - `320m` não sobe: sem nenhuma carga o app já usa cerca de 350 MiB.
-- `512m` é morto pelo kernel em 10 logins simultâneos.
-- `768m` passou em tudo com 20 000 doadores (importação, 10 logins, CSV, backup e restauração), com pico de 645,3 MiB.
+- `512m` é morto pelo kernel em uma enxurrada de logins: nos 10 simultâneos antes do limite de hashes (Parte 18) e nos 30 com ele (Parte 19).
+- `768m` passou em tudo (importação, 10, 30 e 60 logins, CSV, backup e restauração), com pico de 679,0 MiB.
 
-A folga do `768m` sobre o pico é de 19%, abaixo dos 25% da regra definida antes de medir; foi aceita como exceção. O LXC acima foi testado com `320m`, usando swap, e **não** com `768m`. Método e tabela completa em [`PLANO.md`](PLANO.md#ambientes-testados-e-limite-de-memória-parte-18).
+O padrão é `768m` por decisão de projeto. A folga sobre o pico é de **13%**, abaixo dos 25% da regra definida antes de medir. Dez ou mais logins no mesmo instante não são o uso normal de uma equipe pequena. O LXC acima foi testado com `320m`, usando swap, e **não** com `768m`. Método, tabela e hipótese sobre o pico em [`PLANO.md`](PLANO.md#limite-de-hashes-de-senha-em-paralelo-parte-19).
+
+**Limite de hashes de senha.** Cada verificação de senha (Argon2id) usa cerca de 19 MiB do heap, então rodam no máximo **2 ao mesmo tempo** (`app.password-hash.max-concurrent`); quem não consegue vaga em **3 s** (`app.password-hash.max-wait`) recebe `503` com `Retry-After`. O `compose.yaml` não repassa essas propriedades: no Docker valem os padrões.
 
 ## Portas
 

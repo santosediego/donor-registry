@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.jayway.jsonpath.JsonPath;
@@ -35,6 +36,8 @@ import tools.jackson.databind.json.JsonMapper;
  * from different addresses, so the limiter (one lock per address) does not put them in a row: what
  * decides is the conditional update in the database.
  */
+// Many hashes at once on purpose: a long wait, so a slow machine answers no 503 here
+@TestPropertySource(properties = "app.password-hash.max-wait=60s")
 class RecoveryConcurrencyTest extends LoginApiTestSupport {
 
 	private static final int REQUESTS = 8;
