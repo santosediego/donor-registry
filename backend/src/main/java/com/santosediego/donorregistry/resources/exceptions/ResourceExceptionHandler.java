@@ -27,6 +27,7 @@ import com.santosediego.donorregistry.auth.services.exceptions.InvalidCsrfTokenE
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidNewPasswordException;
 import com.santosediego.donorregistry.auth.services.exceptions.LoginBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.NotAuthenticatedException;
+import com.santosediego.donorregistry.auth.services.exceptions.PasswordHashBusyException;
 import com.santosediego.donorregistry.auth.services.exceptions.InvalidRecoveryCodeException;
 import com.santosediego.donorregistry.auth.services.exceptions.PasswordChangeBlockedException;
 import com.santosediego.donorregistry.auth.services.exceptions.RecoveryBlockedException;
@@ -166,6 +167,17 @@ public class ResourceExceptionHandler {
 		long minutes = (seconds + 59) / 60;
 		StandardError err = new StandardError(Instant.now(), status.value(), "Muitas tentativas",
 				"Muitas tentativas incorretas. Tente de novo em " + minutes + (minutes == 1 ? " minuto." : " minutos."),
+				request.getRequestURI());
+		return ResponseEntity.status(status).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds)).body(err);
+	}
+
+	// No slot to hash or verify a password (login, password change, recovery code, first use)
+	@ExceptionHandler(PasswordHashBusyException.class)
+	public ResponseEntity<StandardError> passwordHashBusy(PasswordHashBusyException e, HttpServletRequest request) {
+		HttpStatus status = HttpStatus.SERVICE_UNAVAILABLE;
+		long seconds = Math.max(1, (e.getRetryAfter().toMillis() + 999) / 1000);
+		StandardError err = new StandardError(Instant.now(), status.value(), "Servidor ocupado",
+				"O servidor está ocupado verificando senhas. Tente de novo em alguns segundos.",
 				request.getRequestURI());
 		return ResponseEntity.status(status).header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds)).body(err);
 	}
