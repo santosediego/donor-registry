@@ -112,6 +112,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -c cookies.txt -b cookies.txt -X POST h
   -d '{"username":"admin","password":"uma senha longa de exemplo"}'
 ```
 
+Se o servidor estiver ocupado verificando outras senhas, a resposta é `503` com `Retry-After`: espere alguns segundos e repita.
+
 **3. Um `GET` qualquer**, para a API entregar o cookie `XSRF-TOKEN`. Sem login, a API responde `401`:
 
 ```bash

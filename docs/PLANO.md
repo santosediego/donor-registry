@@ -77,7 +77,7 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
 - **Pacote próprio (`auth`), com subpacotes por camada:** autenticação, 2FA, recuperação e configurações não dependem das classes de doador (`Donor`, `Address`...). O motivo é a coesão e o isolamento do domínio de autenticação; o módulo não é feito para ser reaproveitado em outros projetos.
 - **Topologia (decidida na Parte 7.3): mesma origem.** Um proxy reverso serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (o código não tem prefixo). Em desenvolvimento, o proxy do Vite faz o mesmo. **Sem CORS.** Subdomínios e domínios separados não são suportados: são outra origem para o navegador, que exigiria CORS (e, em domínios separados, o cookie de sessão nem seria enviado).
 - **Contrato do login (Parte 7.3):**
-  - `POST /auth/login` (corpo `{"username","password"}`): 204 com `Set-Cookie`. Usuário ou senha errados, campo ausente, nulo, vazio ou grande demais, e sistema ainda sem administrador: o mesmo **401** "Usuário ou senha incorretos.", e conta tentativa. JSON ilegível ou sem corpo: 400 (415 e 405 para tipo e método), sem contar. Bloqueado: **429** com `Retry-After`.
+  - `POST /auth/login` (corpo `{"username","password"}`): 204 com `Set-Cookie`. Usuário ou senha errados, campo ausente, nulo, vazio ou grande demais, e sistema ainda sem administrador: o mesmo **401** "Usuário ou senha incorretos.", e conta tentativa. JSON ilegível ou sem corpo: 400 (415 e 405 para tipo e método), sem contar. Bloqueado: **429** com `Retry-After`. Sem vaga para verificar a senha: **503** com `Retry-After`, sem contar (ver "Parte 19"); vale também para a troca de senha, a recuperação e a criação do administrador.
   - `POST /auth/logout`: sempre 204, com ou sem sessão; invalida a sessão no servidor.
   - O usuário é normalizado (`UsernamePolicy`); a senha só passa pela normalização NFC. Usuário inexistente confere a senha contra um hash falso, para o tempo não revelar a diferença.
 - **Limite do login (Parte 7.3):** só **por endereço de origem**, porque com uma conta só um limite por conta ou global deixaria um estranho trancar o administrador. 5 erros bloqueiam por 1 minuto, dobrando até 15; login certo zera o endereço; tentativa durante o bloqueio não conta nem estende; IPv6 é agrupado por /64. Em memória, com teto de 10.000 endereços: endereço bloqueado nunca é descartado, e com o teto cheio de bloqueados um endereço novo é conferido sem ser contado. **Limitações conscientes:** quem divide o endereço com o atacante espera o bloqueio; ataque de muitos endereços não tem teto total (a senha mínima de 15 caracteres é a defesa).
@@ -495,6 +495,49 @@ Swap foi 0 em todas. Na rodada que passou: importação em 4,1 s, 10 logins com 
 **Não medido.** Exportação, backup e restauração abaixo de `768m`; em qual passo ocorreu o pico de `768m`; mais de 10 logins simultâneos; qualquer limite com swap por este método.
 
 **Ressalvas.** `cpus: "2"` é cota de CPU, não núcleos reais (o `nproc` continua em 12). 10 logins de IPs diferentes são o pior caso testado, não o uso normal.
+
+### Limite de hashes de senha em paralelo (Parte 19)
+
+**Problema.** O login e a recuperação limitam tentativas falhas por endereço, mas não quantos Argon2id rodam ao mesmo tempo. Cada um usa cerca de 19 MiB do heap, e endereços diferentes rodam em paralelo.
+
+**Desenho.**
+
+- Um semáforo justo (ordem de chegada) no `PasswordHasher`, o único ponto que faz hash e verificação de senha: **2 vagas** e **3 s** de espera, em `app.password-hash.max-concurrent` e `app.password-hash.max-wait`. A espera leva unidade (`3s`); um número sem unidade vale milissegundos. Menos de 1 vaga, ou espera zero ou negativa, impede o app de subir. O `compose.yaml` não repassa essas propriedades: no Docker valem os padrões.
+- A vaga é pega só em volta do algoritmo. Senha ausente, vazia ou grande demais e hash ausente ou ilegível continuam recusados na hora. O usuário inexistente (hash isca) disputa vaga como o existente.
+- Sem vaga, ou com a thread interrompida: **503** `StandardError` "Servidor ocupado", com `Retry-After` (3 no padrão), no login, na troca de senha, na recuperação e na criação do administrador. No máximo um aviso no log a cada 10 s, com o número de recusas desde o anterior, sem dado de quem pediu; recusas do fim de uma rajada só aparecem no aviso seguinte.
+- **Não conta como tentativa falha:** a exceção sai antes da contagem. Senão, uma enxurrada bloquearia o administrador. Nada é gravado, e o código de configuração e o de recuperação continuam valendo.
+- O comando `reset-admin` é outro processo, com uma thread só: não disputa vaga com o servidor. A derivação de chave do backup tem o próprio limite.
+- **Os 3 s valem por hash, não por requisição:** a recuperação faz três (até 9 s de espera); a troca de senha e a criação do administrador, dois (até 6 s).
+
+**Limitação conhecida.** Pedidos do **mesmo endereço** fazem fila no `synchronized` do limitador de tentativas antes de disputar a vaga. Com o servidor ocupado, cada um espera até 3 s na sua vez, então o enésimo pode esperar perto de N × 3 s, segurando uma thread do Tomcat (no login e na recuperação; na troca de senha a fila é a do limitador da conta). Muitos pedidos de um endereço podem assim prender muitas threads. O limitador não foi mudado. Candidato para uma parte futura: `limit_req` no nginx.
+
+**Medição** (25/12/2026). Mesmo método da Parte 18, com 2 CPUs de cota, heap de 65% e sem swap, e com ondas de 30 e 60 logins depois dos 10. Para o gerador de carga não esgotar a memória do notebook, os contêineres dos logins são criados um a um e disparam no mesmo instante. Uma rodada por configuração.
+
+| Rodada / limite de memória | Limite de hashes | Resultado | `anon` sem carga | Pico de `anon` | `memory.peak` | Limite ÷ pico |
+|---|---|---|---|---|---|---|
+| Parte 18 / `512m` | não havia | OOM do kernel nos 10 logins | 346,8 MiB | 508,8 MiB | 497,7 MiB | 1,01 |
+| Parte 18 / `768m` | não havia | passou tudo | 350,0 MiB | 645,3 MiB | 686,9 MiB | 1,19 |
+| Parte 19 / `512m` | 2 vagas, 3 s | OOM do kernel nos 30 logins | 348,1 MiB | 508,0 MiB (no kill) | 512,0 MiB | 1,01 |
+| Parte 19 / `768m` | 2 vagas, 3 s | passou tudo | 358,6 MiB | 679,0 MiB | 768,2 MiB | 1,13 |
+
+| Onda de logins simultâneos (Parte 19) | `512m` | `768m` |
+|---|---|---|
+| 10 | 10 × 204 em 0,43 s | 10 × 204 em 0,53 s |
+| 30 | 30 × 502 (app morto) | 30 × 204 em 1,19 s |
+| 60 | não rodou | 60 × 204 em 2,53 s |
+
+Na rodada de `768m`: importação em 4,1 s, CSV em 0,3 s, backup em 0,4 s, restauração em 2,0 s; sem OOM nem reinício, e o app saudável depois das ondas. O contêiner bateu no limite 204 vezes (`memory.events`, `max`).
+
+**O que a medição mostra e o que não mostra.**
+
+- O `512m` falhou mesmo com o limite de 2 vagas.
+- **Nenhum 503 apareceu**, nem com 60 logins: a recusa por ocupado está provada só pelos testes automatizados.
+- **Não dá para dizer quanta memória o limite economiza:** os cenários são diferentes (a Parte 19 é mais pesada) e houve uma rodada por configuração.
+- `384m` não rodou.
+
+**Decisão.** O padrão continua `768m`, por decisão de projeto, com folga de **13%** sobre o pico medido (limite 1,13 vez o pico). A regra dos 25% não foi alcançada em nenhum valor testado. **Hipótese, sem dados de GC:** o pico de `anon` cresce com o limite, porque o heap enche até 65% dele e há cerca de 175 a 180 MiB fora do heap. Se ela valer, a folga de 25% só apareceria perto de 1,2 GiB, o que não foi testado.
+
+**Contexto.** Dez ou mais logins no mesmo instante são uma enxurrada, não o uso normal: o sistema é para uma equipe pequena. Sem carga o app usa cerca de 350 MiB; o consumo em uso normal não foi medido.
 
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
