@@ -132,7 +132,9 @@ public class ControlledPasswordEncoder implements PasswordEncoder {
 		arrivals.release();
 		if (current != null) {
 			try {
-				if (!current.await(30, TimeUnit.SECONDS)) {
+				if (!current.await(10, TimeUnit.SECONDS)) {
+					// A call got in that should not have: open the gate, so the next ones do not wait too
+					current.countDown();
 					throw new AssertionError("The held call was never released.");
 				}
 			} catch (InterruptedException e) {
