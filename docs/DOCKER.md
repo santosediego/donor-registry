@@ -110,13 +110,29 @@ O padrão é `768m` por decisão de projeto. A folga sobre o pico é de **13%**,
 | 5432 (banco) | ninguém | **Nunca** publicada no `compose.yaml` |
 | `DB_DEV_PORT` (padrão 15432, só em `127.0.0.1`) → 5432 | `compose.dev.yaml` | Só para desenvolvimento: `docker compose -f compose.yaml -f compose.dev.yaml up -d` |
 
+## Limite por endereço nas rotas de senha
+
+O nginx do projeto limita, **por endereço do cliente**, `POST /auth/login`, `/auth/recovery`, `/auth/password`, `/setup/admin` e `/setup/code/verify`. As outras rotas não são limitadas.
+
+| O quê | Valor | Onde alterar |
+|---|---|---|
+| Taxa | 30 por minuto (1 a cada 2 s) | `deploy/nginx/rate-limit.conf` |
+| Rajada além da taxa | 10 (11 pedidos seguidos passam) | `deploy/nginx/locations.conf` |
+| Pedidos simultâneos | 4 | `deploy/nginx/locations.conf` |
+
+Acima disso o proxy responde **429** em JSON, com `Retry-After: 2`. Se mudar a taxa, mude também o `Retry-After`. Depois de editar: `docker compose restart proxy`. As cinco rotas dividem a mesma cota, e quem sai para o sistema pelo mesmo endereço (a mesma rede, atrás de NAT) também.
+
+**Vale só com o nginx do projeto.** Com Caddy, Traefik ou o proxy de uma hospedagem na frente ou no lugar dele, o limite precisa ser refeito lá (um proxy na frente faz todos os clientes parecerem um só endereço para este nginx). As defesas do app (tentativas por endereço e limite de hashes) continuam valendo.
+
+**Quem já tem um `https.conf`** copiado do modelo precisa acrescentar `include /etc/nginx/snippets/rate-limit.conf;` ao lado do `include` do `logging.conf`, e o volume do arquivo no `compose.vps.yaml`: sem o `include` o nginx não sobe (`zero size shared memory zone`).
+
 ## Recuperação e manutenção
 
 - **Perdi a senha e o código de recuperação:** `docker compose run --rm app reset-admin` (pede a senha nova duas vezes, sem eco, e mostra um código de recuperação novo, uma vez). Veja ["Perdi a senha"](EXECUTAR-LOCAL.md#perdi-a-senha).
 - **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo. O corpo da restauração não é o arquivo puro (são 2 bytes com o tamanho da senha, a senha e o arquivo): monte-o com [`build-restore-body.py`](postman/build-restore-body.py), como explica o [`postman/README.md`](postman/README.md#restaurar-um-backup).
 - **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
 - **Os changeSets publicados estão congelados.** Desde a tag `v0.1.0`, um changeSet já aplicado não muda mais: toda mudança de esquema entra num changeSet novo, e atualizar de uma versão publicada para outra não exige recriar o banco. Um banco criado **antes** da `v0.1.0` ainda pode precisar ser recriado: se o app não subir sobre ele, leve os dados assim: (1) **antes** do `git pull`, com a versão antiga no ar, exporte o backup criptografado (`POST /backup/export`) e confira que o arquivo foi salvo; (2) `docker compose down -v` (**apaga os dados**); (3) `git pull` e `docker compose up -d --build`; (4) no primeiro uso, restaure o backup (`POST /setup/restore`, com o novo código de configuração; o corpo se monta com `docs/postman/build-restore-body.py`). Se a versão antiga já não sobe, volte o código ao commit anterior, exporte e siga os passos.
-- **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora.
+- **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora. As rotas de senha têm também um limite por endereço (abaixo).
 
 ## Conferir os logs
 
