@@ -14,11 +14,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/setup/status",
+              "raw": "{{host}}/api/setup/status",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "status"
               ]
@@ -42,11 +43,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/setup/code/verify",
+              "raw": "{{host}}/api/setup/code/verify",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "code",
                 "verify"
@@ -71,11 +73,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/setup/admin",
+              "raw": "{{host}}/api/setup/admin",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "admin"
               ]
@@ -105,11 +108,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/setup/restore",
+              "raw": "{{host}}/api/setup/restore",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "restore"
               ]
@@ -138,11 +142,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/auth/login",
+              "raw": "{{host}}/api/auth/login",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "login"
               ]
@@ -157,11 +162,12 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{host}}/auth/logout",
+              "raw": "{{host}}/api/auth/logout",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "logout"
               ]
@@ -185,11 +191,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/auth/password",
+              "raw": "{{host}}/api/auth/password",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "password"
               ]
@@ -213,11 +220,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/auth/recovery",
+              "raw": "{{host}}/api/auth/recovery",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "recovery"
               ]
@@ -237,11 +245,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors",
+              "raw": "{{host}}/api/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors"
               ],
               "query": [
@@ -282,11 +291,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]
@@ -310,11 +320,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors",
+              "raw": "{{host}}/api/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors"
               ]
             },
@@ -350,11 +361,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]
@@ -369,11 +381,12 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]
@@ -388,11 +401,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/export",
+              "raw": "{{host}}/api/donors/export",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "export"
               ]
@@ -417,11 +431,12 @@
               ]
             },
             "url": {
-              "raw": "{{host}}/donors/import",
+              "raw": "{{host}}/api/donors/import",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "import"
               ]
@@ -441,11 +456,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/settings",
+              "raw": "{{host}}/api/settings",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings"
               ]
             },
@@ -468,11 +484,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/settings",
+              "raw": "{{host}}/api/settings",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings"
               ]
             },
@@ -486,11 +503,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/settings/logo",
+              "raw": "{{host}}/api/settings/logo",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings",
                 "logo"
               ]
@@ -515,11 +533,12 @@
               ]
             },
             "url": {
-              "raw": "{{host}}/settings/logo",
+              "raw": "{{host}}/api/settings/logo",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings",
                 "logo"
               ]
@@ -534,11 +553,12 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{host}}/settings/logo",
+              "raw": "{{host}}/api/settings/logo",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings",
                 "logo"
               ]
@@ -558,11 +578,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/ids?search=Fernanda",
+              "raw": "{{host}}/api/donors/ids?search=Fernanda",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "ids"
               ],
@@ -592,11 +613,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/reports/donors",
+              "raw": "{{host}}/api/reports/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "reports",
                 "donors"
               ]
@@ -625,11 +647,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/backup/export",
+              "raw": "{{host}}/api/backup/export",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "backup",
                 "export"
               ]
@@ -658,11 +681,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors",
+              "raw": "{{host}}/api/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors"
               ]
             },
@@ -685,11 +709,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]

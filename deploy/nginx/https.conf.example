@@ -25,9 +25,10 @@
 #        docker compose exec proxy nginx -s reload
 #
 # Alternativa mais simples ainda: trocar o nginx por um proxy que emite e renova o certificado sozinho
-# (por exemplo o Caddy, com "SEU-DOMINIO { reverse_proxy app:8080 }"). Nesse caso os limites de corpo
-# (6 MB e 17 MB em /setup/restore), o X-Forwarded-For e o limite por endereço nas rotas de senha
-# (rate-limit.conf e locations.conf) precisam ser refeitos no Caddy.
+# (por exemplo o Caddy, com "SEU-DOMINIO { handle_path /api/* { reverse_proxy app:8080 } }"; NÃO TESTADO).
+# Nesse caso o prefixo /api (o app não o conhece; o proxy o retira), os limites de corpo (6 MB e 17 MB em
+# /api/setup/restore), o X-Forwarded-For e o limite por endereço nas rotas de senha (rate-limit.conf e
+# locations.conf) precisam ser refeitos no Caddy.
 #
 # Se você já tinha um https.conf copiado deste modelo, acrescente nele o
 # "include /etc/nginx/snippets/rate-limit.conf;" (e o volume acima): sem isso o nginx não sobe.
