@@ -111,6 +111,7 @@ services:
       - ./deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro
       - ./deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro
       - ./deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro
+      - ./deploy/nginx/rate-limit.conf:/etc/nginx/snippets/rate-limit.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "nginx -t -q || exit 1"]
       interval: 30s

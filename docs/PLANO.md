@@ -509,7 +509,7 @@ Swap foi 0 em todas. Na rodada que passou: importação em 4,1 s, 10 logins com 
 - O comando `reset-admin` é outro processo, com uma thread só: não disputa vaga com o servidor. A derivação de chave do backup tem o próprio limite.
 - **Os 3 s valem por hash, não por requisição:** a recuperação faz três (até 9 s de espera); a troca de senha e a criação do administrador, dois (até 6 s).
 
-**Limitação conhecida.** Pedidos do **mesmo endereço** fazem fila no `synchronized` do limitador de tentativas antes de disputar a vaga. Com o servidor ocupado, cada um espera até 3 s na sua vez, então o enésimo pode esperar perto de N × 3 s, segurando uma thread do Tomcat (no login e na recuperação; na troca de senha a fila é a do limitador da conta). Muitos pedidos de um endereço podem assim prender muitas threads. O limitador não foi mudado. Candidato para uma parte futura: `limit_req` no nginx.
+**Limitação conhecida.** Pedidos do **mesmo endereço** fazem fila no `synchronized` do limitador de tentativas antes de disputar a vaga. Com o servidor ocupado, cada um espera até 3 s na sua vez, então o enésimo pode esperar perto de N × 3 s, segurando uma thread do Tomcat (no login e na recuperação; na troca de senha a fila é a do limitador da conta). Muitos pedidos de um endereço podem assim prender muitas threads. O limitador não foi mudado. A [Parte 20](#limite-por-endereço-no-proxy-parte-20) limita no nginx quantos pedidos de um endereço chegam ao app (só para quem usa o nginx do projeto).
 
 **Medição** (25/12/2026). Mesmo método da Parte 18, com 2 CPUs de cota, heap de 65% e sem swap, e com ondas de 30 e 60 logins depois dos 10. Para o gerador de carga não esgotar a memória do notebook, os contêineres dos logins são criados um a um e disparam no mesmo instante. Uma rodada por configuração.
 
@@ -538,6 +538,47 @@ Na rodada de `768m`: importação em 4,1 s, CSV em 0,3 s, backup em 0,4 s, resta
 **Decisão.** O padrão continua `768m`, por decisão de projeto, com folga de **13%** sobre o pico medido (limite 1,13 vez o pico). A regra dos 25% não foi alcançada em nenhum valor testado. **Hipótese, sem dados de GC:** o pico de `anon` cresce com o limite, porque o heap enche até 65% dele e há cerca de 175 a 180 MiB fora do heap. Se ela valer, a folga de 25% só apareceria perto de 1,2 GiB, o que não foi testado.
 
 **Contexto.** Dez ou mais logins no mesmo instante são uma enxurrada, não o uso normal: o sistema é para uma equipe pequena. Sem carga o app usa cerca de 350 MiB; o consumo em uso normal não foi medido.
+
+### Limite por endereço no proxy (Parte 20)
+
+**Problema.** A "limitação conhecida" da Parte 19: um só endereço podia mandar muitos pedidos de senha ao mesmo tempo e prender threads do Tomcat.
+
+**Desenho.** Só configuração do nginx; o Java não mudou.
+
+- Nas cinco rotas que recebem senha ou código (`/auth/login`, `/auth/recovery`, `/auth/password`, `/setup/admin`, `/setup/code/verify`): `limit_req` de 30 por minuto com `burst=10 nodelay` e `limit_conn` de 4, por endereço. Zonas de 10 MB em `deploy/nginx/rate-limit.conf`, um arquivo próprio porque só podem ser declaradas no contexto `http`.
+- **Valores.** Uma pessoa faz poucos pedidos de senha por minuto; um laço de força bruta passa de 11 na primeira rajada. Os 4 simultâneos são pouco perto das 200 threads do Tomcat.
+- **429** no formato `StandardError`, com `Retry-After: 2` (o tempo de uma ficha da taxa). Os dois `error_page` (413 e 429) ficam no nível do servidor: um `error_page` dentro de um `location` descarta os herdados. O 429 do próprio app passa sem mudança.
+- **Fora do limite:** `/setup/restore` (recebe o código) e `/backup/export` (recebe senha), que já têm limite no app, e todo o resto.
+
+**O que não protege.**
+
+- Outro proxy na frente ou no lugar do nginx do projeto.
+- Muitos endereços: cerca de 50, com 4 pedidos cada, somam as 200 threads (conta, não medida).
+- IPv6 conta por endereço inteiro; o limitador do app agrupa por /64.
+- **O efeito sobre as threads não foi medido.** O teste mostra que o `limit_conn` recusa o 5º pedido simultâneo. Como o nginx recebe o corpo inteiro antes de chamar o app, os pedidos abertos do teste nem chegaram ao Tomcat.
+- **Log.** Cada recusa gera uma linha `warn` com o endereço, a linha da requisição e o `Referer`. Nessas rotas não há query string, mas o `Referer` de um front futuro pode ter a busca (o mesmo limite do `error_log`, em "Logs sem dados pessoais").
+
+**Testes** (26/12/2026, stack isolado, dados fictícios, clientes em contêineres separados).
+
+| Rajada de 20 pedidos seguidos | Resposta do app | 429 do app | 429 do proxy |
+|---|---|---|---|
+| `/setup/code/verify` | 4 × 403 | 7 | 9 |
+| `/setup/admin` | 4 × 403 | 7 | 9 |
+| `/auth/login` | 4 × 401 | 7 | 9 |
+| `/auth/recovery` | 4 × 403 | 7 | 9 |
+| `/auth/password` (com login) | 4 × 400 | 7 | 9 |
+
+Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 429 diferentes.
+
+- Enquanto um endereço estava limitado, outro recebeu 401.
+- 100 `GET` seguidos em `/setup/status`, `/donors` e `/settings`: 100 × 200 em cada.
+- Com 3 pedidos abertos, o 4º recebeu 401; com 4 abertos, o 5º recebeu o 429 do proxy, e outro endereço, 401.
+- Corpo acima de 6 MB em `/auth/login` e `/donors`: 413 em JSON.
+- Criação do administrador, login, troca de senha, recuperação, exportação e restauração de um backup pequeno: funcionaram.
+- `/setup/restore`: 15 pedidos com código errado deram 4 × 403, 11 × 429 do app e nenhum do proxy. Um corpo de 16 MB inválido chegou ao app (400); acima de 17 MB, 413. **Um backup real desse tamanho não foi testado.** Entre 16 e 17 MB quem responde 413 é o app.
+- Variantes do caminho: `/auth/%6Cogin` e `/auth//login` contam no limite; `/auth/login/`, `/auth/login;x` e `/AUTH/login` são recusadas pelo app (403 ou 400).
+- **Endereço do cliente:** um celular no Wi-Fi acessando o proxy pela porta publicada apareceu no access log com o endereço dele, não o do gateway do Docker. Feito num notebook Linux; outros ambientes (LXC, VPS, Windows) e IPv6 não foram testados.
+- `https.conf.example`: `nginx -t` com certificado autoassinado. O limite em HTTPS e HTTP/2 não foi testado.
 
 ## 5. Armadilhas conhecidas e testes que as cobrem
 

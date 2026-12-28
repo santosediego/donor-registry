@@ -90,8 +90,10 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: o README tem cerca de 100 a 130 linhas e nove badges; todo o texto antigo existe em algum destino, só com as edições combinadas; nenhum link ou âncora quebrado, provado também com uma quebra de propósito; os badges respondem 200; o início rápido funciona num projeto de compose isolado, sem tocar no stack em uso; só arquivos `.md` e comentários do `release-please.yml` mudaram; nenhum commit entra no CHANGELOG; o CI está verde.
 - [x] **18. Ambientes testados e limite de memória do app:** registrar o que foi testado (Linux local e LXC do Proxmox) e medir o consumo de memória do app sem swap para decidir o padrão de `APP_MEM_LIMIT` (decisões em `docs/PLANO.md`, seção "Ambientes testados e limite de memória (Parte 18)").
   - Pronto quando: os documentos registram o LXC como testado, com os números reais, e VPS e Windows como não testados; o README diz qual modelo usar para acessar de outra máquina; o padrão do limite de memória foi decidido pela medição; nenhum link ou âncora quebrado; o CI está verde; o projeto `donor-registry` do compose não foi tocado.
-- [ ] **19. Limite de hashes de senha em paralelo:** o login e a recuperação limitam tentativas por endereço, mas não quantos Argon2id rodam ao mesmo tempo; limitar a concorrência (não as tentativas).
+- [x] **19. Limite de hashes de senha em paralelo:** o login e a recuperação limitam tentativas por endereço, mas não quantos Argon2id rodam ao mesmo tempo; limitar a concorrência (não as tentativas).
   - Pronto quando: há um limite de hashes de senha em paralelo, com teste; e a medição de memória sem swap foi repetida com ele.
+- [ ] **20. Limite de requisições por endereço no proxy:** um só endereço pode mandar muitos pedidos de senha ao mesmo tempo; eles esperam na fila do app e prendem threads do Tomcat. O nginx do projeto limita a taxa e as conexões simultâneas por endereço nas rotas de senha.
+  - Pronto quando: as cinco rotas de senha e código respondem 429 em JSON, com `Retry-After`, ao excesso de um endereço; o resto do sistema não é limitado; e os documentos dizem que o limite vale só com o nginx do projeto.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
 
