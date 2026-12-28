@@ -613,7 +613,7 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - Sem prefixo (`/setup/status`, `/auth/login`, `/donors`, `/setup/admin`, `/api`, `/`): 404 do nginx; 20 `POST /auth/login` deram 20 × 404 do nginx.
 - Limite, rajada de 20 nas cinco rotas: 4 respostas do app, 7 × 429 do app e 9 × 429 do proxy em cada uma, como na Parte 20. Outro endereço não foi afetado; com 3 pedidos abertos o 4º passou, com 4 o 5º recebeu 429. 100 `GET` em `/api/setup/status`, `/api/donors` e `/api/settings`: 100 × 200. 15 restaurações com código errado: 4 × 403 e 11 × 429 do app, nenhum do proxy.
 - Corpos: 7 MB em `/api/auth/login` e `/api/donors`, 413 do proxy; no restore, 16 MB inválidos chegam ao app (400), 16,5 MB dão 413 do app e acima de 17 MB, 413 do proxy (também sem `Content-Length`).
-- HTTPS com certificado autoassinado: a mesma cadeia, `Location` com `https`, também em HTTP/2.
+- HTTPS com certificado autoassinado: a mesma cadeia (sem a restauração), `Location` com `https`, também em HTTP/2.
 - Logs do proxy sem query string.
 
 | Caminho (20 `POST`) | Quem respondeu |
