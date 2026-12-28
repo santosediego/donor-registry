@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1](https://github.com/santosediego/donor-registry/compare/v0.1.0...v0.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* change the default memory limit of the app ([10b3378](https://github.com/santosediego/donor-registry/commit/10b3378e54f330fef3291e1ab211236e5a0c1e8c))
+* limit how many password hashes run at once ([a67c0ce](https://github.com/santosediego/donor-registry/commit/a67c0ce262b51237b22ab3478f33c635edf7b195))
+* limit requests per address on the password routes in the proxy ([530d378](https://github.com/santosediego/donor-registry/commit/530d3784759d863d18eef6c1394dfa105c551970))
+
 ## 0.1.0 (2026-12-23)
 
 
