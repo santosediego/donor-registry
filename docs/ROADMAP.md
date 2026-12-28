@@ -125,7 +125,7 @@ Depois da 1.0: 2FA opcional.
 
 Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
 
-Front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+Front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, com a API já em `/api` pelo proxy, ver a Parte 21), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 O nome aceita espaços Unicode, que o `\S` não conta como espaço: um nome com U+00A0 nas pontas, ou feito só de espaços invisíveis (por exemplo dois U+00A0), passa na validação. Decidir a regra depois. Relacionado: uma quebra de linha no meio do nome é recusada com a mensagem de espaço nas pontas.
 

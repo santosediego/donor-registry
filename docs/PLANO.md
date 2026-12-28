@@ -2,6 +2,8 @@
 
 Documento de trabalho para o desenvolvimento do projeto, pensado para ser usado como briefing ao delegar código à IA. Cada parte tem objetivo, o que muda e como saber que ficou certo.
 
+> **Sobre as rotas citadas aqui:** são as do app (sem prefixo). Desde a Parte 21, pelo proxy a API fica sob `/api` (`/auth/login` é chamada como `/api/auth/login`). As decisões e os testes das partes anteriores ficam como foram escritos.
+
 ## 1. Contexto
 
 - O Registro de Doadores é uma releitura, atualização e melhoria de um projeto antigo, feito pelo autor para uma ONG. O objetivo deste repositório é **aprender e praticar a delegação do desenvolvimento para a IA** (Claude e Claude Code), em vez de desenvolver sozinho.
@@ -75,7 +77,7 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
 - **Limitação consciente:** com um administrador só, uma conta compartilhada não registra quem fez o quê.
 - **Sessões em memória:** reiniciar o servidor desloga todos. Aceitável.
 - **Pacote próprio (`auth`), com subpacotes por camada:** autenticação, 2FA, recuperação e configurações não dependem das classes de doador (`Donor`, `Address`...). O motivo é a coesão e o isolamento do domínio de autenticação; o módulo não é feito para ser reaproveitado em outros projetos.
-- **Topologia (decidida na Parte 7.3): mesma origem.** Um proxy reverso serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (o código não tem prefixo). Em desenvolvimento, o proxy do Vite faz o mesmo. **Sem CORS.** Subdomínios e domínios separados não são suportados: são outra origem para o navegador, que exigiria CORS (e, em domínios separados, o cookie de sessão nem seria enviado).
+- **Topologia (decidida na Parte 7.3): mesma origem.** Um proxy reverso serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (o código não tem prefixo; feito no nginx na Parte 21, ver a seção "Parte 21"). Em desenvolvimento, o proxy do Vite faz o mesmo. **Sem CORS.** Subdomínios e domínios separados não são suportados: são outra origem para o navegador, que exigiria CORS (e, em domínios separados, o cookie de sessão nem seria enviado).
 - **Contrato do login (Parte 7.3):**
   - `POST /auth/login` (corpo `{"username","password"}`): 204 com `Set-Cookie`. Usuário ou senha errados, campo ausente, nulo, vazio ou grande demais, e sistema ainda sem administrador: o mesmo **401** "Usuário ou senha incorretos.", e conta tentativa. JSON ilegível ou sem corpo: 400 (415 e 405 para tipo e método), sem contar. Bloqueado: **429** com `Retry-After`. Sem vaga para verificar a senha: **503** com `Retry-After`, sem contar (ver "Parte 19"); vale também para a troca de senha, a recuperação e a criação do administrador.
   - `POST /auth/logout`: sempre 204, com ou sem sessão; invalida a sessão no servidor.
@@ -411,7 +413,7 @@ Um `docker compose` com três serviços, a **mesma imagem** em todos os ambiente
 
 **O que cada experimento de "quebrar o ambiente" ensinou:** (1) o healthcheck não é enfeite: sem ele o app cai com `Connection refused` e só se recupera pelo `restart`, depois de várias voltas; (2) o volume nomeado é o que guarda os dados, e `down` + `up` sem ele cria um banco vazio (os dados antigos continuam no volume antigo); (3) `APP_TRUSTED_PROXIES` vazio junta todos no IP do proxy; (4) o `Secure` num ambiente HTTP "funciona" no `curl` e falha no navegador; (5) sem `proxy_http_version 1.1` a restauração ainda funciona (o nginx já bufferiza o corpo), o risco está nas respostas longas; (6) `client_max_body_size` pequeno corta a restauração no nginx, em JSON; (7) sem `java.desktop` o app **nem sobe** (o Spring usa `java.beans`), não só o logo falha; (8) `OutOfMemoryError` com `ExitOnOutOfMemoryError` vira reinício, com a causa no log; (9) o limite do contêiner abaixo do que a JVM precisa vira *OOM-kill* do kernel, em laço de reinícios; (10) `proxy_pass` sem variável fixa o IP do app e dá 502 depois de recriá-lo.
 
-**Ficou de fora de propósito:** o front como serviço (entra depois no mesmo nginx; hoje o app responde na raiz e, quando o front chegar, a API passa para `/api` e o proxy tira o prefixo, como descrito no README (hoje em `docs/EXECUTAR-LOCAL.md`)); HTTPS e certificado automáticos; publicar a imagem em registro; CI que constrói a imagem (feito na Parte 16b); Kubernetes; restauração com o sistema em uso; mudança de código do app (nenhuma foi necessária).
+**Ficou de fora de propósito:** o front como serviço (entra depois no mesmo nginx; o app responde na raiz e, pelo proxy, a API passou para `/api` na Parte 21); HTTPS e certificado automáticos; publicar a imagem em registro; CI que constrói a imagem (feito na Parte 16b); Kubernetes; restauração com o sistema em uso; mudança de código do app (nenhuma foi necessária).
 
 ### Logs sem dados pessoais (Parte 15)
 
@@ -579,6 +581,50 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - Variantes do caminho: `/auth/%6Cogin` e `/auth//login` contam no limite; `/auth/login/`, `/auth/login;x` e `/AUTH/login` são recusadas pelo app (403 ou 400).
 - **Endereço do cliente:** um celular no Wi-Fi acessando o proxy pela porta publicada apareceu no access log com o endereço dele, não o do gateway do Docker. Feito num notebook Linux; outros ambientes (LXC, VPS, Windows) e IPv6 não foram testados.
 - `https.conf.example`: `nginx -t` com certificado autoassinado. O limite em HTTPS e HTTP/2 não foi testado.
+
+### API sob `/api` (Parte 21)
+
+**Problema.** O front terá páginas com os mesmos nomes das rotas (`/donors`), na mesma origem. O nginx não saberia se o pedido é da página ou da API.
+
+**Alternativas.**
+
+- **O nginx tira o prefixo (escolhida).** Nenhum Java muda, e é o que a "Topologia" da Parte 7.3 já previa.
+- **`server.servlet.context-path=/api` no app.** O `Location` e o `path` dos erros sairiam certos e a URL seria a mesma com e sem proxy. Descartada: o `BodySizeLimitFilter` compara `getRequestURI()` com `POST /setup/restore`, `POST /donors/import` e `PUT /settings/logo`, que deixariam de casar; o MockMvc não aplica o prefixo sozinho, então os testes poderiam continuar verdes; e o healthcheck e o cookie de sessão mudariam.
+- **Renomear as páginas do front.** Deixaria o endereço que a pessoa vê preso aos nomes da API.
+
+**Como ficou** (`deploy/nginx/locations.conf`).
+
+- Só `/api/...` chega ao app, por `rewrite ^/api(/.*)$ $1 break` e `proxy_pass` por variável. O `set $backend` vem antes do `rewrite`, porque o `break` também impede um `set` posterior.
+- O limite por endereço da Parte 20 (mesmas zonas e valores) e os 17 MB do restore valem nas rotas sob `/api/`.
+- O resto, inclusive `/api` sem barra, recebe `404` em JSON do próprio nginx. **Provisório até a Parte 22**, que põe o front em `/`.
+- **Fim do acesso sem prefixo:** dois caminhos para o mesmo app permitiriam contornar o limite. É uma mudança incompatível.
+- A query string é mantida. O **caminho** é repassado normalizado pelo nginx (`%XX` decodificado, `//` e `..` resolvidos), não mais como o cliente escreveu: o app recebe o mesmo caminho que o limite avaliou.
+- **`Location`:** o `proxy_redirect` devolve o `/api` e a porta. A porta já se perdia antes desta parte (o app assume 80 ou 443 a partir do `X-Forwarded-Proto`).
+- O healthcheck do app continua em `/setup/status`, direto no app.
+
+**Limites conhecidos.**
+
+- O `path` dos erros do app e do 429 do proxy sai **sem** `/api`.
+- O app rodado direto (`./mvnw`) continua sem prefixo, e a coleção do Postman só funciona pelo proxy.
+
+**Testes** (28/12/2026, stack isolado, dados fictícios).
+
+- Pelo prefixo: estado, código, criação do administrador, login, busca com filtro, cadastro, edição, exclusão, relatório, exportação e importação de CSV, logo, dados da entidade, backup e restauração (2 doadores). CSV e backup chegaram com `Content-Type` e `Content-Disposition`.
+- Sem prefixo (`/setup/status`, `/auth/login`, `/donors`, `/setup/admin`, `/api`, `/`): 404 do nginx; 20 `POST /auth/login` deram 20 × 404 do nginx.
+- Limite, rajada de 20 nas cinco rotas: 4 respostas do app, 7 × 429 do app e 9 × 429 do proxy em cada uma, como na Parte 20. Outro endereço não foi afetado; com 3 pedidos abertos o 4º passou, com 4 o 5º recebeu 429. 100 `GET` em `/api/setup/status`, `/api/donors` e `/api/settings`: 100 × 200. 15 restaurações com código errado: 4 × 403 e 11 × 429 do app, nenhum do proxy.
+- Corpos: 7 MB em `/api/auth/login` e `/api/donors`, 413 do proxy; no restore, 16 MB inválidos chegam ao app (400), 16,5 MB dão 413 do app e acima de 17 MB, 413 do proxy (também sem `Content-Length`).
+- HTTPS com certificado autoassinado: a mesma cadeia, `Location` com `https`, também em HTTP/2.
+- Logs do proxy sem query string.
+
+| Caminho (20 `POST`) | Quem respondeu |
+|---|---|
+| `/api/auth/login`, `/api/auth/%6Cogin`, `/api/auth/%6cogin`, `/api/auth%2Flogin`, `/api//auth/login`, `//api/auth/login`, `/api/auth/./login`, `/api/donors/../auth/login`, `/api/auth/login/../login` | app 4 × 401 e 7 × 429; proxy 9 × 429 (**contam no limite**) |
+| `/api/auth/login/`, `/api/api/auth/login`, `/api/AUTH/login`, `/api/auth/login%3F`, `%20`, `%09` | app, 403 (sem token CSRF); com login e token, 404: não há rota |
+| `/api/auth/login;x=1`, `%3Bx=1`, `/api/auth/%256Cogin`, `/api/auth%5Clogin` | app, 400 |
+| `/api/auth/login%00` | nginx, 400 |
+| `/API/auth/login`, `/api/../auth/login` | nginx, 404 |
+
+**Não testado:** certificado real, outro proxy na frente, o exemplo do Caddy, Windows, LXC, VPS, IPv6 e a coleção dentro do Postman (só as URLs dela foram chamadas).
 
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
