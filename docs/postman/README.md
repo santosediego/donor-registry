@@ -6,7 +6,7 @@
 
 1. No Postman: **Import** e escolha o arquivo.
 2. Suba a API (ver [`docs/DOCKER.md`](../DOCKER.md)).
-3. Ajuste a variável de coleção **`host`** se a API não estiver em `http://localhost:8080` (no Docker, é a porta `PROXY_PORT` do `.env`).
+3. Ajuste a variável de coleção **`host`** se a API não estiver em `http://localhost:8080` (no Docker, é a porta `PROXY_PORT` do `.env`). Não ponha `/api` no `host`: as requisições já o levam. Por isso a coleção **só funciona pelo proxy (Docker)**; o app rodado direto com `./mvnw` não atende `/api`.
 4. Em **Cookies → Domains Allowlist** (ou "Manage cookies"), libere o domínio do `host` (`localhost`). Sem isso o app do Postman não deixa o script ler o cookie, e toda escrita logada dá 403.
 
 A variável **`donorId`** começa vazia e é preenchida pelo **Create donor** quando a resposta é 201.
@@ -35,7 +35,7 @@ A API só entrega o cookie numa resposta a um `GET`. Se uma escrita der 403, rod
 Os CPFs dos corpos são fixos, então criar de novo sem apagar dá **409**:
 
 - Antes de repetir o **Create donor**, rode o **Delete donor**.
-- **Create donor with symbols in name** usa outro CPF e não muda o `donorId`. Para repetir, apague antes o doador criado: copie o `id` da resposta e use-o num `DELETE /donors/{id}`.
+- **Create donor with symbols in name** usa outro CPF e não muda o `donorId`. Para repetir, apague antes o doador criado: copie o `id` da resposta e use-o num `DELETE /api/donors/{id}`.
 - **Update donor with blank RG** altera o doador de `donorId`: rode depois do **Create donor** e antes do **Delete donor**.
 
 ## Restaurar um backup

@@ -64,7 +64,7 @@ Números do teste no LXC, feito com o limite de memória do app em `320m` (o pad
 - Memória no build: pico de 573 MB de processos (3048 MB contando o cache do kernel; 70 MB de swap).
 - Em repouso: 459 MB usados e 70 MB de swap; `app` com 316 de 320 MiB, `db` com 44 MiB, `proxy` com 5,7 MiB.
 - Disco: 3,5 GB usados de 16 (imagens 1,37 GB, volumes 48 MB, cache de build 1,65 GB).
-- A partir de outra máquina da rede privada, `GET /setup/status` respondeu `{"setupRequired":true,"canRestore":true}`.
+- A partir de outra máquina da rede privada, `GET /setup/status` (teste feito antes do prefixo `/api`) respondeu `{"setupRequired":true,"canRestore":true}`.
 - Backup e restauração funcionaram (1 doador restaurado, CSV exportado idêntico).
 - Depois de reiniciar o LXC, o sistema voltou sozinho em cerca de 1 minuto, com os dados; a sessão caiu (401, esperado) e o login funcionou.
 
@@ -112,7 +112,7 @@ O padrão é `768m` por decisão de projeto. A folga sobre o pico é de **13%**,
 
 ## Limite por endereço nas rotas de senha
 
-O nginx do projeto limita, **por endereço do cliente**, `POST /auth/login`, `/auth/recovery`, `/auth/password`, `/setup/admin` e `/setup/code/verify`. As outras rotas não são limitadas.
+O nginx do projeto limita, **por endereço do cliente**, `POST /api/auth/login`, `/api/auth/recovery`, `/api/auth/password`, `/api/setup/admin` e `/api/setup/code/verify`. As outras rotas não são limitadas.
 
 | O quê | Valor | Onde alterar |
 |---|---|---|
@@ -129,10 +129,11 @@ Acima disso o proxy responde **429** em JSON, com `Retry-After: 2`. Se mudar a t
 ## Recuperação e manutenção
 
 - **Perdi a senha e o código de recuperação:** `docker compose run --rm app reset-admin` (pede a senha nova duas vezes, sem eco, e mostra um código de recuperação novo, uma vez). Veja ["Perdi a senha"](EXECUTAR-LOCAL.md#perdi-a-senha).
-- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo. O corpo da restauração não é o arquivo puro (são 2 bytes com o tamanho da senha, a senha e o arquivo): monte-o com [`build-restore-body.py`](postman/build-restore-body.py), como explica o [`postman/README.md`](postman/README.md#restaurar-um-backup).
+- **Backup e reinstalação:** com o administrador logado, exporte o backup criptografado (`POST /api/backup/export`). Para reinstalar: `docker compose down -v`, suba de novo e, ainda no primeiro uso, restaure o arquivo com o código de configuração e a senha do backup (`POST /api/setup/restore`; o proxy aceita até 17 MB nessa rota). Sem a senha do backup não há como recuperá-lo. O corpo da restauração não é o arquivo puro (são 2 bytes com o tamanho da senha, a senha e o arquivo): monte-o com [`build-restore-body.py`](postman/build-restore-body.py), como explica o [`postman/README.md`](postman/README.md#restaurar-um-backup).
 - **Atualizar a versão:** `git pull` e `docker compose up -d --build`. Os dados ficam nos volumes `db-data` e `app-data`.
-- **Os changeSets publicados estão congelados.** Desde a tag `v0.1.0`, um changeSet já aplicado não muda mais: toda mudança de esquema entra num changeSet novo, e atualizar de uma versão publicada para outra não exige recriar o banco. Um banco criado **antes** da `v0.1.0` ainda pode precisar ser recriado: se o app não subir sobre ele, leve os dados assim: (1) **antes** do `git pull`, com a versão antiga no ar, exporte o backup criptografado (`POST /backup/export`) e confira que o arquivo foi salvo; (2) `docker compose down -v` (**apaga os dados**); (3) `git pull` e `docker compose up -d --build`; (4) no primeiro uso, restaure o backup (`POST /setup/restore`, com o novo código de configuração; o corpo se monta com `docs/postman/build-restore-body.py`). Se a versão antiga já não sobe, volte o código ao commit anterior, exporte e siga os passos.
-- **Limites do proxy:** 6 MB no geral, 17 MB só em `/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora. As rotas de senha têm também um limite por endereço (abaixo).
+- **Os changeSets publicados estão congelados.** Desde a tag `v0.1.0`, um changeSet já aplicado não muda mais: toda mudança de esquema entra num changeSet novo, e atualizar de uma versão publicada para outra não exige recriar o banco. Um banco criado **antes** da `v0.1.0` ainda pode precisar ser recriado: se o app não subir sobre ele, leve os dados assim: (1) **antes** do `git pull`, com a versão antiga no ar, exporte o backup criptografado (`POST /backup/export`; a partir da versão que serve a API sob `/api`, `POST /api/backup/export`) e confira que o arquivo foi salvo; (2) `docker compose down -v` (**apaga os dados**); (3) `git pull` e `docker compose up -d --build`; (4) no primeiro uso, restaure o backup (`POST /api/setup/restore`, com o novo código de configuração; o corpo se monta com `docs/postman/build-restore-body.py`). Se a versão antiga já não sobe, volte o código ao commit anterior, exporte e siga os passos.
+- **Limites do proxy:** 6 MB no geral, 17 MB só em `/api/setup/restore`; acima disso ele responde 413 em JSON. O banco e o app não aparecem na rede de fora. As rotas de senha têm também um limite por endereço (abaixo).
+- **A API fica sob `/api`:** o proxy retira o prefixo antes de chamar o app (`/api/donors` chega como `/donors`). Qualquer caminho fora de `/api/` recebe `404` do próprio proxy, inclusive os endereços antigos sem o prefixo; é provisório até o front ocupar esses caminhos. O cabeçalho `Location` sai com `/api` e com a porta do proxy; o campo `path` das respostas de erro sai **sem** `/api` (é o caminho que o app recebeu).
 
 ## Conferir os logs
 
