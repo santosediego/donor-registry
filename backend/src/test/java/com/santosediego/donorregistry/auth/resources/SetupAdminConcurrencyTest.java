@@ -18,6 +18,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.jayway.jsonpath.JsonPath;
@@ -35,6 +36,8 @@ import tools.jackson.databind.json.JsonMapper;
  * released together by a latch. The database (H2 here; PostgreSQL when the datasource is replaced
  * by the environment) decides who wins.
  */
+// Many hashes at once on purpose: a long wait, so a slow machine answers no 503 here
+@TestPropertySource(properties = "app.password-hash.max-wait=60s")
 class SetupAdminConcurrencyTest extends FirstUseApiTestSupport {
 
 	@Autowired

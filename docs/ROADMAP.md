@@ -56,8 +56,8 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - [x] **7.5a Alterar senha:** alterar a senha logado e encerrar as outras sessões.
   - [x] **7.5b Código de recuperação:** gerado com o administrador, mostrado uma vez, redefinir a senha pelo código.
   - [x] **7.5c Comando de redefinição:** comando no terminal do servidor e README final da autenticação.
-- [ ] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decisões em `docs/PLANO.md`, seção "Versionamento (Parte 8)".
-  - Pronto quando, em duas fases: (1) a configuração, o workflow e a documentação do release-please estão na `dev`, validados; (2) depois do PR `dev` → `main`, o PR de release é aberto e, ao ser mergeado, cria a tag, o `CHANGELOG.md` e o GitHub Release (primeiro alvo: `0.1.0`). A parte só vira `[x]` quando o release existir.
+- [x] **8. Versionamento** (depois da primeira versão utilizável): SemVer automatizado com release-please (gera o PR de release, o `CHANGELOG.md`, a tag `vX.Y.Z` e o GitHub Release a partir dos commits). Decisões em `docs/PLANO.md`, seção "Versionamento (Parte 8)".
+  - Pronto quando, em duas fases: (1) a configuração, o workflow e a documentação do release-please estão na `dev`, validados; (2) depois do PR `dev` → `main`, o PR de release é aberto e, ao ser mergeado, cria a tag, o `CHANGELOG.md` e o GitHub Release (primeiro alvo: `0.1.0`). A parte só vira `[x]` quando o release existir. **Feito:** `v0.1.0` publicada em 2026-12-23.
 - [x] **9. Configurações da entidade:** os dados da entidade que o relatório vai imprimir, como configuração e fora do código (decisões em `docs/PLANO.md`, seção "Configurações da entidade").
   - [x] **9a Nome, telefone e e-mail (backend):** tabela de linha única, `GET` e `PUT /settings`, no pacote `settings`. Pronto quando: o administrador logado lê e grava os três; sem login recebe 401; uma recusa não grava nada; nome e contato não vão para o log.
   - [x] **9b Logo (backend):** `PUT`, `GET` e `DELETE /settings/logo`, só PNG e JPEG de até 1 MB, guardado no banco. Pronto quando: o administrador logado envia, lê e remove o logo; o tipo é decidido pelos bytes; uma recusa não altera o logo que existia; `GET /settings` informa `hasLogo` sem ler a imagem; o nome do arquivo e os bytes não vão para o log.
@@ -86,8 +86,22 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: os changelogs estão em ordem (tabelas primeiro, seeds por último), com o `006` dobrado no arquivo da conta e um changeSet por arquivo; o esquema do PostgreSQL é idêntico ao de antes (exceto os três `CHECK` aprovados); os endereços de exemplo combinam com cada doador, sem mexer nos outros dados nem na ordem; o `prod` continua sem seeds; a atualização com dados via backup e restauração foi feita de verdade e documentada; o README avisa que, até a primeira versão, mudar changeSets exige recriar o banco; `./mvnw test` passa com a contagem esperada (embaralhado) e o CI está verde; a 16b está `[x]`; o projeto `donor-registry` do compose não foi tocado.
 - [x] **16d. Pacote `donor`:** organizar o código do doador por funcionalidade. Refatoração pura: nenhum comportamento muda.
   - Pronto quando: o código do doador (DTOs, entidades e enums, repositórios, serviços, resources e as exceções que são dele) está em `donor`, com os testes espelhando; na raiz ficam só `config`, as classes gerais de erro, o `ResourceExceptionHandler` e a aplicação; `git mv` preservou o histórico; cada arquivo movido só mudou em `package` e `import` (e nas duas consultas JPQL do `DonorRepository`); `donor` não referencia `auth`, `backup`, `settings` nem `report` (o teste novo prende isso e os mutantes provam); a imagem sobe no compose de teste sem erro de escaneamento; `./mvnw clean package` passa (embaralhado) com a contagem anterior mais os testes novos e o CI está verde; `CLAUDE.md` e `PLANO` descrevem a estrutura nova; a 16c está `[x]`; o projeto `donor-registry` do compose não foi tocado.
+- [x] **17. README como vitrine e manuais em `docs/`:** o `README.md` fica curto e apresenta o projeto; os manuais vão para `docs/`. Só documentação e comentários de um workflow.
+  - Pronto quando: o README tem cerca de 100 a 130 linhas e nove badges; todo o texto antigo existe em algum destino, só com as edições combinadas; nenhum link ou âncora quebrado, provado também com uma quebra de propósito; os badges respondem 200; o início rápido funciona num projeto de compose isolado, sem tocar no stack em uso; só arquivos `.md` e comentários do `release-please.yml` mudaram; nenhum commit entra no CHANGELOG; o CI está verde.
+- [x] **18. Ambientes testados e limite de memória do app:** registrar o que foi testado (Linux local e LXC do Proxmox) e medir o consumo de memória do app sem swap para decidir o padrão de `APP_MEM_LIMIT` (decisões em `docs/PLANO.md`, seção "Ambientes testados e limite de memória (Parte 18)").
+  - Pronto quando: os documentos registram o LXC como testado, com os números reais, e VPS e Windows como não testados; o README diz qual modelo usar para acessar de outra máquina; o padrão do limite de memória foi decidido pela medição; nenhum link ou âncora quebrado; o CI está verde; o projeto `donor-registry` do compose não foi tocado.
+- [x] **19. Limite de hashes de senha em paralelo:** o login e a recuperação limitam tentativas por endereço, mas não quantos Argon2id rodam ao mesmo tempo; limitar a concorrência (não as tentativas).
+  - Pronto quando: há um limite de hashes de senha em paralelo, com teste; e a medição de memória sem swap foi repetida com ele.
+- [ ] **20. Limite de requisições por endereço no proxy:** um só endereço pode mandar muitos pedidos de senha ao mesmo tempo; eles esperam na fila do app e prendem threads do Tomcat. O nginx do projeto limita a taxa e as conexões simultâneas por endereço nas rotas de senha.
+  - Pronto quando: as cinco rotas de senha e código respondem 429 em JSON, com `Retry-After`, ao excesso de um endereço; o resto do sistema não é limitado; e os documentos dizem que o limite vale só com o nginx do projeto.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
+
+## Antes da 1.0
+
+- Front-end completo, com todas as funcionalidades atuais.
+- Teste no Windows.
+- Teste na VPS com HTTPS (certificado de verdade).
 
 ## Ideias para depois da entrega (opcional)
 
@@ -104,7 +118,11 @@ Fora da lista de partes a entregar: só entram se sobrar vontade depois da prime
 
 ## Backlog (ordem a definir depois da Parte 5)
 
-2FA opcional, front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+Depois da 1.0: 2FA opcional.
+
+Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
+
+Front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 O nome aceita espaços Unicode, que o `\S` não conta como espaço: um nome com U+00A0 nas pontas, ou feito só de espaços invisíveis (por exemplo dois U+00A0), passa na validação. Decidir a regra depois. Relacionado: uma quebra de linha no meio do nome é recusada com a mensagem de espaço nas pontas.
 

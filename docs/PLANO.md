@@ -18,7 +18,7 @@ Documento de trabalho para o desenvolvimento do projeto, pensado para ser usado 
 | Senha padrão | Não existe: o primeiro uso pede a senha do administrador |
 | Recuperação | Código de recuperação (formato a decidir na etapa de autenticação), mostrado uma única vez; se perder também o código, comando de **redefinição do administrador** rodado no terminal do servidor |
 | Contato, nome da entidade e logo | Viram **configuração** (tabela e tela), saem do código |
-| Esquema do banco | **Liquibase** (YAML), no lugar do `create.sql` gerado à mão. Até a tag `v0.1.0` os changeSets já aplicados podem ser editados e o banco de dev recriado; a partir dela, nunca se edita, cria-se um novo |
+| Esquema do banco | **Liquibase** (YAML), no lugar do `create.sql` gerado à mão. Até a tag `v0.1.0` os changeSets já aplicados podiam ser editados e o banco de dev recriado; desde ela, nunca se edita, cria-se um novo |
 | Exportação | **CSV e backup**, com papéis diferentes (ver seção 6) |
 | Primeiro uso | Protegido por um **código de configuração** gerado pelo back na primeira inicialização; sem ele não se cria o administrador nem se restaura backup (ver seção 4, Autenticação) |
 | Distribuição | **Docker** (`compose` com banco, back e front) e um README de "como rodar" são o essencial. O **script de instalação** é opcional, fica para o fim |
@@ -77,7 +77,7 @@ A ordem do backlog é definida depois da Parte 5. Cada tema abaixo vira uma ou m
 - **Pacote próprio (`auth`), com subpacotes por camada:** autenticação, 2FA, recuperação e configurações não dependem das classes de doador (`Donor`, `Address`...). O motivo é a coesão e o isolamento do domínio de autenticação; o módulo não é feito para ser reaproveitado em outros projetos.
 - **Topologia (decidida na Parte 7.3): mesma origem.** Um proxy reverso serve o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (o código não tem prefixo). Em desenvolvimento, o proxy do Vite faz o mesmo. **Sem CORS.** Subdomínios e domínios separados não são suportados: são outra origem para o navegador, que exigiria CORS (e, em domínios separados, o cookie de sessão nem seria enviado).
 - **Contrato do login (Parte 7.3):**
-  - `POST /auth/login` (corpo `{"username","password"}`): 204 com `Set-Cookie`. Usuário ou senha errados, campo ausente, nulo, vazio ou grande demais, e sistema ainda sem administrador: o mesmo **401** "Usuário ou senha incorretos.", e conta tentativa. JSON ilegível ou sem corpo: 400 (415 e 405 para tipo e método), sem contar. Bloqueado: **429** com `Retry-After`.
+  - `POST /auth/login` (corpo `{"username","password"}`): 204 com `Set-Cookie`. Usuário ou senha errados, campo ausente, nulo, vazio ou grande demais, e sistema ainda sem administrador: o mesmo **401** "Usuário ou senha incorretos.", e conta tentativa. JSON ilegível ou sem corpo: 400 (415 e 405 para tipo e método), sem contar. Bloqueado: **429** com `Retry-After`. Sem vaga para verificar a senha: **503** com `Retry-After`, sem contar (ver "Parte 19"); vale também para a troca de senha, a recuperação e a criação do administrador.
   - `POST /auth/logout`: sempre 204, com ou sem sessão; invalida a sessão no servidor.
   - O usuário é normalizado (`UsernamePolicy`); a senha só passa pela normalização NFC. Usuário inexistente confere a senha contra um hash falso, para o tempo não revelar a diferença.
 - **Limite do login (Parte 7.3):** só **por endereço de origem**, porque com uma conta só um limite por conta ou global deixaria um estranho trancar o administrador. 5 erros bloqueiam por 1 minuto, dobrando até 15; login certo zera o endereço; tentativa durante o bloqueio não conta nem estende; IPv6 é agrupado por /64. Em memória, com teto de 10.000 endereços: endereço bloqueado nunca é descartado, e com o teto cheio de bloqueados um endereço novo é conferido sem ser contado. **Limitações conscientes:** quem divide o endereço com o atacante espera o bloqueio; ataque de muitos endereços não tem teto total (a senha mínima de 15 caracteres é a defesa).
@@ -326,7 +326,7 @@ Arquivo **da aplicação** (não é um `pg_dump`): JSON versionado, comprimido e
   - Por que gzip: o JSON é repetitivo; 20 000 doadores são 8 MB de JSON. O risco clássico de comprimir antes de cifrar (CRIME/BREACH) exige um atacante que injeta texto e observa o tamanho; aqui o arquivo é baixado uma vez pelo administrador.
   - **JSON:** `format`, `formatVersion`, `createdAt`, `administrator` (usuário, hash da senha, hash do código de recuperação, datas), `settings`, `logo` (ou `null`, base64), `donors` (todos os campos, datas de criação e alteração, `address` ou `null`) e, **no fim**, `counts` (doadores, endereços, logo), calculado do que foi escrito e conferido na leitura **antes do commit**.
 - **O que entra e o que não entra.** Entram: doadores com endereço, configurações, logo e o administrador (o **hash** da senha, nunca a senha, e o hash do código de recuperação, sem o qual a recuperação ficaria morta). Não entram: sessões (em memória), contadores de tentativas, o código de primeiro uso, os `id`s e a coluna `singleton`. O carimbo que encerra sessões é o SHA-256 do hash da senha: voltando o hash, ele volta sozinho.
-- **Política de versão.** O arquivo carrega uma versão **própria** (um inteiro), não os ids do Liquibase (os changeSets podem ser reorganizados até a primeira versão, como na Parte 16c, por tabela e sem baseline único). Versão **mais nova** que a suportada: **422** "gerado por uma versão mais recente, atualize a aplicação", recusada antes de derivar a chave. Versão mais antiga: cada versão nova traz leitor para as anteriores; hoje só existe a 1.
+- **Política de versão.** O arquivo carrega uma versão **própria** (um inteiro), não os ids do Liquibase (os changeSets puderam ser reorganizados até a primeira versão, como na Parte 16c, por tabela e sem baseline único). Versão **mais nova** que a suportada: **422** "gerado por uma versão mais recente, atualize a aplicação", recusada antes de derivar a chave. Versão mais antiga: cada versão nova traz leitor para as anteriores; hoje só existe a 1.
 - **A rota pública, em ordem** (nada do corpo é lido antes do passo 5):
   1. o `Content-Length` declarado acima do limite recusa com 413, sem ler;
   2. já existe administrador: 404;
@@ -368,7 +368,7 @@ Arquivo **da aplicação** (não é um `pg_dump`): JSON versionado, comprimido e
   - **Windows:** `irm <url>/install.ps1 | iex` (PowerShell) ou um instalador `.exe`/`.msi` gerado na própria *release*. Mesmo roteiro, registrando um serviço do Windows. Versões descontinuadas do Windows não são alvo.
   - **Cuidados:** o script é publicado no repositório (qualquer um lê antes de rodar), nunca tem senha dentro, não usa `Todos:F`, é idempotente (rodar duas vezes não quebra) e registra o que fez. O `curl | bash` é prático, mas pede confiança: oferecer também o download manual com checksum.
   - **Lançador** que espera a porta responder (em vez de `TIMEOUT` fixo) e um único jeito de iniciar (serviço **ou** lançador, não os dois).
-- **Seção "Segurança e limites" do README** (publicada na Parte 14, quando o backup cifrado e o `docker-compose` passaram a existir; este é o texto original):
+- **Seção "Segurança e limites" do README** (hoje em `docs/SEGURANCA.md`; publicada na Parte 14, quando o backup cifrado e o `docker-compose` passaram a existir; este é o texto original):
 
   > **Segurança e limites.** O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não cifra os dados no banco**: quem tiver acesso ao servidor ou ao banco tem acesso a tudo, inclusive ao comando de redefinição do administrador. Por isso: não exponha o PostgreSQL na rede (deixe-o acessível só ao sistema); proteja o `.env` (permissão restrita) e use disco cifrado no servidor; guarde os backups em local seguro (o arquivo é cifrado, mas a senha dele não é recuperável); use HTTPS na frente do sistema. Os dados dos doadores são pessoais: quem instala e opera o sistema é responsável por protegê-los. O projeto é distribuído sob a licença MIT, sem garantias.
 
@@ -411,7 +411,7 @@ Um `docker compose` com três serviços, a **mesma imagem** em todos os ambiente
 
 **O que cada experimento de "quebrar o ambiente" ensinou:** (1) o healthcheck não é enfeite: sem ele o app cai com `Connection refused` e só se recupera pelo `restart`, depois de várias voltas; (2) o volume nomeado é o que guarda os dados, e `down` + `up` sem ele cria um banco vazio (os dados antigos continuam no volume antigo); (3) `APP_TRUSTED_PROXIES` vazio junta todos no IP do proxy; (4) o `Secure` num ambiente HTTP "funciona" no `curl` e falha no navegador; (5) sem `proxy_http_version 1.1` a restauração ainda funciona (o nginx já bufferiza o corpo), o risco está nas respostas longas; (6) `client_max_body_size` pequeno corta a restauração no nginx, em JSON; (7) sem `java.desktop` o app **nem sobe** (o Spring usa `java.beans`), não só o logo falha; (8) `OutOfMemoryError` com `ExitOnOutOfMemoryError` vira reinício, com a causa no log; (9) o limite do contêiner abaixo do que a JVM precisa vira *OOM-kill* do kernel, em laço de reinícios; (10) `proxy_pass` sem variável fixa o IP do app e dá 502 depois de recriá-lo.
 
-**Ficou de fora de propósito:** o front como serviço (entra depois no mesmo nginx; hoje o app responde na raiz e, quando o front chegar, a API passa para `/api` e o proxy tira o prefixo, como descrito no README); HTTPS e certificado automáticos; publicar a imagem em registro; CI que constrói a imagem (feito na Parte 16b); Kubernetes; restauração com o sistema em uso; mudança de código do app (nenhuma foi necessária).
+**Ficou de fora de propósito:** o front como serviço (entra depois no mesmo nginx; hoje o app responde na raiz e, quando o front chegar, a API passa para `/api` e o proxy tira o prefixo, como descrito no README (hoje em `docs/EXECUTAR-LOCAL.md`)); HTTPS e certificado automáticos; publicar a imagem em registro; CI que constrói a imagem (feito na Parte 16b); Kubernetes; restauração com o sistema em uso; mudança de código do app (nenhuma foi necessária).
 
 ### Logs sem dados pessoais (Parte 15)
 
@@ -455,14 +455,130 @@ A coleção da API fica em `docs/postman/donor-registry.postman_collection.json`
 
 ### Liquibase organizado (Parte 16c)
 - **Ordem:** as tabelas primeiro (`001` doador, `002` endereço, `003` conta, `004` configurações, `005` logo) e os dados de exemplo por último (`006` doadores, `007` endereços). Um arquivo, um changeSet, `id` igual ao nome do arquivo. Sem baseline único. O antigo `006` (`recovery_code_hash`) entrou na criação da tabela de conta. A ordem das colunas segue a convenção da seção 7.
-- **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (depois da primeira versão, com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
-- **Recriar o banco:** até a tag `v0.1.0`, mudar changeSets exige apagar o banco; depois dela, changeSets aplicados ficam congelados. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
+- **`CHECK` nos enums do doador:** `ck_tb_donor_gender`, `ck_tb_donor_marital_status` e `ck_tb_donor_blood_type`, em SQL puro no `001`. Nulo passa, então os campos opcionais continuam opcionais. Sem eles, um código gravado por fora quebraria a exportação CSV, que converte o código em descrição. **Valor novo num desses enums exige mudar a lista no banco** (com changeSet novo); `DonorEnumColumnsTest` falha se esquecerem.
+- **Recriar o banco:** até a tag `v0.1.0`, mudar changeSets exigia apagar o banco; desde ela, changeSets aplicados estão congelados. Os dados passam pelo backup criptografado (Parte 13), que não depende dos ids do Liquibase.
 
 ### Pacote `donor` (Parte 16d)
 - O código do doador saiu da raiz e foi para `donor` (`dto`, `entities`, `repositories`, `resources`, `services`), como os outros pacotes por funcionalidade. Refatoração pura.
 - **Na raiz** ficam `config`, `resources.exceptions` (handler global e respostas genéricas), `services.exceptions` (`MultipartNotAcceptedException`, `NullCharacterException`, `RequestBodyTooLargeException`, lançadas pelo `config`) e a aplicação. O `SetupCodeError` também fica: é da autenticação, mas estende o `StandardError`, e o `auth` não referencia a raiz.
 - **Dependências:** `donor` não referencia `auth`, `backup`, `settings` nem `report` (`DonorPackageIndependenceTest`). `backup` e `report` usam o `donor`.
 - **Nomes de pacote em texto:** as consultas `SELECT new ...` do `DonorRepository` citam o pacote dos DTOs; o compilador não confere, só a subida e os testes.
+
+### Ambientes testados e limite de memória (Parte 18)
+
+**LXC do Proxmox (24/12/2026).** Proxmox VE 9.3.1, kernel 7.0.14-35-pve; LXC não privilegiado, Debian 13 (template 13.6), `nesting=1` e `keyctl=1`; Docker 29.10.2, Compose v5.8.1, buildx v0.39.1; 2 núcleos, 3 GB de RAM, 1 GB de swap, 16 GB de disco. Build em 61 s; três serviços `healthy` em 120 s, com os downloads (`db` 5,9 s, `app` 16,5 s). Pico no build: 573 MB de processos (3048 MB com o cache do kernel; swap 70 MB). Em repouso com `320m`: 459 MB usados e 70 MB de swap; `app` 316/320 MiB, `db` 44 MiB, `proxy` 5,7 MiB. Disco: 3,5 de 16 GB (imagens 1,37 GB, volumes 48 MB, cache de build 1,65 GB). Acesso de outra máquina da rede privada, backup e restauração (1 doador, CSV idêntico) e reboot (voltou em cerca de 1 minuto, com os dados; sessão caiu com 401 e o login funcionou). Limite de memória: com `320m`, até 165 MiB de swap e 845 batidas no limite depois do backup, sem OOM; com `512m`, 392 MiB e zero swap (testado só o backup). **Não testado:** 2 GB de RAM e 8 GB de disco, VPS com certificado Let's Encrypt, Windows.
+
+**Medição de memória sem swap.** Feita num notebook com 12 CPUs, num projeto de compose isolado. Método, para repetir:
+
+- Um arquivo de override (fora do repositório) define, no serviço `app`, `memswap_limit` igual a `APP_MEM_LIMIT` e, nas rodadas de 2 CPUs, `cpus: "2"`. Prova: `Memory` igual a `MemorySwap` no `docker inspect` e `memory.swap.max` igual a `0`.
+- Cada rodada começa de volumes vazios: subir; criar o administrador; importar 20 000 doadores fictícios por CSV; 10 logins simultâneos, cada um de um contêiner com IP próprio, passando pelo proxy (do mesmo IP eles seriam enfileirados); exportar o CSV; exportar o backup; `down -v`; subir de novo e restaurar.
+- Amostragem de `anon` (`memory.stat` do cgroup, lido do host) a cada 1 s nas rodadas de 12 CPUs e a cada 0,1 s nas de 2 CPUs. Nas mortes por kill vale o `anon-rss` do log do kernel, porque a amostra pode perder o salto final. O reinício zera o `OOMKilled` e os contadores do cgroup.
+
+| CPUs / heap / limite | Resultado | Onde falhou | `anon` sem carga, threads | Pico de `anon` | `memory.peak` |
+|---|---|---|---|---|---|
+| 12 / 65% / `320m` | OOM do kernel | na subida | não subiu | cerca de 317 MiB | 320 MiB |
+| 12 / 65% / `384m` | OOM do kernel | importação | não registrado | 381,4 MiB | 384 MiB |
+| 12 / 65% / `512m` | OOM do kernel | 10 logins | não registrado | 508,8 MiB | 512 MiB |
+| 2 / 65% / `320m` | OOM do kernel | na subida | não subiu | 317,8 MiB | 320 MiB |
+| 2 / 65% / `512m` | OOM do kernel | 10 logins | 346,8 MiB, 30 | 508,8 MiB | 497,7 MiB |
+| 2 / 65% / `768m` | passou tudo | | 350,0 MiB, 30 | 645,3 MiB | 686,9 MiB |
+| 2 / 50% / `512m` | `OutOfMemoryError` do Java | 10 logins | 355,7 MiB, 30 | 467,4 MiB | 505,6 MiB |
+
+Swap foi 0 em todas. Na rodada que passou: importação em 4,1 s, 10 logins com 204 (o mais lento em 0,9 s), CSV em 0,5 s, backup em 0,4 s, restauração em 2,1 s, sem OOM nem reinício.
+
+**Decisão.** O padrão passou de `320m` para `768m` (substitui o da Parte 14). Pela regra definida antes de medir (limite de pelo menos 1,25 vez o pico), nenhum valor testado servia: `768m` tem 19% de folga. O Diego aceitou como **exceção**. Mudar o `MaxRAMPercentage` foi descartado: com 50% em `512m` o heap acabou nos 10 logins (`OutOfMemoryError`), e o consumo sem carga não caiu.
+
+**Medições antigas.** O "passa com `256m`" da Parte 14 rodou com swap disponível (o compose não limita o swap). Sem swap, `320m` não sobe.
+
+**Achado para a Parte 19.** O login limita tentativas **por endereço** (de propósito, para ninguém trancar o administrador), mas não limita a **concorrência** do hash de senha: cada Argon2id usa uns 19 MiB, dentro do heap, e endereços diferentes rodam em paralelo. A correção é um limite de concorrência, não de tentativas. A rodada de `512m` com 50% falhou por isso, com `OutOfMemoryError` de heap. A recuperação por código usa o mesmo tipo de limitador por endereço (não medido).
+
+**Não medido.** Exportação, backup e restauração abaixo de `768m`; em qual passo ocorreu o pico de `768m`; mais de 10 logins simultâneos; qualquer limite com swap por este método.
+
+**Ressalvas.** `cpus: "2"` é cota de CPU, não núcleos reais (o `nproc` continua em 12). 10 logins de IPs diferentes são o pior caso testado, não o uso normal.
+
+### Limite de hashes de senha em paralelo (Parte 19)
+
+**Problema.** O login e a recuperação limitam tentativas falhas por endereço, mas não quantos Argon2id rodam ao mesmo tempo. Cada um usa cerca de 19 MiB do heap, e endereços diferentes rodam em paralelo.
+
+**Desenho.**
+
+- Um semáforo justo (ordem de chegada) no `PasswordHasher`, o único ponto que faz hash e verificação de senha: **2 vagas** e **3 s** de espera, em `app.password-hash.max-concurrent` e `app.password-hash.max-wait`. A espera leva unidade (`3s`); um número sem unidade vale milissegundos. Menos de 1 vaga, ou espera zero ou negativa, impede o app de subir. O `compose.yaml` não repassa essas propriedades: no Docker valem os padrões.
+- A vaga é pega só em volta do algoritmo. Senha ausente, vazia ou grande demais e hash ausente ou ilegível continuam recusados na hora. O usuário inexistente (hash isca) disputa vaga como o existente.
+- Sem vaga, ou com a thread interrompida: **503** `StandardError` "Servidor ocupado", com `Retry-After` (3 no padrão), no login, na troca de senha, na recuperação e na criação do administrador. No máximo um aviso no log a cada 10 s, com o número de recusas desde o anterior, sem dado de quem pediu; recusas do fim de uma rajada só aparecem no aviso seguinte.
+- **Não conta como tentativa falha:** a exceção sai antes da contagem. Senão, uma enxurrada bloquearia o administrador. Nada é gravado, e o código de configuração e o de recuperação continuam valendo.
+- O comando `reset-admin` é outro processo, com uma thread só: não disputa vaga com o servidor. A derivação de chave do backup tem o próprio limite.
+- **Os 3 s valem por hash, não por requisição:** a recuperação faz três (até 9 s de espera); a troca de senha e a criação do administrador, dois (até 6 s).
+
+**Limitação conhecida.** Pedidos do **mesmo endereço** fazem fila no `synchronized` do limitador de tentativas antes de disputar a vaga. Com o servidor ocupado, cada um espera até 3 s na sua vez, então o enésimo pode esperar perto de N × 3 s, segurando uma thread do Tomcat (no login e na recuperação; na troca de senha a fila é a do limitador da conta). Muitos pedidos de um endereço podem assim prender muitas threads. O limitador não foi mudado. A [Parte 20](#limite-por-endereço-no-proxy-parte-20) limita no nginx quantos pedidos de um endereço chegam ao app (só para quem usa o nginx do projeto).
+
+**Medição** (25/12/2026). Mesmo método da Parte 18, com 2 CPUs de cota, heap de 65% e sem swap, e com ondas de 30 e 60 logins depois dos 10. Para o gerador de carga não esgotar a memória do notebook, os contêineres dos logins são criados um a um e disparam no mesmo instante. Uma rodada por configuração.
+
+| Rodada / limite de memória | Limite de hashes | Resultado | `anon` sem carga | Pico de `anon` | `memory.peak` | Limite ÷ pico |
+|---|---|---|---|---|---|---|
+| Parte 18 / `512m` | não havia | OOM do kernel nos 10 logins | 346,8 MiB | 508,8 MiB | 497,7 MiB | 1,01 |
+| Parte 18 / `768m` | não havia | passou tudo | 350,0 MiB | 645,3 MiB | 686,9 MiB | 1,19 |
+| Parte 19 / `512m` | 2 vagas, 3 s | OOM do kernel nos 30 logins | 348,1 MiB | 508,0 MiB (no kill) | 512,0 MiB | 1,01 |
+| Parte 19 / `768m` | 2 vagas, 3 s | passou tudo | 358,6 MiB | 679,0 MiB | 768,2 MiB | 1,13 |
+
+| Onda de logins simultâneos (Parte 19) | `512m` | `768m` |
+|---|---|---|
+| 10 | 10 × 204 em 0,43 s | 10 × 204 em 0,53 s |
+| 30 | 30 × 502 (app morto) | 30 × 204 em 1,19 s |
+| 60 | não rodou | 60 × 204 em 2,53 s |
+
+Na rodada de `768m`: importação em 4,1 s, CSV em 0,3 s, backup em 0,4 s, restauração em 2,0 s; sem OOM nem reinício, e o app saudável depois das ondas. O contêiner bateu no limite 204 vezes (`memory.events`, `max`).
+
+**O que a medição mostra e o que não mostra.**
+
+- O `512m` falhou mesmo com o limite de 2 vagas.
+- **Nenhum 503 apareceu**, nem com 60 logins: a recusa por ocupado está provada só pelos testes automatizados.
+- **Não dá para dizer quanta memória o limite economiza:** os cenários são diferentes (a Parte 19 é mais pesada) e houve uma rodada por configuração.
+- `384m` não rodou.
+
+**Decisão.** O padrão continua `768m`, por decisão de projeto, com folga de **13%** sobre o pico medido (limite 1,13 vez o pico). A regra dos 25% não foi alcançada em nenhum valor testado. **Hipótese, sem dados de GC:** o pico de `anon` cresce com o limite, porque o heap enche até 65% dele e há cerca de 175 a 180 MiB fora do heap. Se ela valer, a folga de 25% só apareceria perto de 1,2 GiB, o que não foi testado.
+
+**Contexto.** Dez ou mais logins no mesmo instante são uma enxurrada, não o uso normal: o sistema é para uma equipe pequena. Sem carga o app usa cerca de 350 MiB; o consumo em uso normal não foi medido.
+
+### Limite por endereço no proxy (Parte 20)
+
+**Problema.** A "limitação conhecida" da Parte 19: um só endereço podia mandar muitos pedidos de senha ao mesmo tempo e prender threads do Tomcat.
+
+**Desenho.** Só configuração do nginx; o Java não mudou.
+
+- Nas cinco rotas que recebem senha ou código (`/auth/login`, `/auth/recovery`, `/auth/password`, `/setup/admin`, `/setup/code/verify`): `limit_req` de 30 por minuto com `burst=10 nodelay` e `limit_conn` de 4, por endereço. Zonas de 10 MB em `deploy/nginx/rate-limit.conf`, um arquivo próprio porque só podem ser declaradas no contexto `http`.
+- **Valores.** Uma pessoa faz poucos pedidos de senha por minuto; um laço de força bruta passa de 11 na primeira rajada. Os 4 simultâneos são pouco perto das 200 threads do Tomcat.
+- **429** no formato `StandardError`, com `Retry-After: 2` (o tempo de uma ficha da taxa). Os dois `error_page` (413 e 429) ficam no nível do servidor: um `error_page` dentro de um `location` descarta os herdados. O 429 do próprio app passa sem mudança.
+- **Fora do limite:** `/setup/restore` (recebe o código) e `/backup/export` (recebe senha), que já têm limite no app, e todo o resto.
+
+**O que não protege.**
+
+- Outro proxy na frente ou no lugar do nginx do projeto.
+- Muitos endereços: cerca de 50, com 4 pedidos cada, somam as 200 threads (conta, não medida).
+- IPv6 conta por endereço inteiro; o limitador do app agrupa por /64.
+- **O efeito sobre as threads não foi medido.** O teste mostra que o `limit_conn` recusa o 5º pedido simultâneo. Como o nginx recebe o corpo inteiro antes de chamar o app, os pedidos abertos do teste nem chegaram ao Tomcat.
+- **Log.** Cada recusa gera uma linha `warn` com o endereço, a linha da requisição e o `Referer`. Nessas rotas não há query string, mas o `Referer` de um front futuro pode ter a busca (o mesmo limite do `error_log`, em "Logs sem dados pessoais").
+
+**Testes** (26/12/2026, stack isolado, dados fictícios, clientes em contêineres separados).
+
+| Rajada de 20 pedidos seguidos | Resposta do app | 429 do app | 429 do proxy |
+|---|---|---|---|
+| `/setup/code/verify` | 4 × 403 | 7 | 9 |
+| `/setup/admin` | 4 × 403 | 7 | 9 |
+| `/auth/login` | 4 × 401 | 7 | 9 |
+| `/auth/recovery` | 4 × 403 | 7 | 9 |
+| `/auth/password` (com login) | 4 × 400 | 7 | 9 |
+
+Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 429 diferentes.
+
+- Enquanto um endereço estava limitado, outro recebeu 401.
+- 100 `GET` seguidos em `/setup/status`, `/donors` e `/settings`: 100 × 200 em cada.
+- Com 3 pedidos abertos, o 4º recebeu 401; com 4 abertos, o 5º recebeu o 429 do proxy, e outro endereço, 401.
+- Corpo acima de 6 MB em `/auth/login` e `/donors`: 413 em JSON.
+- Criação do administrador, login, troca de senha, recuperação, exportação e restauração de um backup pequeno: funcionaram.
+- `/setup/restore`: 15 pedidos com código errado deram 4 × 403, 11 × 429 do app e nenhum do proxy. Um corpo de 16 MB inválido chegou ao app (400); acima de 17 MB, 413. **Um backup real desse tamanho não foi testado.** Entre 16 e 17 MB quem responde 413 é o app.
+- Variantes do caminho: `/auth/%6Cogin` e `/auth//login` contam no limite; `/auth/login/`, `/auth/login;x` e `/AUTH/login` são recusadas pelo app (403 ou 400).
+- **Endereço do cliente:** um celular no Wi-Fi acessando o proxy pela porta publicada apareceu no access log com o endereço dele, não o do gateway do Docker. Feito num notebook Linux; outros ambientes (LXC, VPS, Windows) e IPv6 não foram testados.
+- `https.conf.example`: `nginx -t` com certificado autoassinado. O limite em HTTPS e HTTP/2 não foi testado.
 
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
@@ -606,7 +722,7 @@ Cada enum tem `id` (código curto) e `description` (rótulo em português), mais
 - Como o PUT é substituição completa, o formulário de edição precisa reenviar todos os campos que vieram do GET.
 
 ### Convenções
-- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Antes da primeira versão, a ordem muda editando o changeSet e recriando o banco; depois, a das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
+- **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Desde a primeira versão, a ordem das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
 - Sem `columnDefinition` específico de banco nas entidades. Enums sem setters. Sem anotações de Jackson nas entidades: o JSON é assunto dos DTOs.
 - Injeção por construtor, sem `@Autowired` em atributo. Sem Lombok e sem MapStruct: construtores, getters e setters escritos à mão, e mapeamento DTO ↔ entidade manual.
 - Pacotes por funcionalidade, com subpacotes por camada (ver "Pacote `donor`"); controllers se chamam `Resource`.
@@ -674,7 +790,7 @@ Notas:
 
 
 ### Versionamento (Parte 8)
-- **Onde roda:** o workflow `release-please.yml` roda só na `main`, com a branch-alvo explícita (`target-branch: main`), porque o padrão da action é a branch padrão do repositório (`dev`). O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
+- **Onde roda:** o workflow `release-please.yml` roda só na `main`, com a branch-alvo explícita (`target-branch: main`), porque o padrão da action é a branch padrão do repositório, que pode não ser a `main`. O release nasce do que foi validado. O commit da versão só existe na `main`, então depois de cada release há um PR `main` → `dev` (`chore: sync main into dev`). Descartado: rodar na `dev`, que marcaria com tag código ainda não validado.
 - **Exceção de branch:** o PR de release vem da branch do robô direto para a `main`.
 - **Tipo de merge:** só merge commit. O release-please lê os commits um a um, então **todo** commit segue Conventional Commits. Ele também lê a descrição do merge commit, que o GitHub preenche com o título do PR: ela é apagada no merge, para a mudança não sair duplicada. `BEGIN_COMMIT_OVERRIDE` não funciona com merge commit.
 - **`0.x`:** `bump-minor-pre-major` ligado (`feat!` vai para `0.(x+1).0`) e `bump-patch-for-minor-pre-major` desligado (`feat` continua sendo minor). A `1.0.0` só a pedido, com o rodapé `Release-As: 1.0.0`.
@@ -683,6 +799,16 @@ Notas:
 - **CI do PR de release:** com o `GITHUB_TOKEN`, a execução espera a liberação manual (**Approve workflows to run**). Descartados: token pessoal ou GitHub App (credencial de escrita para guardar e renovar) e afrouxar o ruleset.
 - **Permissões:** nenhuma no topo do workflow; no job, `contents`, `pull-requests` e `issues` com escrita. A action é fixada por hash.
 - **Limite conhecido:** `build(deps)` e `ci(deps)` não geram versão; uma correção de segurança vinda do Dependabot sai junto do próximo `fix` ou `feat`.
+
+### Quando a `main` virar a branch padrão
+
+Hoje a padrão é a `dev`. Na troca:
+
+- (a) Trocar a branch padrão em **Settings** → **General**.
+- (b) `README.md`: o badge do CI passa de `branch=dev` para `branch=main`; a frase "acompanhe a branch `dev`" continua valendo.
+- (c) `.github/dependabot.yml`: acrescentar `target-branch: dev` em cada ecossistema (hoje nenhum tem), senão o Dependabot passa a abrir PR direto na `main`.
+- (d) Atualizar os textos que dizem que a `dev` é a padrão: `README.md`, este arquivo, `CLAUDE.md` e os comentários do `release-please.yml`.
+- (e) O `target-branch: main` do release-please não muda.
 
 ## 10. Perguntas em aberto
 

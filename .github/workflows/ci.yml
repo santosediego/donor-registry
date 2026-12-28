@@ -75,4 +75,5 @@ jobs:
             -v "$PWD/deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro" \
             -v "$PWD/deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro" \
             -v "$PWD/deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro" \
+            -v "$PWD/deploy/nginx/rate-limit.conf:/etc/nginx/snippets/rate-limit.conf:ro" \
             "$image" nginx -t

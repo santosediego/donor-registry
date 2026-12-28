@@ -1,5 +1,8 @@
 package com.santosediego.donorregistry.auth.config;
 
+import java.time.Duration;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,8 +19,9 @@ import com.santosediego.donorregistry.auth.services.UserAccountFactory;
 public class FirstUseConfig {
 
 	@Bean
-	PasswordHasher passwordHasher() {
-		return new PasswordHasher();
+	PasswordHasher passwordHasher(@Value("${app.password-hash.max-concurrent}") int maxConcurrent,
+			@Value("${app.password-hash.max-wait}") Duration maxWait) {
+		return new PasswordHasher(maxConcurrent, maxWait);
 	}
 
 	@Bean

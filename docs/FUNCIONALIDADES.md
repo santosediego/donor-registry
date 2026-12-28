@@ -1,0 +1,25 @@
+# Funcionalidades
+
+A lista detalhada do que a API faz, com rotas e limites.
+
+**Já existe** (`backend/`, uma API REST em Spring Boot):
+
+- Cadastro de doador, com endereço opcional (`POST /donors`), consulta por id (`GET /donors/{id}`), listagem paginada com busca por nome, CPF e RG (`GET /donors`), atualização completa (`PUT /donors/{id}`) e exclusão definitiva (`DELETE /donors/{id}`).
+- **Exportação em CSV** de todos os doadores (`GET /donors/export`), pronta para o Excel brasileiro (`;`, acentos, CPF, telefone e CEP com máscara) e com proteção contra fórmulas. O arquivo tem dados pessoais e não é cifrado.
+- **Importação de CSV** (`POST /donors/import`, parte `file`): lê o arquivo exportado, ou uma planilha equivalente em UTF-8 e separado por `;`, e cria só os doadores cujo CPF ainda não existe. É tudo ou nada, com os erros por linha; até 5 MB e 20 000 linhas.
+- **Primeiro uso protegido:** o administrador é criado com um código de configuração (`/setup/...`), e o sistema devolve um código de recuperação, mostrado uma vez.
+- **Login e logout** com sessão no servidor (em memória) e cookie, com limite de tentativas de login.
+- **Rotas protegidas:** sem login, a API devolve 401; escritas (`POST`, `PUT`, `DELETE`) exigem o token CSRF.
+- **Cabeçalhos de segurança** em toda resposta.
+- **Limites da API:** corpo de até 64 KiB nas rotas que não são de envio de arquivo (acima, 413); texto com o caractere nulo é recusado (400); o token CSRF vai só no cabeçalho `X-XSRF-TOKEN`.
+- **Dados da entidade:** nome, telefone e e-mail, lidos e gravados pelo administrador logado (`GET` e `PUT /settings`), e o **logo**, em PNG ou JPEG de até 1 MB (`PUT`, `GET` e `DELETE /settings/logo`).
+- **Dados do relatório de doadores:** `GET /donors/ids?search=` devolve os ids de todos os resultados de uma busca (até 500, com a mesma regra de busca da listagem), e `POST /reports/donors` recebe uma lista de até 500 ids e devolve a entidade (nome, telefone, e-mail, se tem logo), a data de emissão e os doadores com todos os campos e o endereço, por nome, numa única consulta. Id repetido é unido e id que não existe mais vai em `notFound`. Quem vai montar e imprimir a página é o front, que ainda não existe; nada é gravado.
+- **Alterar a senha** logado (`POST /auth/password`), **redefinir a senha pelo código de recuperação** (`POST /auth/recovery`) e o **comando de redefinição do administrador** no terminal do servidor (ver ["Perdi a senha"](EXECUTAR-LOCAL.md#perdi-a-senha)).
+- **Backup criptografado:** o administrador logado gera um arquivo cifrado com uma senha própria do backup (`POST /backup/export`; AES-256-GCM, chave derivada por Argon2id) e uma instalação nova o restaura no primeiro uso (`POST /setup/restore`, só sem administrador e sem doadores, com o código de primeiro uso). Tudo ou nada; sem a senha o arquivo não se recupera. `GET /setup/status` informa `canRestore`.
+- **UF do endereço** restrita às 27 siglas.
+- **Docker:** um `docker compose` sobe banco, API e proxy (nginx). Ver ["Como rodar com Docker"](DOCKER.md).
+- **Logs sem dados pessoais** nos três serviços, com os limites descritos em ["Segurança e limites"](SEGURANCA.md).
+- **Coleção do Postman** com todas as rotas, em [`docs/postman/`](postman/README.md).
+- Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
+
+**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório e a do backup) e 2FA.

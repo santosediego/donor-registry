@@ -15,6 +15,7 @@
 #              - ./deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro
 #              - ./deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro
 #              - ./deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro
+#              - ./deploy/nginx/rate-limit.conf:/etc/nginx/snippets/rate-limit.conf:ro
 #              - /etc/letsencrypt:/etc/letsencrypt:ro
 #              - /var/www/certbot:/var/www/certbot:ro
 #  3. Troque SEU-DOMINIO abaixo. Primeiro suba só com o bloco da porta 80 (sem o bloco 443) e emita o certificado:
@@ -25,7 +26,11 @@
 #
 # Alternativa mais simples ainda: trocar o nginx por um proxy que emite e renova o certificado sozinho
 # (por exemplo o Caddy, com "SEU-DOMINIO { reverse_proxy app:8080 }"). Nesse caso os limites de corpo
-# (6 MB e 17 MB em /setup/restore) e o X-Forwarded-For precisam ser refeitos no Caddy.
+# (6 MB e 17 MB em /setup/restore), o X-Forwarded-For e o limite por endereço nas rotas de senha
+# (rate-limit.conf e locations.conf) precisam ser refeitos no Caddy.
+#
+# Se você já tinha um https.conf copiado deste modelo, acrescente nele o
+# "include /etc/nginx/snippets/rate-limit.conf;" (e o volume acima): sem isso o nginx não sobe.
 #
 # O app continua falando HTTP com o proxy. O Secure do cookie vem de COOKIE_SECURE=true. O
 # X-Forwarded-Proto (proxy-headers.conf) faz o app saber que o acesso foi por HTTPS: é por isso que ele
@@ -33,6 +38,7 @@
 
 server_tokens off;
 include /etc/nginx/snippets/logging.conf;
+include /etc/nginx/snippets/rate-limit.conf;
 resolver 127.0.0.11 valid=10s ipv6=off;
 
 # Porta 80: só a validação do certbot e o redirecionamento para HTTPS

@@ -5,7 +5,7 @@
 ## Importar e configurar
 
 1. No Postman: **Import** e escolha o arquivo.
-2. Suba a API (ver o [README principal](../../README.md)).
+2. Suba a API (ver [`docs/DOCKER.md`](../DOCKER.md)).
 3. Ajuste a variável de coleção **`host`** se a API não estiver em `http://localhost:8080` (no Docker, é a porta `PROXY_PORT` do `.env`).
 4. Em **Cookies → Domains Allowlist** (ou "Manage cookies"), libere o domínio do `host` (`localhost`). Sem isso o app do Postman não deixa o script ler o cookie, e toda escrita logada dá 403.
 
