@@ -4,6 +4,12 @@ Os arquivos abaixo, feitos por terceiros, são distribuídos junto com o front.
 
 React, React DOM e Scheduler (MIT), Copyright (c) Meta Platforms, Inc. and affiliates.
   Licença: MIT-react.txt
+React Router (MIT), Copyright (c) React Training LLC, Remix Software Inc. e Shopify Inc.
+  Licença: MIT-react-router.txt
+cookie-es (MIT), Copyright (c) Pooya Parsa e outros
+  Licença: MIT-cookie-es.txt
+@remix-run/route-pattern (MIT), Copyright (c) Shopify Inc.
+  Licença: MIT-route-pattern.txt
 Fonte Bricolage Grotesque (SIL Open Font License 1.1)
   Licença: OFL-bricolage-grotesque.txt
 Fonte Instrument Sans (SIL Open Font License 1.1)

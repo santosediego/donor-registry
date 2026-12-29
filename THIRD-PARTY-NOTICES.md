@@ -5,6 +5,9 @@
 | Componente | Licença | Texto |
 |---|---|---|
 | React, React DOM e Scheduler | MIT | [`MIT-react.txt`](frontend/public/licenses/MIT-react.txt) |
+| React Router | MIT | [`MIT-react-router.txt`](frontend/public/licenses/MIT-react-router.txt) |
+| `cookie-es` (vem com o React Router) | MIT | [`MIT-cookie-es.txt`](frontend/public/licenses/MIT-cookie-es.txt) |
+| `@remix-run/route-pattern` (vem com o React Router) | MIT | [`MIT-route-pattern.txt`](frontend/public/licenses/MIT-route-pattern.txt) |
 | Fonte Bricolage Grotesque | SIL OFL 1.1 | [`OFL-bricolage-grotesque.txt`](frontend/public/licenses/OFL-bricolage-grotesque.txt) |
 | Fonte Instrument Sans | SIL OFL 1.1 | [`OFL-instrument-sans.txt`](frontend/public/licenses/OFL-instrument-sans.txt) |
 | Fonte IBM Plex Mono | SIL OFL 1.1 | [`OFL-ibm-plex-mono.txt`](frontend/public/licenses/OFL-ibm-plex-mono.txt) |
