@@ -24,4 +24,8 @@ As rotas abaixo são as do sistema no Docker, atrás do proxy, que só atende a 
 - **Coleção do Postman** com todas as rotas, em [`docs/postman/`](postman/README.md).
 - Integração contínua (CI) no GitHub Actions e suíte de testes automatizados.
 
-**Ainda não existe** (ver o ROADMAP): front-end (e a tela do relatório e a do backup) e 2FA.
+**Telas** (`frontend/`):
+
+- **Primeiro acesso** (`/setup`): pede o código de configuração, confere o formato antes de enviar, mostra quantas tentativas restam e o tempo do bloqueio, e explica onde encontrar o código. Com o código aceito, para num passo "Em construção": criar o administrador ainda é pela API.
+
+**Ainda não existe** (ver o ROADMAP): as demais telas (login, doadores, relatório, backup) e 2FA.

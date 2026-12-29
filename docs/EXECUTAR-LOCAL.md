@@ -94,6 +94,8 @@ npm run dev
 
 A página abre em `http://localhost:5173`. O servidor de desenvolvimento repassa `/api/...` para `http://localhost:8080`, tirando o prefixo, como o nginx faz. Se o app estiver em outro endereço, crie `frontend/.env.local` (fora do Git) com `API_PROXY_TARGET=http://localhost:9090`.
 
+**Ver a tela do código de configuração.** Com o app sem administrador, `http://localhost:5173` leva a `/setup`. O código aparece no quadro do log, no terminal do `./mvnw` (e também em `backend/data/setup-code.txt`). Depois que o administrador existe, a tela não aparece mais.
+
 A Content-Security-Policy e o cache são do nginx: no `npm run dev` eles não valem. Para conferi-los, use o Docker.
 
 ## Cookie de sessão e proxy

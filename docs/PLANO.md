@@ -657,6 +657,46 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 **Não testado:** Firefox e outros navegadores, Windows, macOS, certificado real e front hospedado em outro lugar.
 
+### Primeiro acesso: o código de configuração (Parte 23)
+
+**Problema.** A primeira tela de uma instalação nova pede o código de configuração. Toda tentativa que o servidor recebe e não é o código conta para o bloqueio, inclusive um campo vazio, e o contador é um só para todos.
+
+**Alternativas.**
+
+- **Roteador (`react-router`, escolhido) ou um estado que troca de tela.** Sem roteador não há endereço por tela (`/setup`, depois `/donors`), nem recarregar e voltar. O `wouter` é menor (+5,7 kB de JS contra +38,6 kB), mas a licença dele, Unlicense, está fora da lista do projeto.
+- **Mostrar a mensagem do servidor ou redigir no front (escolhido).** A tela escreve o texto a partir do status, de `attemptsLeft` e do `Retry-After`: mudar a redação do servidor não muda a tela. A única exceção é distinguir os dois `429`, o da trava e o do proxy, pelo campo `error`; os dois textos ficam só em `src/api/serverErrors.ts`, e um teste os compara com o `ResourceExceptionHandler` e o `locations.conf`.
+- **Validar o formato no front (escolhido) ou deixar o servidor decidir.** Uma digitação incompleta gastaria uma das 5 tentativas. O alfabeto e o tamanho ficam em `src/setup/setupCode.ts`, e um teste os compara com o `SetupCode.java`.
+
+**Como ficou.**
+
+- `/` consulta o status e leva a `/setup` ou mostra o aviso de sistema já configurado; outro endereço é "Página não encontrada".
+- O código aceito (`204`) fica só em memória (`SetupCodeProvider`), para a Parte 24 o enviar de novo em `/api/setup/admin`. **Recarregar a página o apaga**, e a pessoa digita de novo.
+- No `404` a tela mostra "O sistema já foi configurado" com um link para `/`, sem redirecionar sozinha: sem código carregado, o status ainda pede a configuração.
+- As rotas `/setup/*` são públicas e isentas de CSRF: a tela não usa token.
+- Os testes da tela usam `jsdom` só nos arquivos que precisam dele; os de função pura rodam em Node.
+
+**Protótipo × backend.**
+
+- "Restam 3" e "5 minutos" são exemplos: a tela usa o valor do servidor, e a trava dobra até 1 hora. O bloqueio vem já na quinta tentativa errada.
+- "Reiniciar o sistema também libera o campo": libera no servidor, mas a tela aberta continua contando. O texto ganhou "depois, recarregue a página".
+- "O código também fica salvo no `setup-code.txt`": só quando o sistema gera o código; com `SETUP_CODE`, o arquivo não existe. No Docker ele fica dentro do contêiner, e a ajuda traz o comando.
+- A ajuda passou a dizer quais caracteres o `SETUP_CODE` não aceita e que um valor inválido impede o sistema de subir.
+- O código do quadro de exemplo virou `XXXX-XXXX`.
+
+**Testes** (29/12/2026, stack isolado, dados fictícios, Chrome sem janela).
+
+- Erradas: `403` com 4, 3, 2 e 1; a quinta, `429` com `Retry-After: 300`. Depois de recarregar, o código certo ainda recebeu `429`; passados os 5 minutos, o campo voltou sem enviar nada.
+- Código certo: `204` com e sem hífen, em maiúsculas e minúsculas. Depois dele, `localStorage` e `sessionStorage` vazios; só o cookie `XSRF-TOKEN`; o código em nenhum endereço nem no console.
+- Formato errado: nenhum pedido ao servidor.
+- Limite do proxy: 11 × `204` e 5 × `429` numa rajada de 16; a tela mostrou o texto do proxy.
+- App parado (`502`) e HTML no lugar de JSON: a tela avisou e continuou de pé. Administrador criado por fora: a aba aberta recebeu `404`, e `/setup` passou a levar a `/`.
+- CSP: nenhuma violação. O Chrome anota no console, como erro, toda resposta `403`, `404`, `429` e `502`; não houve erro da página.
+- O navegador achou o que o `jsdom` não mostrava: o botão desabilitado durante o envio perde o foco, e ele só voltava ao campo no `403`. Agora volta em todos os avisos.
+- O código não apareceu nos logs do proxy, do app nem do banco.
+- Em 320 px de largura, sem rolagem horizontal da página.
+
+**Não testado:** Firefox, Safari, Windows, macOS, celular, leitor de tela e certificado real.
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.

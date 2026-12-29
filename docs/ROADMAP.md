@@ -98,7 +98,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: toda a API responde sob `/api/` pelo proxy como antes; sem o prefixo, o nginx responde 404 e nada chega ao app; o limite da Parte 20 continua valendo.
 - [x] **22. Base do front-end:** Vite, React e TypeScript em `frontend/`, fontes locais, o nginx do projeto servindo o front na mesma origem da API, CI constrói; página de prova com `/api/setup/status` (decisões em `docs/PLANO.md`, seção "Parte 22").
   - Pronto quando: `/` abre a página de prova com cabeçalhos de segurança; `/api/` funciona como antes; um arquivo que não existe em `/assets/` responde 404; a CI constrói o front e a imagem do proxy.
-- [ ] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b).
+- [ ] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b), com roteador, testes da tela e o código mantido só em memória; para num passo "Em construção" (decisões em `docs/PLANO.md`, seção "Parte 23").
 - [ ] **24. Criar administrador e código de recuperação:** telas 2 ("começar do zero") e 3.
 - [ ] **25. Login e lista de doadores:** telas 4 e 6.
 - [ ] **26. Restaurar backup:** o lado "restaurar" da tela 2.
@@ -129,6 +129,8 @@ Fora da lista de partes a entregar: só entram se sobrar vontade depois da prime
 Depois da 1.0: 2FA opcional.
 
 Sem prazo: teste da configuração do nginx de verdade no CI (hoje o CI só roda `nginx -t`; os testes de comportamento são manuais).
+
+Sem prazo: segurança das dependências do backend, no mesmo espírito da Parte 22: `cooldown` de 3 dias no Dependabot do Maven, do Docker do backend e das actions; travar o checksum do Maven baixado pelo wrapper (`wrapper:lockdown`); avaliar uma verificação de vulnerabilidades das dependências Java no CI.
 
 Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
 
