@@ -1,0 +1,73 @@
+/* Colors and type of the prototypes (docs/design/) */
+:root {
+  --color-primary: #b3243a;
+  --color-text: #1a1d23;
+  --color-muted: #5a616c;
+  --color-background: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-border: #e2e5e9;
+  --font-title: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 400 15px/1.45 var(--font-body);
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 24px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.brand {
+  font: 700 22px var(--font-title);
+  letter-spacing: -0.01em;
+}
+
+.card {
+  margin-top: 32px;
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--color-primary);
+  font: 600 13px var(--font-mono);
+}
+
+h1 {
+  margin: 0;
+  font: 700 24px/1.2 var(--font-title);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
+  color: var(--color-muted);
+}

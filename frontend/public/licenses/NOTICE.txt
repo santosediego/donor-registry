@@ -1,0 +1,14 @@
+Registro de Doadores: avisos de terceiros do front-end
+
+Os arquivos abaixo, feitos por terceiros, são distribuídos junto com o front.
+
+React, React DOM e Scheduler (MIT), Copyright (c) Meta Platforms, Inc. and affiliates.
+  Licença: MIT-react.txt
+Fonte Bricolage Grotesque (SIL Open Font License 1.1)
+  Licença: OFL-bricolage-grotesque.txt
+Fonte Instrument Sans (SIL Open Font License 1.1)
+  Licença: OFL-instrument-sans.txt
+Fonte IBM Plex Mono (SIL Open Font License 1.1)
+  Licença: OFL-ibm-plex-mono.txt
+
+As fontes vêm dos pacotes @fontsource/* do npm, sem alteração.

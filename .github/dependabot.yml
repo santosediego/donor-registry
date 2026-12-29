@@ -52,6 +52,43 @@ updates:
       # A new major does not read the data volume of the old one
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    # Same wait as min-release-age in frontend/.npmrc. Security updates do not wait
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Node major is the one of .nvmrc; TypeScript 7 is not supported by typescript-eslint yet
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      front-dockerfile-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A new Node major is a decision, not an update
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
       # 1.30 is the stable line; 1.31 is the mainline
       - dependency-name: nginx
         update-types: ["version-update:semver-major", "version-update:semver-minor"]

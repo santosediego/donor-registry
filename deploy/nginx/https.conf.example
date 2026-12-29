@@ -16,6 +16,7 @@
 #              - ./deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro
 #              - ./deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro
 #              - ./deploy/nginx/rate-limit.conf:/etc/nginx/snippets/rate-limit.conf:ro
+#              - ./deploy/nginx/front-headers.conf:/etc/nginx/snippets/front-headers.conf:ro
 #              - /etc/letsencrypt:/etc/letsencrypt:ro
 #              - /var/www/certbot:/var/www/certbot:ro
 #  3. Troque SEU-DOMINIO abaixo. Primeiro suba só com o bloco da porta 80 (sem o bloco 443) e emita o certificado:
@@ -28,10 +29,12 @@
 # (por exemplo o Caddy, com "SEU-DOMINIO { handle_path /api/* { reverse_proxy app:8080 } }"; NÃO TESTADO).
 # Nesse caso o prefixo /api (o app não o conhece; o proxy o retira), os limites de corpo (6 MB e 17 MB em
 # /api/setup/restore), o X-Forwarded-For e o limite por endereço nas rotas de senha (rate-limit.conf e
-# locations.conf) precisam ser refeitos no Caddy.
+# locations.conf) precisam ser refeitos no Caddy, e também o front (os arquivos da imagem do proxy, o retorno
+# ao index.html, o cache e os cabeçalhos de front-headers.conf).
 #
 # Se você já tinha um https.conf copiado deste modelo, acrescente nele o
 # "include /etc/nginx/snippets/rate-limit.conf;" (e o volume acima): sem isso o nginx não sobe.
+# O mesmo vale para o volume do front-headers.conf, que o locations.conf inclui.
 #
 # O app continua falando HTTP com o proxy. O Secure do cookie vem de COOKIE_SECURE=true. O
 # X-Forwarded-Proto (proxy-headers.conf) faz o app saber que o acesso foi por HTTPS: é por isso que ele

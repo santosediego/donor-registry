@@ -1,4 +1,4 @@
-# Registro de Doadores: banco (db), backend (app) e proxy (proxy).
+# Registro de Doadores: banco (db), backend (app) e proxy com o front (proxy).
 # Uma imagem, vários ambientes: o que muda é o arquivo .env (modelos em deploy/env/).
 # Subir:   docker compose up -d --build
 # Derrubar: docker compose down        (os dados ficam; só "down -v" apaga os volumes)
@@ -98,7 +98,10 @@ services:
     logging: *logging
 
   proxy:
-    image: nginx:1.30.9
+    # nginx with the front inside; the nginx version is in the Dockerfile
+    build:
+      context: ./frontend
+    image: donor-registry-proxy:local
     restart: unless-stopped
     depends_on:
       app:
@@ -112,6 +115,7 @@ services:
       - ./deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro
       - ./deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro
       - ./deploy/nginx/rate-limit.conf:/etc/nginx/snippets/rate-limit.conf:ro
+      - ./deploy/nginx/front-headers.conf:/etc/nginx/snippets/front-headers.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "nginx -t -q || exit 1"]
       interval: 30s

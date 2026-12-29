@@ -13,13 +13,13 @@
 
 ## Sobre o projeto
 
-Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API REST, sem telas.
+Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API REST; o front-end tem só a base, sem telas.
 
 É a **releitura, atualização e melhoria de um antigo projeto meu**, feito para uma ONG. O objetivo é aprender e praticar a **delegação do desenvolvimento a uma IA** (Claude e Claude Code): o código é gerado pelo Claude Code, e eu escrevo os cenários de teste, reviso cada PR e faço todos os merges. O trabalho é dividido em partes, com uma branch e um PR para cada, e os testes são provados quebrando o código de propósito.
 
 ## Status
 
-Em desenvolvimento, o **front-end ainda será feito**. A versão atual aparece no selo acima.
+Em desenvolvimento: as **telas do front-end ainda serão feitas** (há só a base e uma página de prova). A versão atual aparece no selo acima.
 
 - O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - As versões publicadas ficam em [Releases](https://github.com/santosediego/donor-registry/releases).
@@ -39,7 +39,7 @@ Em desenvolvimento, o **front-end ainda será feito**. A versão atual aparece n
 - Dados da entidade e logo.
 - Dados para o relatório de doadores.
 - Backup criptografado e restauração numa instalação nova.
-- Banco, API e proxy com um `docker compose`.
+- Banco, API e proxy com o front, com um `docker compose`.
 
 A lista detalhada, com rotas e limites, está em [`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).
 
@@ -75,7 +75,7 @@ Só é preciso ter o Docker com o plugin Compose. Os comandos rodam a partir da 
    docker compose exec app cat /app/data/setup-code.txt     # se o log já rodou
    ```
 
-O banco **sobe vazio**, sem doadores de exemplo. Com o código, faça o primeiro acesso (criar o administrador) pela [coleção do Postman](docs/postman/README.md) ou pelo `curl` do ["Exemplo de uso"](docs/EXECUTAR-LOCAL.md#exemplo-de-uso). No modelo local, a API responde em `http://localhost:8080`.
+O banco **sobe vazio**, sem doadores de exemplo. Com o código, faça o primeiro acesso (criar o administrador) pela [coleção do Postman](docs/postman/README.md) ou pelo `curl` do ["Exemplo de uso"](docs/EXECUTAR-LOCAL.md#exemplo-de-uso). No modelo local, `http://localhost:8080` abre a página de prova, e a API responde em `/api`.
 
 Portas, variáveis, outros ambientes e como parar estão em [`docs/DOCKER.md`](docs/DOCKER.md).
 
@@ -105,7 +105,7 @@ O texto completo, inclusive o que os logs registram, está em [`docs/SEGURANCA.m
 
 ## Documentação
 
-- [`docs/EXECUTAR-LOCAL.md`](docs/EXECUTAR-LOCAL.md): como subir a API sem Docker, com exemplo de uso, senha perdida e testes.
+- [`docs/EXECUTAR-LOCAL.md`](docs/EXECUTAR-LOCAL.md): como subir a API e o front sem Docker, com exemplo de uso, senha perdida e testes.
 - [`docs/DOCKER.md`](docs/DOCKER.md): como rodar com Docker, por ambiente, com manutenção e logs.
 - [`docs/SEGURANCA.md`](docs/SEGURANCA.md): o que o sistema protege, o que não protege e o que os logs registram.
 - [`docs/VERSIONAMENTO.md`](docs/VERSIONAMENTO.md): o papel de cada branch e como lançar uma versão.
@@ -113,4 +113,5 @@ O texto completo, inclusive o que os logs registram, está em [`docs/SEGURANCA.m
 - [`docs/PLANO.md`](docs/PLANO.md): visão geral, decisões de projeto, modelagem, regras da API e backlog.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): as partes do projeto e o estado de cada uma.
 - [`docs/postman/`](docs/postman/README.md): a coleção do Postman da API e como usá-la.
-- [`docs/design/`](docs/design/): protótipos de tela em HTML, referência visual para o futuro front-end (não são código de produção).
+- [`docs/design/`](docs/design/): protótipos de tela em HTML, referência visual para as telas do front-end (não são código de produção).
+- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md): licenças do que é distribuído com o front.
