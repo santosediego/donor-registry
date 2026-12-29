@@ -96,7 +96,7 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: as cinco rotas de senha e código respondem 429 em JSON, com `Retry-After`, ao excesso de um endereço; o resto do sistema não é limitado; e os documentos dizem que o limite vale só com o nginx do projeto.
 - [x] **21. API sob `/api` no proxy:** o nginx passa a mandar ao app somente o que começa com `/api/`, tirando o prefixo, para as páginas do front não colidirem com as rotas da API (decisões em `docs/PLANO.md`, seção "Parte 21").
   - Pronto quando: toda a API responde sob `/api/` pelo proxy como antes; sem o prefixo, o nginx responde 404 e nada chega ao app; o limite da Parte 20 continua valendo.
-- [ ] **22. Base do front-end:** Vite, React e TypeScript em `frontend/`, fontes locais, o nginx do projeto servindo o front na mesma origem da API, CI constrói; página de prova com `/api/setup/status` (decisões em `docs/PLANO.md`, seção "Parte 22").
+- [x] **22. Base do front-end:** Vite, React e TypeScript em `frontend/`, fontes locais, o nginx do projeto servindo o front na mesma origem da API, CI constrói; página de prova com `/api/setup/status` (decisões em `docs/PLANO.md`, seção "Parte 22").
   - Pronto quando: `/` abre a página de prova com cabeçalhos de segurança; `/api/` funciona como antes; um arquivo que não existe em `/assets/` responde 404; a CI constrói o front e a imagem do proxy.
 - [ ] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b).
 - [ ] **24. Criar administrador e código de recuperação:** telas 2 ("começar do zero") e 3.
