@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router'
 import { Card } from '../components/Card'
-import { StatusPending } from './StatusPending'
-import { useSetupStatus } from './useSetupStatus'
+import { StatusPending } from '../features/setup/StatusPending'
+import { useSetupStatus } from '../features/setup/useSetupStatus'
 
 export function HomePage() {
   const result = useSetupStatus()

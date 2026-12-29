@@ -1,8 +1,8 @@
 import { Route, Routes } from 'react-router'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { SetupPage } from './pages/SetupPage'
-import { SetupCodeProvider } from './setup/SetupCodeContext'
+import { SetupPage } from './features/setup/SetupPage'
+import { SetupCodeProvider } from './features/setup/SetupCodeContext'
 
 export function App() {
   return (

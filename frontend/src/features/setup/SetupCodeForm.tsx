@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { verifySetupCode, type VerifyResult } from '../api/verifySetupCode'
-import { Button } from '../components/Button'
-import { Notice } from '../components/Notice'
-import { TextField } from '../components/TextField'
-import { minutesLeft, secondsUntil } from '../setup/lockout'
-import { findCodeProblem, type CodeProblem } from '../setup/setupCode'
+import { verifySetupCode, type VerifyResult } from '../../api/verifySetupCode'
+import { Button } from '../../components/Button'
+import { Notice } from '../../components/Notice'
+import { TextField } from '../../components/TextField'
+import { minutesLeft, secondsUntil } from './lockout'
+import { findCodeProblem, type CodeProblem } from './setupCode'
 import { SERVER_PROBLEMS } from './serverProblems'
 
 // Written here from the kind of the answer, never copied from the server
