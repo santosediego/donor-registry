@@ -87,7 +87,7 @@ Rode a partir de `backend/`. Use o Maven Wrapper (`./mvnw`, ou `mvnw.cmd` no Win
 - `reset-admin` no Docker (contêiner próprio, nunca `exec`; precisa de terminal): `docker compose run --rm app reset-admin`
 - Build: `./mvnw clean package` (roda os testes e gera o jar em `backend/target/`)
 
-Rode a partir de `frontend/` (Node 24 ou mais novo; a imagem e o CI usam o do `.nvmrc`):
+Rode a partir de `frontend/` (Node 24.15 ou mais novo; a imagem e o CI usam o do `.nvmrc`):
 
 - Instalar: `npm ci`
 - Desenvolvimento, com o app no `./mvnw`: `npm run dev`

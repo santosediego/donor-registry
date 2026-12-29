@@ -82,7 +82,7 @@ O Liquibase cria as tabelas e carrega os dados de exemplo na primeira execução
 
 ## Front em desenvolvimento
 
-Precisa do Node 24 ou mais novo (o `frontend/.nvmrc` traz a versão usada na imagem e no CI) e do npm 11.10 ou mais novo.
+Precisa do Node 24.15 ou mais novo (o `frontend/.nvmrc` traz a versão usada na imagem e no CI) e do npm 11.10 ou mais novo.
 
 Num terminal, suba o app (por exemplo no modo demonstração, acima). Em outro:
 
