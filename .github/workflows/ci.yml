@@ -45,6 +45,41 @@ jobs:
           path: backend/target/surefire-reports/
           retention-days: 7
 
+  front:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Install scripts of dependencies are off in frontend/.npmrc
+      - name: Install
+        run: npm ci --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
   # Only builds and validates: nothing is published
   docker-image:
     runs-on: ubuntu-latest
@@ -57,6 +92,9 @@ jobs:
       - name: Build the image
         run: docker build --tag donor-registry-app:ci backend
 
+      - name: Build the proxy image
+        run: docker build --tag donor-registry-proxy:ci frontend
+
       # The examples come with an empty password, which compose refuses: a fake one, in a temporary copy
       - name: Validate the compose files
         run: |
@@ -66,14 +104,15 @@ jobs:
             docker compose --env-file "$RUNNER_TEMP/compose.env" -f compose.yaml -f compose.dev.yaml config --quiet
           done
 
-      # Same image and same files as the proxy service. https.conf.example needs a certificate: not checked
+      # The image just built (its nginx version is in frontend/Dockerfile) with the same files as the proxy
+      # service. https.conf.example needs a certificate: not checked
       - name: Check the nginx configuration
         run: |
-          image=$(sed -n 's/^ *image: \(nginx:.*\)$/\1/p' compose.yaml)
           docker run --rm \
             -v "$PWD/deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
             -v "$PWD/deploy/nginx/proxy-headers.conf:/etc/nginx/snippets/proxy-headers.conf:ro" \
             -v "$PWD/deploy/nginx/locations.conf:/etc/nginx/snippets/locations.conf:ro" \
             -v "$PWD/deploy/nginx/logging.conf:/etc/nginx/snippets/logging.conf:ro" \
             -v "$PWD/deploy/nginx/rate-limit.conf:/etc/nginx/snippets/rate-limit.conf:ro" \
-            "$image" nginx -t
+            -v "$PWD/deploy/nginx/front-headers.conf:/etc/nginx/snippets/front-headers.conf:ro" \
+            donor-registry-proxy:ci nginx -t
