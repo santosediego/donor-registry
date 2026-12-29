@@ -690,9 +690,24 @@
                 "donors"
               ]
             },
-            "description": "Esperado 201: o nome aceita símbolos como % e !. O CPF é fixo, então apague este doador antes de repetir. Exige login e token CSRF."
+            "description": "Esperado 201: o nome aceita símbolos como % e !. O id vai para {{validationDonorId}} e o doador é apagado por Delete validation donor, no fim da pasta. Exige login e token CSRF."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('validationDonorId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.collectionVariables.set('validationDonorId', '');",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update donor with blank RG (200, rg null)",
@@ -701,7 +716,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fernanda Exemplo Editada\",\n  \"cpf\": \"51724153005\",\n  \"rg\": \" \",\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo Editada\",\n    \"number\": \"116A\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"SP\"\n  }\n}",
+              "raw": "{\n  \"name\": \"Fernanda Exemplo Editada\",\n  \"cpf\": \"11840824050\",\n  \"rg\": \" \",\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo Editada\",\n    \"number\": \"116A\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"SP\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -709,19 +724,64 @@
               }
             },
             "url": {
-              "raw": "{{host}}/api/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{validationDonorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
                 "api",
                 "donors",
-                "{{donorId}}"
+                "{{validationDonorId}}"
               ]
             },
-            "description": "Esperado 200 com \"rg\": null: RG só com espaço é gravado como vazio. Rode depois de Create donor. Exige login e token CSRF."
+            "description": "Esperado 200 com \"rg\": null: RG só com espaço é gravado como vazio. Altera o doador de {{validationDonorId}}: rode depois de Create donor with symbols in name. Exige login e token CSRF."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 e rg null', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().rg).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete validation donor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/donors/{{validationDonorId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "donors",
+                "{{validationDonorId}}"
+              ]
+            },
+            "description": "Esperado 204: apaga o doador de {{validationDonorId}}, criado nesta pasta. Exige login e token CSRF."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
@@ -751,6 +811,10 @@
     },
     {
       "key": "donorId",
+      "value": ""
+    },
+    {
+      "key": "validationDonorId",
       "value": ""
     }
   ]
