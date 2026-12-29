@@ -15,7 +15,7 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 - `docs/ROADMAP.md`: as partes do projeto e o estado de cada uma. O que fazer agora vem sempre no prompt (uma parte por vez).
 - `docs/PLANO.md`: visão geral, decisões e backlog. É referência, não lista de tarefas. Leia só a seção relevante. **Se conflitar com este arquivo, vale este arquivo.** Ele usa nomes em português (`Doador`, `Endereco`), que aqui são `Donor`, `Address`, e cita MapStruct, que não usamos.
 - `docs/design/*.dc.html`: protótipos das telas, referência de visual e textos (só quando chegarmos ao front). Não são código de produção.
-- `backend/` (Spring Boot) e `frontweb/` (React, futuro).
+- `backend/` (Spring Boot) e `frontend/` (React).
 
 ## Como trabalhamos
 
@@ -66,7 +66,7 @@ O autor (Diego) usa este projeto para **aprender a delegar desenvolvimento à IA
 - **Properties:** `application.properties` + perfis `test` (H2 em memória, `MODE=PostgreSQL`), `dev` e `prod` (PostgreSQL). O perfil padrão é `dev`; os testes ativam `test` com `@ActiveProfiles("test")`. **Sem valor padrão para segredo ou senha** em nenhum perfil com PostgreSQL (o H2 em memória do perfil `test` usa `sa` e senha vazia): se faltar variável de ambiente, a aplicação falha ao subir (a mensagem de erro pode ser indireta; ver `.env.example`). `spring.jpa.open-in-view=false`.
 - **Banco:** só Liquibase, também nos testes (o perfil `test` não desliga o Liquibase). Arquivos numerados (`001-create-donor-table.yaml`), incluídos no `db.changelog-master.yaml`; dados de exemplo em changeSet com contexto `dev`/`test`, nunca em `prod`. Desde a tag `v0.1.0`, um changeSet aplicado nunca é editado: toda mudança de esquema entra num changeSet novo. Schema `public` padrão. Sem `columnDefinition` específico de banco. Dados de exemplo: sem id informado (o banco gera), created_at fixo em UTC, CPFs fictícios válidos, contexto dev,test.
 - **Convenção de ordem das colunas** (uma convenção, não uma regra rígida): (1) identificação (`id` e o que identifica a linha); (2) dados, dos mais "orgânicos" ou identificadores aos mais acessórios (tipo sanguíneo e peso antes de estado civil e telefone); (3) chaves estrangeiras; (4) colunas técnicas (como `singleton`); (5) `created_at` e `updated_at`. Sem datas, a tabela termina no último grupo que tiver. Desde a tag `v0.1.0`, a ordem das colunas existentes não se mexe, e coluna nova entra por um changeSet novo, no fim da tabela (o `ADD COLUMN` do PostgreSQL não insere no meio, nem antes das datas).
-- **Frontend (quando chegar):** React + TypeScript + Vite em `frontweb/`. **Use `yarn`, nunca `npm`.**
+- **Frontend:** React + TypeScript + Vite em `frontend/`, servido pelo nginx do proxy, na mesma origem da API. **Use `npm`** (o mais usado: mais documentação, melhor suporte no CI e nenhum passo extra de instalação). Instale com `npm ci`; os scripts de instalação das dependências ficam desligados (ver `docs/SEGURANCA.md`).
 
 ## Segurança e privacidade
 
@@ -86,6 +86,12 @@ Rode a partir de `backend/`. Use o Maven Wrapper (`./mvnw`, ou `mvnw.cmd` no Win
 - Docker (a partir da raiz do repositório; `.env` copiado de `deploy/env/*.env.example`): subir `docker compose up -d --build`; derrubar `docker compose down` (**`-v` apaga os dados**; use sempre um nome de projeto próprio nos testes: `docker compose -p donor-registry-test ...`); logs `docker compose logs app`; código de primeiro uso `docker compose exec app cat /app/data/setup-code.txt`; com o banco publicado para desenvolvimento `docker compose -f compose.yaml -f compose.dev.yaml up -d`
 - `reset-admin` no Docker (contêiner próprio, nunca `exec`; precisa de terminal): `docker compose run --rm app reset-admin`
 - Build: `./mvnw clean package` (roda os testes e gera o jar em `backend/target/`)
+
+Rode a partir de `frontend/` (Node 24 ou mais novo; a imagem e o CI usam o do `.nvmrc`):
+
+- Instalar: `npm ci`
+- Desenvolvimento, com o app no `./mvnw`: `npm run dev`
+- Conferir: `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`
 
 ## Antes de abrir o PR
 

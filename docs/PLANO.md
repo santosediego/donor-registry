@@ -8,7 +8,7 @@ Documento de trabalho para o desenvolvimento do projeto, pensado para ser usado 
 
 - O Registro de Doadores é uma releitura, atualização e melhoria de um projeto antigo, feito pelo autor para uma ONG. O objetivo deste repositório é **aprender e praticar a delegação do desenvolvimento para a IA** (Claude e Claude Code), em vez de desenvolver sozinho.
 - O sistema original foi pensado para rodar localmente na máquina do cliente, e o CSV existia para levar dados de uma instalação para outra. O projeto novo continua podendo rodar assim, mas também **precisa rodar hospedado** (servidor ou nuvem). Não há suporte a sistemas já descontinuados (Windows 7, por exemplo): quem estiver neles hospeda o sistema em outro lugar.
-- **Stack do projeto novo:** Spring Boot 4.1.2 (gerado pelo Spring Initializr; `groupId` `com.santosediego`, `artifactId` `donor-registry`), Java 25 (LTS), JPA/Hibernate, Liquibase, PostgreSQL (uso real; H2 em memória só nos testes), React com Vite e TypeScript no front (`frontweb/`).
+- **Stack do projeto novo:** Spring Boot 4.1.2 (gerado pelo Spring Initializr; `groupId` `com.santosediego`, `artifactId` `donor-registry`), Java 25 (LTS), JPA/Hibernate, Liquibase, PostgreSQL (uso real; H2 em memória só nos testes), React com Vite e TypeScript no front (`frontend/`).
 - **Repositório novo, público, começando do zero.** O código antigo não é usado. As regras de negócio e os problemas que o projeto antigo teve estão resumidos na seção 5, e cada problema vira um teste no projeto novo.
 
 ## 2. Decisões já tomadas
@@ -40,7 +40,7 @@ Combinados entre o autor e a IA:
 3. **Plano antes do código.** A IA apresenta o plano (classes, decisões, dúvidas) e espera a aprovação do autor antes de escrever.
 4. **Testes automatizados na Parte 5.** O autor escreve os cenários em linguagem de QA, a IA implementa em AAA, e o autor prova que cada teste falha quando o código é quebrado. Até lá, o autor valida cada parte à mão (Postman, banco, logs).
 5. **Commits pequenos**, com um propósito cada. Se a IA errar, faz-se um commit novo (sem `--amend` nem *force push*).
-6. **Convenções desde o início:** monorepo (`backend/`, `frontweb/`), perfis de `properties` (test, dev, prod), Liquibase, sem segredo no repositório.
+6. **Convenções desde o início:** monorepo (`backend/`, `frontend/`), perfis de `properties` (test, dev, prod), Liquibase, sem segredo no repositório.
 7. **Revisão pelo autor.** O autor lê cada diff como se fosse PR de outra pessoa e pergunta "por que assim?" onde não entender; a IA explica antes de seguir.
 8. Não misturar atualização de dependências com mudança de funcionalidade.
 9. **Fluxo de git:**
@@ -352,7 +352,7 @@ Arquivo **da aplicação** (não é um `pg_dump`): JSON versionado, comprimido e
 - **Sem proteção (limites honestos).** Senha fraca que passe pela política (ela mede tamanho, não força); metadados visíveis (tamanho aproximado, versão, parâmetros); nada limita palpites de senha **depois** do código de primeiro uso; o arquivo pode ser apagado ou trocado por outro válido; o código de primeiro uso continua sendo o único portão da rota pública.
 - **Ficou de fora:** restaurar por cima de um sistema em uso, agendamento, envio para a nuvem, backup incremental, a tela (front), auditoria.
 
-### Front-end (`frontweb/`)
+### Front-end (`frontend/`)
 - React com Vite e TypeScript, aplicando o layout dos protótipos (seção 9).
 - Máscara de campos com biblioteca mantida (ou implementação própria).
 - Interceptor: tratar erro **sem** `response` (back fora do ar).
@@ -625,6 +625,37 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 | `/API/auth/login`, `/api/../auth/login` | nginx, 404 |
 
 **Não testado:** certificado real, outro proxy na frente, o exemplo do Caddy, Windows, LXC, VPS, IPv6 e a coleção dentro do Postman (só as URLs dela foram chamadas).
+
+### Base do front-end (Parte 22)
+
+**Problema.** Pôr o front no ar na mesma origem da API (sem CORS), sem um serviço a mais para operar e sem carregar nada de fora.
+
+**Alternativas.**
+
+- **O `dist` dentro da imagem do proxy (escolhida).** Um `Dockerfile` de duas etapas em `frontend/`: o Node constrói, o nginx serve. O compose continua com três serviços, e front e proxy são atualizados juntos.
+- **Front como serviço separado do compose.** Seria um segundo servidor web atrás do primeiro, só para arquivos estáticos.
+- **Volume com o `dist` montado no nginx.** Exigiria Node na máquina de quem instala, ou um passo antes do `up`.
+- **Fontes do Google Fonts.** Cada acesso contaria a um terceiro o endereço de quem usa o sistema, e a CSP teria de liberar outro domínio. As fontes vêm dos pacotes `@fontsource/*` (só o subconjunto latino, `woff2`, nos pesos dos protótipos).
+
+**Como ficou.**
+
+- `location /` entrega o arquivo ou o `index.html` (rotas da página), com `Cache-Control: no-cache`. `location /assets/` dá `404` no que não existe e cache `immutable` no que existe.
+- Os cabeçalhos estão em `deploy/nginx/front-headers.conf`, incluído nas duas `location`: no `server`, as da API os herdariam e repetiriam os do app.
+- Só `GET` e `HEAD`; o resto recebe `405`.
+- A versão do nginx vive no `frontend/Dockerfile`; o CI roda `nginx -t` dentro da imagem que acabou de construir.
+- Na página, qualquer `5xx` conta como servidor fora do ar: com o app parado, o proxy responde `502`, não há erro de rede.
+
+**Não suportado:** hospedar o front em outro lugar (motivos em [`DOCKER.md`](DOCKER.md#hospedar-o-front-em-outro-lugar-não-é-suportado)).
+
+**Testes** (29/12/2026, stack isolado, dados fictícios).
+
+- `/` e `/donors`: `200` com o `index.html`, os cabeçalhos e `no-cache`. Arquivo de `/assets/`: `immutable`. `/assets/nao-existe.js`: `404`. `/api`: `404` em JSON. `POST`, `PUT`, `DELETE` e `OPTIONS` fora de `/api/`: `405`.
+- A página, num Chrome sem janela: os dois estados (antes e depois de criar o administrador), "Servidor fora do ar" com o app parado e "Resposta inesperada" com o proxy devolvendo HTML; nenhum pedido a outro endereço e nenhum bloqueio da CSP.
+- API: login, busca, cadastro e prefixo como na Parte 21; 20 `POST /api/auth/login`: 4 × 401 e 7 × 429 do app e 9 × 429 do proxy. O resto da bateria da Parte 21 não foi repetido.
+- Os caminhos sem prefixo agora caem no front: `GET` recebe a página e `POST` recebe `405` (antes, `404`). Nada chega ao app.
+- `lint`, `typecheck`, testes, `build` e `npm run dev` em Node 26.15.1 e 24.24.0.
+
+**Não testado:** Firefox e outros navegadores, Windows, macOS, certificado real e front hospedado em outro lugar.
 
 ## 5. Armadilhas conhecidas e testes que as cobrem
 

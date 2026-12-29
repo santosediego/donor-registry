@@ -80,10 +80,26 @@ O Liquibase cria as tabelas e carrega os dados de exemplo na primeira execução
    ./mvnw spring-boot:run
    ```
 
+## Front em desenvolvimento
+
+Precisa do Node 24 ou mais novo (o `frontend/.nvmrc` traz a versão usada na imagem e no CI) e do npm 11.10 ou mais novo.
+
+Num terminal, suba o app (por exemplo no modo demonstração, acima). Em outro:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+A página abre em `http://localhost:5173`. O servidor de desenvolvimento repassa `/api/...` para `http://localhost:8080`, tirando o prefixo, como o nginx faz. Se o app estiver em outro endereço, crie `frontend/.env.local` (fora do Git) com `API_PROXY_TARGET=http://localhost:9090`.
+
+A Content-Security-Policy e o cache são do nginx: no `npm run dev` eles não valem. Para conferi-los, use o Docker.
+
 ## Cookie de sessão e proxy
 
 - **O cookie de sessão é `Secure` por padrão**, ou seja, só viaja por HTTPS. Os perfis `dev` e `test` o liberam para HTTP em `localhost`; o perfil `prod` **não**: rodar `prod` em `http://localhost` não mantém o login (o navegador e o `curl` descartam o cookie). Em produção, use HTTPS.
-- **Front e API ficarão na mesma origem.** Atrás do proxy do Docker a API já fica sob `/api` (o proxy tira o prefixo antes de repassar; o app não tem prefixo). Ainda não há front: quando ele existir, o proxy o servirá em `/`. Subdomínios ou domínios separados não são suportados (não há CORS).
+- **Front e API ficarão na mesma origem.** Atrás do proxy do Docker a API já fica sob `/api` (o proxy tira o prefixo antes de repassar; o app não tem prefixo). O front fica em `/`, servido pelo mesmo proxy. Subdomínios ou domínios separados não são suportados (não há CORS).
 - Atrás de um proxy, defina `APP_TRUSTED_PROXIES`; sem ela, todos parecem vir do mesmo endereço e qualquer pessoa consegue bloquear o login do administrador.
 
 ## Exemplo de uso
