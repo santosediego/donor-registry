@@ -148,6 +148,7 @@ describe('setup code screen', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Muitos pedidos seguidos. Espere alguns segundos.')
     expect(field().disabled).toBe(false)
     expect(button().disabled).toBe(false)
+    expect(document.activeElement).toBe(field())
   })
 
   it('says the system is already configured on a 404', async () => {
@@ -171,6 +172,7 @@ describe('setup code screen', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain(title)
     expect(field().disabled).toBe(false)
+    expect(document.activeElement).toBe(field())
   })
 
   it('shows the step under construction on a 204', async () => {

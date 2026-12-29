@@ -74,9 +74,16 @@ export function SetupCodeForm({ onAccepted, onClosed }: Props) {
           title: 'Muitos pedidos seguidos.',
           message: 'Espere alguns segundos.',
         })
+        // The button lost the focus when it was disabled
+        input.current?.focus()
         return
       default:
-        setFeedback({ kind: 'notice', title: `${SERVER_PROBLEMS[result.kind].title}.`, message: SERVER_PROBLEMS[result.kind].text })
+        setFeedback({
+          kind: 'notice',
+          title: `${SERVER_PROBLEMS[result.kind].title}.`,
+          message: SERVER_PROBLEMS[result.kind].text,
+        })
+        input.current?.focus()
     }
   }
 
