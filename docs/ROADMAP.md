@@ -92,8 +92,11 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: os documentos registram o LXC como testado, com os números reais, e VPS e Windows como não testados; o README diz qual modelo usar para acessar de outra máquina; o padrão do limite de memória foi decidido pela medição; nenhum link ou âncora quebrado; o CI está verde; o projeto `donor-registry` do compose não foi tocado.
 - [x] **19. Limite de hashes de senha em paralelo:** o login e a recuperação limitam tentativas por endereço, mas não quantos Argon2id rodam ao mesmo tempo; limitar a concorrência (não as tentativas).
   - Pronto quando: há um limite de hashes de senha em paralelo, com teste; e a medição de memória sem swap foi repetida com ele.
-- [ ] **20. Limite de requisições por endereço no proxy:** um só endereço pode mandar muitos pedidos de senha ao mesmo tempo; eles esperam na fila do app e prendem threads do Tomcat. O nginx do projeto limita a taxa e as conexões simultâneas por endereço nas rotas de senha.
+- [x] **20. Limite de requisições por endereço no proxy:** um só endereço pode mandar muitos pedidos de senha ao mesmo tempo; eles esperam na fila do app e prendem threads do Tomcat. O nginx do projeto limita a taxa e as conexões simultâneas por endereço nas rotas de senha.
   - Pronto quando: as cinco rotas de senha e código respondem 429 em JSON, com `Retry-After`, ao excesso de um endereço; o resto do sistema não é limitado; e os documentos dizem que o limite vale só com o nginx do projeto.
+- [ ] **21. API sob `/api` no proxy:** o nginx passa a mandar ao app somente o que começa com `/api/`, tirando o prefixo, para as páginas do front não colidirem com as rotas da API (decisões em `docs/PLANO.md`, seção "Parte 21").
+  - Pronto quando: toda a API responde sob `/api/` pelo proxy como antes; sem o prefixo, o nginx responde 404 e nada chega ao app; o limite da Parte 20 continua valendo.
+- [ ] **22. Base do front-end:** Vite, React e TypeScript no mesmo repositório, fontes locais, nginx servindo o front, CI constrói; página de prova com `/api/setup/status`.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
 
@@ -122,7 +125,7 @@ Depois da 1.0: 2FA opcional.
 
 Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
 
-Front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, e a API passa para `/api` com o proxy tirando o prefixo), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+Front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, com a API já em `/api` pelo proxy, ver a Parte 21), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 O nome aceita espaços Unicode, que o `\S` não conta como espaço: um nome com U+00A0 nas pontas, ou feito só de espaços invisíveis (por exemplo dois U+00A0), passa na validação. Decidir a regra depois. Relacionado: uma quebra de linha no meio do nome é recusada com a mensagem de espaço nas pontas.
 

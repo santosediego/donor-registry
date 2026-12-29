@@ -14,11 +14,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/setup/status",
+              "raw": "{{host}}/api/setup/status",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "status"
               ]
@@ -42,11 +43,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/setup/code/verify",
+              "raw": "{{host}}/api/setup/code/verify",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "code",
                 "verify"
@@ -71,11 +73,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/setup/admin",
+              "raw": "{{host}}/api/setup/admin",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "admin"
               ]
@@ -105,11 +108,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/setup/restore",
+              "raw": "{{host}}/api/setup/restore",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "setup",
                 "restore"
               ]
@@ -138,11 +142,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/auth/login",
+              "raw": "{{host}}/api/auth/login",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "login"
               ]
@@ -157,11 +162,12 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{host}}/auth/logout",
+              "raw": "{{host}}/api/auth/logout",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "logout"
               ]
@@ -185,11 +191,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/auth/password",
+              "raw": "{{host}}/api/auth/password",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "password"
               ]
@@ -213,11 +220,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/auth/recovery",
+              "raw": "{{host}}/api/auth/recovery",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "auth",
                 "recovery"
               ]
@@ -237,11 +245,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors",
+              "raw": "{{host}}/api/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors"
               ],
               "query": [
@@ -282,11 +291,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]
@@ -310,11 +320,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors",
+              "raw": "{{host}}/api/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors"
               ]
             },
@@ -329,6 +340,8 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  pm.collectionVariables.set('donorId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.collectionVariables.set('donorId', '');",
                   "}"
                 ]
               }
@@ -350,11 +363,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]
@@ -369,11 +383,12 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{donorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "{{donorId}}"
               ]
@@ -388,11 +403,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/export",
+              "raw": "{{host}}/api/donors/export",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "export"
               ]
@@ -417,11 +433,12 @@
               ]
             },
             "url": {
-              "raw": "{{host}}/donors/import",
+              "raw": "{{host}}/api/donors/import",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "import"
               ]
@@ -441,11 +458,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/settings",
+              "raw": "{{host}}/api/settings",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings"
               ]
             },
@@ -468,11 +486,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/settings",
+              "raw": "{{host}}/api/settings",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings"
               ]
             },
@@ -486,11 +505,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/settings/logo",
+              "raw": "{{host}}/api/settings/logo",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings",
                 "logo"
               ]
@@ -515,11 +535,12 @@
               ]
             },
             "url": {
-              "raw": "{{host}}/settings/logo",
+              "raw": "{{host}}/api/settings/logo",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings",
                 "logo"
               ]
@@ -534,11 +555,12 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{host}}/settings/logo",
+              "raw": "{{host}}/api/settings/logo",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "settings",
                 "logo"
               ]
@@ -558,11 +580,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{host}}/donors/ids?search=Fernanda",
+              "raw": "{{host}}/api/donors/ids?search=Fernanda",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
                 "ids"
               ],
@@ -592,11 +615,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/reports/donors",
+              "raw": "{{host}}/api/reports/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "reports",
                 "donors"
               ]
@@ -625,11 +649,12 @@
               }
             },
             "url": {
-              "raw": "{{host}}/backup/export",
+              "raw": "{{host}}/api/backup/export",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "backup",
                 "export"
               ]
@@ -658,17 +683,33 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors",
+              "raw": "{{host}}/api/donors",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors"
               ]
             },
-            "description": "Esperado 201: o nome aceita símbolos como % e !. O CPF é fixo, então apague este doador antes de repetir. Exige login e token CSRF."
+            "description": "Esperado 201: o nome aceita símbolos como % e !. O id vai para {{validationDonorId}} e o doador é apagado por Delete validation donor, no fim da pasta. Exige login e token CSRF."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('validationDonorId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.collectionVariables.set('validationDonorId', '');",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update donor with blank RG (200, rg null)",
@@ -677,7 +718,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fernanda Exemplo Editada\",\n  \"cpf\": \"51724153005\",\n  \"rg\": \" \",\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo Editada\",\n    \"number\": \"116A\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"SP\"\n  }\n}",
+              "raw": "{\n  \"name\": \"Fernanda Exemplo Editada\",\n  \"cpf\": \"11840824050\",\n  \"rg\": \" \",\n  \"birthDate\": \"1995-05-15\",\n  \"gender\": \"F\",\n  \"maritalStatus\": \"SOL\",\n  \"bloodType\": \"O+\",\n  \"phone\": \"11999990000\",\n  \"weight\": 62.5,\n  \"address\": {\n    \"street\": \"Rua Exemplo Editada\",\n    \"number\": \"116A\",\n    \"complement\": \"Apartamento 1\",\n    \"neighborhood\": \"Bairro Exemplo\",\n    \"zipCode\": \"38740099\",\n    \"city\": \"Cidade Exemplo\",\n    \"state\": \"SP\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -685,18 +726,64 @@
               }
             },
             "url": {
-              "raw": "{{host}}/donors/{{donorId}}",
+              "raw": "{{host}}/api/donors/{{validationDonorId}}",
               "host": [
                 "{{host}}"
               ],
               "path": [
+                "api",
                 "donors",
-                "{{donorId}}"
+                "{{validationDonorId}}"
               ]
             },
-            "description": "Esperado 200 com \"rg\": null: RG só com espaço é gravado como vazio. Rode depois de Create donor. Exige login e token CSRF."
+            "description": "Esperado 200 com \"rg\": null: RG só com espaço é gravado como vazio. Altera o doador de {{validationDonorId}}: rode depois de Create donor with symbols in name. Exige login e token CSRF."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 e rg null', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().rg).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete validation donor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/donors/{{validationDonorId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "donors",
+                "{{validationDonorId}}"
+              ]
+            },
+            "description": "Esperado 204: apaga o doador de {{validationDonorId}}, criado nesta pasta. Exige login e token CSRF."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
@@ -726,6 +813,10 @@
     },
     {
       "key": "donorId",
+      "value": ""
+    },
+    {
+      "key": "validationDonorId",
       "value": ""
     }
   ]

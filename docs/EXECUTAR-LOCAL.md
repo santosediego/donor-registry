@@ -83,12 +83,14 @@ O Liquibase cria as tabelas e carrega os dados de exemplo na primeira execução
 ## Cookie de sessão e proxy
 
 - **O cookie de sessão é `Secure` por padrão**, ou seja, só viaja por HTTPS. Os perfis `dev` e `test` o liberam para HTTP em `localhost`; o perfil `prod` **não**: rodar `prod` em `http://localhost` não mantém o login (o navegador e o `curl` descartam o cookie). Em produção, use HTTPS.
-- **Front e API ficarão na mesma origem.** Ainda não há front: hoje a API responde na raiz, inclusive atrás do proxy do Docker. Quando ele existir, o proxy servirá o front em `/` e a API em `/api`, tirando o `/api` antes de repassar (a API não tem prefixo). Subdomínios ou domínios separados não são suportados (não há CORS).
+- **Front e API ficarão na mesma origem.** Atrás do proxy do Docker a API já fica sob `/api` (o proxy tira o prefixo antes de repassar; o app não tem prefixo). Ainda não há front: quando ele existir, o proxy o servirá em `/`. Subdomínios ou domínios separados não são suportados (não há CORS).
 - Atrás de um proxy, defina `APP_TRUSTED_PROXIES`; sem ela, todos parecem vir do mesmo endereço e qualquer pessoa consegue bloquear o login do administrador.
 
 ## Exemplo de uso
 
 O fluxo completo, em modo demonstração (`APP_PROFILE=test ./mvnw spring-boot:run`, API em `http://localhost:8080`). Todos os comandos abaixo foram executados contra essa API.
+
+**As rotas deste documento são as do app rodado direto, sem o proxy, e por isso não levam `/api`.** No Docker, atrás do proxy, acrescente o prefixo (por exemplo `/api/auth/login`).
 
 **1. Primeiro uso.** Sem administrador, a API gera um **código de configuração** e o mostra num quadro no log de inicialização (e no arquivo `data/setup-code.txt`, dentro da pasta de onde a aplicação roda). Leia-o de lá. Depois crie o administrador (a senha precisa de pelo menos 15 caracteres):
 

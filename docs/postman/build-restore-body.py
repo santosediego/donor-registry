@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta o corpo de POST /setup/restore a partir de um backup e da senha dele.
+"""Monta o corpo de POST /api/setup/restore a partir de um backup e da senha dele.
 
 Formato: 2 bytes (big-endian) com o tamanho da senha em UTF-8, a senha e o arquivo.
 Uso: python3 build-restore-body.py backup.drbak corpo.bin
