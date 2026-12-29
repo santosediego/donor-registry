@@ -94,9 +94,14 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: há um limite de hashes de senha em paralelo, com teste; e a medição de memória sem swap foi repetida com ele.
 - [x] **20. Limite de requisições por endereço no proxy:** um só endereço pode mandar muitos pedidos de senha ao mesmo tempo; eles esperam na fila do app e prendem threads do Tomcat. O nginx do projeto limita a taxa e as conexões simultâneas por endereço nas rotas de senha.
   - Pronto quando: as cinco rotas de senha e código respondem 429 em JSON, com `Retry-After`, ao excesso de um endereço; o resto do sistema não é limitado; e os documentos dizem que o limite vale só com o nginx do projeto.
-- [ ] **21. API sob `/api` no proxy:** o nginx passa a mandar ao app somente o que começa com `/api/`, tirando o prefixo, para as páginas do front não colidirem com as rotas da API (decisões em `docs/PLANO.md`, seção "Parte 21").
+- [x] **21. API sob `/api` no proxy:** o nginx passa a mandar ao app somente o que começa com `/api/`, tirando o prefixo, para as páginas do front não colidirem com as rotas da API (decisões em `docs/PLANO.md`, seção "Parte 21").
   - Pronto quando: toda a API responde sob `/api/` pelo proxy como antes; sem o prefixo, o nginx responde 404 e nada chega ao app; o limite da Parte 20 continua valendo.
-- [ ] **22. Base do front-end:** Vite, React e TypeScript no mesmo repositório, fontes locais, nginx servindo o front, CI constrói; página de prova com `/api/setup/status`.
+- [ ] **22. Base do front-end:** Vite, React e TypeScript em `frontend/`, fontes locais, o nginx do projeto servindo o front na mesma origem da API, CI constrói; página de prova com `/api/setup/status` (decisões em `docs/PLANO.md`, seção "Parte 22").
+  - Pronto quando: `/` abre a página de prova com cabeçalhos de segurança; `/api/` funciona como antes; um arquivo que não existe em `/assets/` responde 404; a CI constrói o front e a imagem do proxy.
+- [ ] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b).
+- [ ] **24. Criar administrador e código de recuperação:** telas 2 ("começar do zero") e 3.
+- [ ] **25. Login e lista de doadores:** telas 4 e 6.
+- [ ] **26. Restaurar backup:** o lado "restaurar" da tela 2.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
 
@@ -123,9 +128,11 @@ Fora da lista de partes a entregar: só entram se sobrar vontade depois da prime
 
 Depois da 1.0: 2FA opcional.
 
+Sem prazo: teste da configuração do nginx de verdade no CI (hoje o CI só roda `nginx -t`; os testes de comportamento são manuais).
+
 Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
 
-Front-end (`frontweb/`, protótipos em `docs/design/`; entra como mais um serviço servido pelo mesmo nginx da Parte 14, com a API já em `/api` pelo proxy, ver a Parte 21), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
+Front-end (`frontend/`, protótipos em `docs/design/`; a base é a Parte 22 e cada tela é uma parte), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).
 
 O nome aceita espaços Unicode, que o `\S` não conta como espaço: um nome com U+00A0 nas pontas, ou feito só de espaços invisíveis (por exemplo dois U+00A0), passa na validação. Decidir a regra depois. Relacionado: uma quebra de linha no meio do nome é recusada com a mensagem de espaço nas pontas.
 
