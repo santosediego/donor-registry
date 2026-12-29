@@ -340,6 +340,8 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  pm.collectionVariables.set('donorId', pm.response.json().id);",
+                  "} else {",
+                  "  pm.collectionVariables.set('donorId', '');",
                   "}"
                 ]
               }
