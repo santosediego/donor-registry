@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { capturedResponse, type Captured } from '../test/responses'
+import responses from '../test/responses.json'
 
 const FIELD = 'Código de configuração'
 const TITLE = 'Informe o código de configuração'
@@ -220,6 +221,20 @@ describe('lock after too many wrong codes', () => {
     expect(screen.getByRole('alert').textContent).toContain('Tente de novo em 5 minutos.')
     expect(field().disabled).toBe(true)
     expect(button().disabled).toBe(true)
+  })
+
+  it('shows the time of a longer lock, which doubles each time', async () => {
+    const { body } = responses.blocked
+    vi.useFakeTimers()
+    verify.mockResolvedValue(new Response(body, { status: 429, headers: { 'Retry-After': '1200' } }))
+    open()
+    await pass(0)
+
+    fireEvent.change(field(), { target: { value: 'ABCD-EFGH' } })
+    fireEvent.click(button())
+    await pass(0)
+
+    expect(screen.getByRole('alert').textContent).toContain('Tente de novo em 20 minutos.')
   })
 
   it('counts down, with "1 minuto" at the end', async () => {
