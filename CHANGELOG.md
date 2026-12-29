@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/santosediego/donor-registry/compare/v0.1.1...v0.2.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* the API is reached under /api (for example /api/auth/login). The paths without the prefix return 404.
+
+### Features
+
+* serve the API under /api in the proxy ([2f802f4](https://github.com/santosediego/donor-registry/commit/2f802f484df0eff6fb3ae712232892b7ba63476a))
+
 ## [0.1.1](https://github.com/santosediego/donor-registry/compare/v0.1.0...v0.1.1) (2026-12-28)
 
 
