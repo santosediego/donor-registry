@@ -665,7 +665,7 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 - **Roteador (`react-router`, escolhido) ou um estado que troca de tela.** Sem roteador não há endereço por tela (`/setup`, depois `/donors`), nem recarregar e voltar. O `wouter` é menor (+5,7 kB de JS contra +38,6 kB), mas a licença dele, Unlicense, está fora da lista do projeto.
 - **Mostrar a mensagem do servidor ou redigir no front (escolhido).** A tela escreve o texto a partir do status, de `attemptsLeft` e do `Retry-After`: mudar a redação do servidor não muda a tela. A única exceção é distinguir os dois `429`, o da trava e o do proxy, pelo campo `error`; os dois textos ficam só em `src/api/serverErrors.ts`, e um teste os compara com o `ResourceExceptionHandler` e o `locations.conf`.
-- **Validar o formato no front (escolhido) ou deixar o servidor decidir.** Uma digitação incompleta gastaria uma das 5 tentativas. O alfabeto e o tamanho ficam em `src/setup/setupCode.ts`, e um teste os compara com o `SetupCode.java`.
+- **Validar o formato no front (escolhido) ou deixar o servidor decidir.** Uma digitação incompleta gastaria uma das 5 tentativas. O alfabeto e o tamanho ficam em `src/features/setup/setupCode.ts`, e um teste os compara com o `SetupCode.java`.
 
 **Como ficou.**
 
