@@ -1,3 +1,5 @@
+import { TIMEOUT_MS } from './timeout'
+
 export type SetupStatus = {
   setupRequired: boolean
   canRestore: boolean
@@ -9,8 +11,6 @@ export type SetupStatusResult =
   | { kind: 'unavailable' }
   // An answer that is not what the API promises
   | { kind: 'invalid' }
-
-const TIMEOUT_MS = 10_000
 
 /** Never rejects: every failure becomes a result the page knows how to show. */
 export async function fetchSetupStatus(): Promise<SetupStatusResult> {

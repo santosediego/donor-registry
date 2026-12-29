@@ -1,0 +1,44 @@
+{
+  "statusNew": {
+    "status": 200,
+    "body": "{\"setupRequired\":true,\"canRestore\":true}"
+  },
+  "accepted": {
+    "status": 204,
+    "body": ""
+  },
+  "wrongFour": {
+    "status": 403,
+    "body": "{\"timestamp\":\"2026-12-29T21:39:02.385451143Z\",\"status\":403,\"error\":\"Código incorreto\",\"message\":\"Código de configuração incorreto. Restam 4 tentativas.\",\"path\":\"/setup/code/verify\",\"attemptsLeft\":4}"
+  },
+  "wrongOne": {
+    "status": 403,
+    "body": "{\"timestamp\":\"2026-12-29T21:39:02.404716913Z\",\"status\":403,\"error\":\"Código incorreto\",\"message\":\"Código de configuração incorreto. Resta 1 tentativa.\",\"path\":\"/setup/code/verify\",\"attemptsLeft\":1}"
+  },
+  "blocked": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-29T21:39:02.411136326Z\",\"status\":429,\"error\":\"Muitas tentativas\",\"message\":\"Muitas tentativas incorretas. Tente de novo em 5 minutos.\",\"path\":\"/setup/code/verify\"}",
+    "retryAfter": "300"
+  },
+  "proxyLimit": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-29T21:39:36+00:00\",\"status\":429,\"error\":\"Muitas requisições\",\"message\":\"Muitas requisições deste endereço. Aguarde alguns segundos e tente de novo.\",\"path\":\"/setup/code/verify\"}",
+    "retryAfter": "2"
+  },
+  "appDown": {
+    "status": 502,
+    "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+  },
+  "closed": {
+    "status": 404,
+    "body": "{\"timestamp\":\"2026-12-29T21:40:25.035210308Z\",\"status\":404,\"error\":\"Recurso não encontrado\",\"message\":\"Recurso não encontrado.\",\"path\":\"/setup/code/verify\"}"
+  },
+  "statusDone": {
+    "status": 200,
+    "body": "{\"setupRequired\":false,\"canRestore\":false}"
+  },
+  "htmlPage": {
+    "status": 200,
+    "body": "<!doctype html>\n<html lang=\"pt-BR\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Registro de Doadores</title>\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <script type=\"module\" crossorigin src=\"/assets/index-Bl7UASZc.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-B7Yw41AY.css\">\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <noscript>Ative o JavaScript para usar o Registro de Doadores.</noscript>\n  </body>\n</html>\n"
+  }
+}
