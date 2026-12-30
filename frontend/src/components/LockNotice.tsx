@@ -1,10 +1,16 @@
 import { Notice } from './Notice'
 
-export function LockNotice({ minutes }: { minutes: number }) {
+type Props = {
+  minutes: number
+  /** What restarting the system frees on this screen */
+  frees?: string
+}
+
+export function LockNotice({ minutes, frees = 'o campo' }: Props) {
   return (
     <Notice>
       <strong>Muitas tentativas.</strong> Tente de novo em {minutes} {minutes === 1 ? 'minuto' : 'minutos'}. Reiniciar o
-      sistema também libera o campo; depois, recarregue a página.
+      sistema também libera {frees}; depois, recarregue a página.
     </Notice>
   )
 }

@@ -17,9 +17,13 @@ let status: Captured
 beforeEach(() => {
   status = 'statusNew'
   verify = vi.fn<() => Promise<Response>>()
-  vi.stubGlobal('fetch', (url: string) =>
-    url === '/api/setup/status' ? Promise.resolve(capturedResponse(status)) : verify(),
-  )
+  vi.stubGlobal('fetch', (url: string) => {
+    if (url === '/api/setup/status') {
+      return Promise.resolve(capturedResponse(status))
+    }
+    // Nobody logged in
+    return url === '/api/settings' ? Promise.resolve(capturedResponse('sessionNone')) : verify()
+  })
 })
 
 afterEach(() => {
@@ -64,12 +68,12 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { name: TITLE })).toBeTruthy()
   })
 
-  it('shows the provisional notice on / once there is an administrator', async () => {
+  it('shows the login on / once there is an administrator', async () => {
     status = 'statusDone'
 
     open('/')
 
-    expect(await screen.findByText('A tela de login chega na Parte 25.')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
   })
 
   it('leaves /setup once there is an administrator', async () => {
@@ -77,7 +81,7 @@ describe('routes', () => {
 
     open('/setup')
 
-    expect(await screen.findByText('A tela de login chega na Parte 25.')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
     expect(screen.queryByLabelText(FIELD)).toBeNull()
   })
 

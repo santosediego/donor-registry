@@ -26,6 +26,10 @@ beforeEach(() => {
     if (url === '/api/setup/code/verify') {
       return Promise.resolve(capturedResponse('accepted'))
     }
+    // Nobody logged in: the creation of the account does not log in
+    if (url === '/api/settings') {
+      return Promise.resolve(capturedResponse('sessionNone'))
+    }
     // From here on the server has an account
     status = 'statusDone'
     return Promise.resolve(capturedResponse('adminCreated'))
@@ -81,7 +85,7 @@ describe('recovery code step', () => {
     await user.click(screen.getByRole('link', { name: 'sair' }))
 
     expect(await screen.findByText(CODE)).toBeTruthy()
-    expect(screen.queryByText('A tela de login chega na Parte 25.')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Entrar' })).toBeNull()
   })
 
   it('keeps the code after the setup page is left and opened again', async () => {
@@ -132,9 +136,9 @@ describe('recovery code step', () => {
     await user.click(proceed())
 
     expect(before).toBe(true)
-    expect(await screen.findByText('A tela de login chega na Parte 25.')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
     await user.click(screen.getByRole('link', { name: 'voltar' }))
-    expect(await screen.findByText('A tela de login chega na Parte 25.')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
     expect(document.body.textContent).not.toContain(CODE)
   })
 
@@ -207,7 +211,7 @@ describe('recovery code step', () => {
     const onTheCode = places()
     await user.click(kept())
     await user.click(proceed())
-    await screen.findByText('A tela de login chega na Parte 25.')
+    await screen.findByRole('heading', { name: 'Entrar' })
 
     for (const seen of [onTheCode, places()]) {
       expect(seen).not.toContain(PASSWORD)

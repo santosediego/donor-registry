@@ -80,6 +80,11 @@ a {
   color: var(--color-muted);
 }
 
+.narrow {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
 h1 {
   margin: 0;
   font: 700 24px/1.2 var(--font-title);
@@ -354,6 +359,14 @@ h1:focus {
 
 .choices .card {
   padding-bottom: 28px;
+}
+
+.narrow .card {
+  padding-bottom: 28px;
+}
+
+.card > .error + .button {
+  margin-top: 12px;
 }
 
 /* A card that ends in a button of its own, outside a form */
