@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -89,8 +89,11 @@ describe('recovery code step', () => {
 
     await user.click(screen.getByRole('link', { name: 'outra' }))
     await user.click(screen.getByRole('link', { name: 'voltar' }))
+    const shown = await screen.findByText(CODE)
+    // Time for the status to be answered. A redirect to "/" that "/" sends back would draw the code again
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
 
-    expect(await screen.findByText(CODE)).toBeTruthy()
+    expect(shown.isConnected).toBe(true)
   })
 
   it('drops the setup code from memory once the account exists', async () => {
