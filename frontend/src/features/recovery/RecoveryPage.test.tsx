@@ -379,11 +379,15 @@ describe('the new recovery code', () => {
   it.each(['/login', '/login?redefinida=1', '/login#redefinida'])(
     'does not take the notice from the address %s, nor keeps it after a reload',
     async (address) => {
+      // Also in the address of the window, which the router of the tests does not move
+      window.history.replaceState(null, '', address)
+
       open(address)
 
       await heading('Entrar')
 
       expect(screen.queryByText(RESET)).toBeNull()
+      window.history.replaceState(null, '', '/')
     },
   )
 
