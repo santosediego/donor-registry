@@ -721,10 +721,10 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 - A senha mínima é 15, não 8.
 - O código de recuperação é `XXXX-XXXX-XXXX-XXXX`, não seis palavras.
-- "Gerar outro em Configurações": a tela 3 prometia gerar outro código, e a rota não existe. Fica para a Parte 27; hoje o texto aponta o `reset-admin`.
+- "Gerar outro em Configurações": a tela 3 prometia gerar outro código, e a rota não existe. Fica para a Parte 28; hoje o texto aponta o `reset-admin`.
 - "Sem depender de ninguém" saiu: ainda não há tela de recuperar a senha.
 - O protótipo trazia o usuário preenchido e não tinha dica de usuário nem botão de mostrar senha.
-- Só o lado "começar do zero"; o subtítulo é provisório até a Parte 26.
+- Só o lado "começar do zero"; o subtítulo é provisório até a Parte 27.
 
 **Testes** (30/12/2026, stack isolado, dados fictícios, Chrome sem janela).
 
