@@ -94,7 +94,7 @@ npm run dev
 
 A página abre em `http://localhost:5173`. O servidor de desenvolvimento repassa `/api/...` para `http://localhost:8080`, tirando o prefixo, como o nginx faz. Se o app estiver em outro endereço, crie `frontend/.env.local` (fora do Git) com `API_PROXY_TARGET=http://localhost:9090`.
 
-**Ver a tela do código de configuração.** Com o app sem administrador, `http://localhost:5173` leva a `/setup`. O código aparece no quadro do log, no terminal do `./mvnw` (e também em `backend/data/setup-code.txt`). Depois que o administrador existe, a tela não aparece mais.
+**Ver a tela do código de configuração.** Com o app sem administrador, `http://localhost:5173` leva a `/setup`. O código aparece no quadro do log, no terminal do `./mvnw` (e também em `backend/data/setup-code.txt`). Depois que o administrador existe, a tela não aparece mais: a página leva ao login.
 
 A Content-Security-Policy e o cache são do nginx: no `npm run dev` eles não valem. Para conferi-los, use o Docker.
 
@@ -170,7 +170,7 @@ Os campos e as regras de validação estão na seção 7 do [`docs/PLANO.md`](PL
 Há três caminhos, do mais simples ao mais drástico:
 
 1. **Lembro a senha:** logado, `POST /auth/password` com `{"currentPassword":"...","newPassword":"..."}` (rota protegida, exige o token CSRF como no passo 4). As outras sessões abertas são encerradas.
-2. **Esqueci a senha, tenho o código de recuperação:** `POST /auth/recovery` com `{"recoveryCode":"XXXX-XXXX-XXXX-XXXX","newPassword":"..."}` (rota pública, sem login). A resposta traz um **código novo, mostrado uma vez**; o usado deixa de valer.
+2. **Esqueci a senha, tenho o código de recuperação:** na tela, "Esqueci minha senha" no login (`/recuperar-senha`). Pela API, `POST /auth/recovery` com `{"recoveryCode":"XXXX-XXXX-XXXX-XXXX","newPassword":"..."}` (rota pública, sem login). A resposta traz um **código novo, mostrado uma vez**; o usado deixa de valer.
 3. **Perdi a senha e o código:** o **comando de redefinição do administrador**, rodado no terminal por quem administra o servidor. Ele **nunca existe como endpoint nem como botão**.
 
 O comando de redefinição pede a nova senha **no terminal, sem eco e duas vezes** (ela **nunca** vai como argumento), troca a senha, gera um **código de recuperação novo e o mostra uma vez, só no terminal** (não passa pelo log) e **não apaga doador nem configuração**. Recusa se não houver administrador e se o terminal não for interativo.

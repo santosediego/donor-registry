@@ -8,6 +8,8 @@ O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não c
 
 **A senha e o código de recuperação no navegador** também ficam só em memória, e não vão para armazenamento, cookie, endereço, título da página nem console. A senha é descartada quando a conta é criada. O código de recuperação aparece uma única vez: o servidor guarda só o hash, e recarregar a página o perde. Copiar o código o deixa na área de transferência, e imprimir o põe no papel, com o endereço da página no cabeçalho ou no rodapé que o navegador acrescenta.
 
+**No login e na recuperação**, a senha, o código digitado e o código novo também ficam só em memória. A senha e o código digitado são descartados quando o servidor aceita o pedido (ou quando não há como saber se aceitou). O cookie de sessão é `HttpOnly`: o front nunca o lê, e para saber se há sessão consulta uma rota protegida.
+
 ## Dependências do front-end
 
 O ataque mais comum a um projeto JavaScript é um pacote publicado com código malicioso, que roda sozinho na instalação. O `frontend/.npmrc` liga:

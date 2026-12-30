@@ -27,7 +27,7 @@ Um `docker compose` sobe três serviços: o banco (PostgreSQL 17), o backend e u
    docker compose ps          # db, app e proxy "healthy"
    ```
 
-4. Pegue o **código de configuração**. O sistema responde em `http://<endereço>:<PROXY_PORT>` (a primeira tela pede esse código, depois cria o usuário e mostra o código de recuperação; a API, em `/api`, continua sendo uma alternativa, com o `curl` do ["Exemplo de uso"](EXECUTAR-LOCAL.md#exemplo-de-uso) ou a [coleção do Postman](postman/README.md)):
+4. Pegue o **código de configuração**. O sistema responde em `http://<endereço>:<PROXY_PORT>` (a primeira tela pede esse código, depois cria o usuário e mostra o código de recuperação, e então aparece o login; a API, em `/api`, continua sendo uma alternativa, com o `curl` do ["Exemplo de uso"](EXECUTAR-LOCAL.md#exemplo-de-uso) ou a [coleção do Postman](postman/README.md)):
 
    ```bash
    docker compose logs app | grep "Código de configuração"

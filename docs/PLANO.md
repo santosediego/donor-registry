@@ -722,7 +722,7 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - A senha mínima é 15, não 8.
 - O código de recuperação é `XXXX-XXXX-XXXX-XXXX`, não seis palavras.
 - "Gerar outro em Configurações": a tela 3 prometia gerar outro código, e a rota não existe. Fica para a Parte 28; hoje o texto aponta o `reset-admin`.
-- "Sem depender de ninguém" saiu: ainda não há tela de recuperar a senha.
+- "Sem depender de ninguém" saiu: naquela parte ainda não havia tela de recuperar a senha.
 - O protótipo trazia o usuário preenchido e não tinha dica de usuário nem botão de mostrar senha.
 - Só o lado "começar do zero"; o subtítulo é provisório até a Parte 27.
 
@@ -739,6 +739,49 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - Senha, código de recuperação e código de configuração: nenhuma ocorrência nos logs dos três serviços.
 
 **Não testado:** Firefox, Safari, Windows, macOS, celular, leitor de tela, certificado real, impressora de verdade e um `503` real (o teste usa uma resposta escrita a partir do `ResourceExceptionHandler`).
+
+### Login e recuperar senha (Parte 25)
+
+**Problema.** Quem já tem conta só entrava pela API. Faltavam entrar (tela 4) e trocar a senha com o código de recuperação (tela 5). O front não tem como ler o cookie de sessão (`HttpOnly`), não há rota "quem sou eu", e a recuperação devolve um código novo que aparece uma única vez.
+
+**Alternativas.**
+
+- **Login e recuperação na mesma parte (escolhido) ou em duas.** As duas usam as mesmas peças (olhinho, trava, limites, passo do código), e separá-las só adiaria o teste do caminho inteiro.
+- **Saber se há sessão perguntando a uma rota protegida (escolhido) ou guardando um sinal no front.** Um sinal guardado continuaria dizendo "logado" depois de 30 minutos parado, de uma senha trocada ou de um reinício do servidor, e não sobrevive a uma recarga sem ir para o armazenamento do navegador. A rota é `GET /api/settings`: duas consultas pequenas, sem dado de doador, e o front ignora o corpo. Ela renova os 30 minutos de inatividade (não as 8 horas).
+- **O código novo acima das rotas (escolhido) ou no estado da tela.** Na tela ele se perderia com o "voltar", com um redirecionamento ou se a pessoa saísse do formulário antes de a resposta chegar. O mecanismo da Parte 24 virou um componente comum (`PendingOutcome`).
+- **Num resultado ambíguo, explicar o que pode ter acontecido (escolhido) ou dizer que falhou.** "Falhou, tente de novo" é falso quando a senha já mudou.
+- **Conferir o formato do código antes de enviar (escolhido) ou enviar qualquer texto.** Um código malformado gasta tentativa no servidor. O front só confere, com a mesma leitura de `RecoveryCode.parse`, e envia como foi digitado; um teste compara as constantes e as regras com o Java. Comparado também com o `parse` compilado, um caractere Unicode do plano básico por vez: nenhuma diferença.
+
+**Como ficou.**
+
+- `/` decide: sem usuário, `/setup`; sem sessão, `/login`; com sessão, a tela provisória com "Sair". `/login` com sessão vai para `/`. `/recuperar-senha` abre com ou sem sessão. Com um código ou um desfecho pendente, qualquer dessas rotas volta à tela dona dele.
+- Se a consulta de sessão não tiver `200` nem `401`, a tela diz "Não consegui verificar" e não decide.
+- Se o `204` do login for seguido de `401`, a tela avisa que o navegador não guardou o acesso (cookie `Secure` sem HTTPS, ou cookies bloqueados).
+- O login não valida regras: só exige os dois campos. O `401` apaga a senha e mantém o usuário.
+- A recuperação não faz login. Depois de "Continuar", o login mostra "Senha redefinida", até a pessoa sair daquela tela.
+- Tempos limite: 15 s no login, 30 s na recuperação, 10 s na consulta de sessão e no logout.
+- A tela provisória e o botão "Sair" dela somem na Parte 26.
+
+**Protótipo × backend.**
+
+- O código é `XXXX-XXXX-XXXX-XXXX`, não seis palavras, e a senha mínima é 15, não 8.
+- Faltava o passo do código novo.
+- O login trazia valores preenchidos e "a senha do administrador"; nenhuma das telas tinha o botão de mostrar senha.
+- Nenhuma desenhava erro, bloqueio ou servidor ocupado.
+- A dica "com hífens, com espaços ou tudo junto, em maiúsculas ou minúsculas" é verdadeira (o servidor ainda lê O como 0, e I e L como 1).
+
+**Testes** (30/12/2026, stack isolado, dados fictícios, Chrome sem janela).
+
+- Tempos, pela porta do proxy: login de 0,06 a 0,28 s sozinho e até 0,15 s com 4 ao mesmo tempo; recuperação de 0,14 a 0,15 s sozinha e de 0,18 a 0,29 s com 4.
+- Trava: a 5ª senha errada dá `429` de 1 minuto, e a tela destravou sozinha. Rajada: `429` do proxy, sem travar.
+- `503`: não sai de um endereço só, porque o limite de tentativas já põe os pedidos dele em fila. Com 400 logins de endereços diferentes, de dentro do contêiner do proxy, 160 deram `503`. A resposta capturada está nos testes; a mensagem na tela ficou só em teste automatizado.
+- Recuperação: o código mostrado funcionou pela API; o anterior passou a dar `403`, a senha antiga `401`, e uma sessão aberta antes terminou.
+- **App pausado no envio:** a tela deu o resultado ambíguo aos 30 s e, ao retomar o app, **a senha tinha sido trocada** e o código digitado já não valia.
+- Cookie `Secure` por `http://<IP do contêiner>`: o aviso apareceu.
+- Em 320 px, nada passa da largura da tela.
+- Nenhum erro de página, nenhuma violação de CSP; senhas, códigos e cookies não apareceram no armazenamento, no endereço, no console nem nos logs dos três serviços.
+
+**Não testado:** Firefox, Safari, Windows, macOS, celular, leitor de tela, certificado real, gerenciador de senhas e impressora de verdade.
 
 ## 5. Armadilhas conhecidas e testes que as cobrem
 

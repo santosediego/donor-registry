@@ -75,7 +75,7 @@ Só é preciso ter o Docker com o plugin Compose. Os comandos rodam a partir da 
    docker compose exec app cat /app/data/setup-code.txt     # se o log já rodou
    ```
 
-O banco **sobe vazio**, sem doadores de exemplo. Com o código, faça o primeiro acesso na tela: no modelo local, `http://localhost:8080` pede o código, cria o usuário (o administrador) e mostra o código de recuperação. A API responde em `/api`, e o primeiro acesso também pode ser feito por ela, com a [coleção do Postman](docs/postman/README.md) ou o `curl` do ["Exemplo de uso"](docs/EXECUTAR-LOCAL.md#exemplo-de-uso).
+O banco **sobe vazio**, sem doadores de exemplo. Com o código, faça o primeiro acesso na tela: no modelo local, `http://localhost:8080` pede o código, cria o usuário (o administrador) e mostra o código de recuperação. Depois, a mesma página leva ao login e à recuperação da senha. A API responde em `/api`, e o primeiro acesso também pode ser feito por ela, com a [coleção do Postman](docs/postman/README.md) ou o `curl` do ["Exemplo de uso"](docs/EXECUTAR-LOCAL.md#exemplo-de-uso).
 
 Portas, variáveis, outros ambientes e como parar estão em [`docs/DOCKER.md`](docs/DOCKER.md).
 
