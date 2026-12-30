@@ -6,4 +6,4 @@ Cada `*.dc.html` é uma tela do protótipo (HTML + CSS prontos, com dados fictí
 - Numeração das telas, na ordem de uso: 1 Primeiro acesso (código de configuração), 1a Código incorreto, 1b Bloqueio por tentativas, 2 Primeiro uso (começar do zero ou restaurar backup), 3 Código de recuperação, 4 Login, 5 Recuperar senha, 6 Lista de doadores, 7 Cadastro, 8 Seleção para relatório, 9 Relatório (A4), 10 Configurações e backup.
 - A tela 1 pede o código de configuração gerado pelo back na primeira inicialização. Só depois dela aparece a tela 2. As telas 1a e 1b são os estados de erro da tela 1.
 - Nome do termo: "código de configuração" (do servidor, uso único na instalação). Não confundir com "código de recuperação" (do usuário, telas 3 e 5).
-- As telas 3 e 5 mostram o código de recuperação em formato de exemplo; o formato final está como decisão adiada no plano.
+- O código de recuperação tem o formato `XXXX-XXXX-XXXX-XXXX`. A tela 3 já o mostra assim; a tela 5 ainda traz o exemplo antigo, em palavras, e será ajustada junto com ela.

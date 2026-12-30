@@ -1,18 +1,34 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Card } from '../../components/Card'
+import { AccountStep } from './AccountStep'
+import { LostOutcome } from './LostOutcome'
+import { RecoveryCodeStep } from './RecoveryCodeStep'
 import { useSetupCode } from './SetupCodeContext'
 import { SetupCodeForm } from './SetupCodeForm'
 import { SetupHelp } from './SetupHelp'
 import { StatusPending } from './StatusPending'
+import { StepTitle } from './StepTitle'
 import { useSetupStatus } from './useSetupStatus'
 
 export function SetupPage() {
   const result = useSetupStatus()
-  const { setupCode, setSetupCode } = useSetupCode()
+  const { setupCode, setSetupCode, outcome, setOutcome } = useSetupCode()
+  // The accepted code was refused later, at the creation of the account
+  const [attemptsLeft, setAttemptsLeft] = useState<number>()
   // The administrator was created while this page was open
   const [closed, setClosed] = useState(false)
 
+  // Before the status: once the account exists, the status says there is nothing to set up
+  if (outcome?.kind === 'done') {
+    return <Navigate to="/" replace />
+  }
+  if (outcome?.kind === 'code') {
+    return <RecoveryCodeStep code={outcome.recoveryCode} onContinue={() => setOutcome({ kind: 'done' })} />
+  }
+  if (outcome) {
+    return <LostOutcome created={outcome.kind === 'createdUnreadable'} />
+  }
   if (result?.kind !== 'ok') {
     return <StatusPending problem={result?.kind} />
   }
@@ -23,7 +39,7 @@ export function SetupPage() {
     // A link, not a redirect: with no code loaded yet the status still asks for the setup
     return (
       <Card>
-        <h1>O sistema já foi configurado</h1>
+        <StepTitle>O sistema já foi configurado</StepTitle>
         <p>
           <Link to="/">Ir para o início</Link>
         </p>
@@ -32,15 +48,25 @@ export function SetupPage() {
   }
   if (setupCode !== null) {
     return (
-      <Card>
-        <p className="eyebrow">Em construção</p>
-        <h1>Código confirmado.</h1>
-        <p>Criar o administrador chega na Parte 24.</p>
-      </Card>
+      <AccountStep
+        setupCode={setupCode}
+        onRejected={(left) => {
+          setSetupCode(null)
+          setAttemptsLeft(left)
+        }}
+        onClosed={() => {
+          setSetupCode(null)
+          setClosed(true)
+        }}
+        onOutcome={(next) => {
+          setSetupCode(null)
+          setOutcome(next)
+        }}
+      />
     )
   }
   return (
-    <Card footer="Depois que o administrador é criado, esta tela deixa de existir.">
+    <Card footer="Depois que o usuário é criado, esta tela deixa de existir.">
       <p className="kicker">
         <svg className="icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 10 4.1-1.6 7-5.6 7-10V6Z" />
@@ -48,12 +74,32 @@ export function SetupPage() {
         </svg>
         <span>Primeiro acesso</span>
       </p>
-      <h1 className="title">Informe o código de configuração</h1>
+      {attemptsLeft === undefined ? (
+        <h1 className="title">Informe o código de configuração</h1>
+      ) : (
+        <StepTitle className="title">Informe o código de configuração</StepTitle>
+      )}
       <p className="lead">
         Ao iniciar pela primeira vez, o sistema gerou um código de configuração e o deixou no local onde está
-        instalado. Assim, só quem tem acesso a esse local consegue criar o administrador.
+        instalado. Assim, só quem tem acesso a esse local consegue criar o usuário.
       </p>
-      <SetupCodeForm onAccepted={setSetupCode} onClosed={() => setClosed(true)} />
+      <SetupCodeForm
+        initialNotice={
+          attemptsLeft === undefined
+            ? undefined
+            : {
+                title: 'O código de configuração não foi aceito.',
+                message:
+                  'Digite-o de novo. ' +
+                  (attemptsLeft === 1 ? 'Resta 1 tentativa.' : `Restam ${attemptsLeft} tentativas.`),
+              }
+        }
+        onAccepted={(code) => {
+          setAttemptsLeft(undefined)
+          setSetupCode(code)
+        }}
+        onClosed={() => setClosed(true)}
+      />
       <SetupHelp />
     </Card>
   )

@@ -9,6 +9,7 @@ import responses from '../../test/responses.json'
 
 const FIELD = 'Código de configuração'
 const TITLE = 'Informe o código de configuração'
+const ACCOUNT_TITLE = 'Bem-vindo. Vamos configurar o sistema.'
 
 let verify: ReturnType<typeof vi.fn<() => Promise<Response>>>
 let status: Captured
@@ -176,14 +177,23 @@ describe('setup code screen', () => {
     expect(document.activeElement).toBe(field())
   })
 
-  it('shows the step under construction on a 204', async () => {
+  it('shows the account step on a 204', async () => {
     answer('accepted')
     open()
 
     await send('abcdefgh')
 
-    expect(await screen.findByRole('heading', { name: 'Código confirmado.' })).toBeTruthy()
-    expect(screen.getByText('Em construção')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: ACCOUNT_TITLE })).toBeTruthy()
+    expect(screen.getByText('Código de configuração confirmado')).toBeTruthy()
+  })
+
+  it('starts the help with only the Docker block open', async () => {
+    open()
+    await screen.findByRole('heading', { name: TITLE })
+
+    const openBlocks = [...document.querySelectorAll('details[open] summary')].map((summary) => summary.textContent)
+
+    expect(openBlocks).toEqual(['Instalei com Docker'])
   })
 
   it('keeps the code out of storage, cookies and console', async () => {
@@ -192,7 +202,7 @@ describe('setup code screen', () => {
     open()
 
     await send('ABCD-EFGH')
-    await screen.findByRole('heading', { name: 'Código confirmado.' })
+    await screen.findByRole('heading', { name: ACCOUNT_TITLE })
 
     expect(JSON.stringify({ ...sessionStorage })).toBe('{}')
     expect(JSON.stringify({ ...localStorage })).toBe('{}')

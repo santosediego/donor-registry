@@ -697,6 +697,49 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 **Não testado:** Firefox, Safari, Windows, macOS, celular, leitor de tela e certificado real.
 
+### Criar o usuário e o código de recuperação (Parte 24)
+
+**Problema.** Depois do código de configuração, criar a única conta e entregar o código de recuperação, que o servidor mostra uma vez. Depois do `201`, o status passa a dizer que não há nada a configurar, e uma resposta perdida não desfaz a conta.
+
+**Alternativas.**
+
+- **Passos trocados por estado em `/setup` (escolhido) ou uma rota por passo.** Com rotas, o "voltar" reabriria um formulário usado, e a tela do código teria um endereço no histórico.
+- **Mostrar as mensagens do servidor por campo (escolhido) ou repetir as regras no front.** Falhar numa regra não conta como tentativa nem gasta o código, então não há o que poupar. No front ficam só os números das dicas, comparados com o Java por um teste.
+- **Num resultado ambíguo, dizer que não foi possível confirmar (escolhido) ou que falhou.** "Falhou, tente de novo" seria falso quando a conta foi criada. O `fetch` dá o mesmo erro para conexão recusada e conexão que caiu no meio; só o navegador sem rede (`navigator.onLine`) conta como "nada foi enviado".
+
+**Como ficou.**
+
+- O `SetupCodeProvider`, acima das rotas, guarda o desfecho (código, ilegível, ambíguo). A `/setup` olha o desfecho antes do status, e `/` devolve a `/setup` enquanto ele existir.
+- Na tela a conta se chama "usuário"; no código, na API e nos documentos técnicos continua "administrador".
+- `src/api/` tem o módulo central: `request.ts` (prefixo `/api`, tempo limite, leitura do corpo) e `setupErrors.ts` (erros das rotas `/setup/*`).
+- Só o `503` com `error: "Servidor ocupado"` conta como "nada foi gravado"; outro `503` é ambíguo.
+- **Tempo limite de 30 s** neste pedido (os outros seguem em 10 s). Medido: cerca de 0,23 s sozinho e 0,35 s com 4 ao mesmo tempo. O servidor faz dois hashes e pode esperar 3 s por uma vaga em cada um; o proxy corta em 60 s.
+- O aviso ao sair (`beforeunload`) só existe com o código na tela e a caixa desmarcada. É a caixa genérica do navegador, e celulares costumam ignorá-la.
+- "Em construção" virou um componente (`UnderConstruction`), usado hoje pelo aviso do login.
+
+**Protótipo × backend.**
+
+- A senha mínima é 15, não 8.
+- O código de recuperação é `XXXX-XXXX-XXXX-XXXX`, não seis palavras.
+- "Gerar outro em Configurações": a tela 3 prometia gerar outro código, e a rota não existe. Fica para a Parte 27; hoje o texto aponta o `reset-admin`.
+- "Sem depender de ninguém" saiu: ainda não há tela de recuperar a senha.
+- O protótipo trazia o usuário preenchido e não tinha dica de usuário nem botão de mostrar senha.
+- Só o lado "começar do zero"; o subtítulo é provisório até a Parte 26.
+
+**Testes** (30/12/2026, stack isolado, dados fictícios, Chrome sem janela).
+
+- Senhas diferentes: nenhum pedido. Seis falhas de regra e, depois, um código errado pela API: `403` com 4 tentativas restantes.
+- O código mostrado redefiniu a senha em `/auth/recovery` (`200`), e o login com a nova funcionou (`204`).
+- Recarregar nos passos 1 e 2 volta ao 1; no passo 3, depois do aviso, cai em `/` sem o código.
+- Cópia: conferida na área de transferência; em `http://` fora do `localhost`, a tela explica como copiar à mão. PDF da impressão: título, código e instruções, sem botões, caixa nem marca.
+- Trava: `429` e campos desabilitados. Limite do proxy: `429` sem travar. Conta criada por fora: `404`.
+- **App pausado no envio:** a tela deu o resultado ambíguo aos 30 s e, ao retomar o app, **a conta tinha sido criada**.
+- **App parado:** logo após o `stop`, o proxy ainda tentava o endereço antigo, a tela desistiu aos 30 s e nada foi criado; depois de o proxy esquecer o endereço, `502` na hora. Os dois dão o resultado ambíguo.
+- CSP: nenhuma violação e nenhum erro da página (o Chrome anota as respostas `400`, `404`, `429` e `502`).
+- Senha, código de recuperação e código de configuração: nenhuma ocorrência nos logs dos três serviços.
+
+**Não testado:** Firefox, Safari, Windows, macOS, celular, leitor de tela, certificado real, impressora de verdade e um `503` real (o teste usa uma resposta escrita a partir do `ResourceExceptionHandler`).
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.

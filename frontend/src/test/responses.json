@@ -40,5 +40,35 @@
   "htmlPage": {
     "status": 200,
     "body": "<!doctype html>\n<html lang=\"pt-BR\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Registro de Doadores</title>\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <script type=\"module\" crossorigin src=\"/assets/index-Bl7UASZc.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-B7Yw41AY.css\">\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <noscript>Ative o JavaScript para usar o Registro de Doadores.</noscript>\n  </body>\n</html>\n"
+  },
+  "adminInvalidFields": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2026-12-30T10:08:01.343818815Z\",\"status\":400,\"error\":\"Dados inválidos\",\"message\":\"Há campos com valores inválidos.\",\"path\":\"/setup/admin\",\"errors\":[{\"fieldName\":\"username\",\"message\":\"O nome de usuário deve ter entre 3 e 30 caracteres.\"},{\"fieldName\":\"username\",\"message\":\"O nome de usuário aceita apenas letras sem acento, números, ponto, hífen e sublinhado.\"},{\"fieldName\":\"password\",\"message\":\"A senha deve ter pelo menos 15 caracteres.\"}]}"
+  },
+  "adminWrongCode": {
+    "status": 403,
+    "body": "{\"timestamp\":\"2026-12-30T10:08:01.356604902Z\",\"status\":403,\"error\":\"Código incorreto\",\"message\":\"Código de configuração incorreto. Restam 4 tentativas.\",\"path\":\"/setup/admin\",\"attemptsLeft\":4}"
+  },
+  "adminNullCharacter": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2026-12-30T10:08:13.372256148Z\",\"status\":400,\"error\":\"Requisição inválida\",\"message\":\"O texto enviado contém um caractere inválido (caractere nulo).\",\"path\":\"/setup/admin\"}"
+  },
+  "adminLocked": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-30T10:08:13.408340719Z\",\"status\":429,\"error\":\"Muitas tentativas\",\"message\":\"Muitas tentativas incorretas. Tente de novo em 5 minutos.\",\"path\":\"/setup/admin\"}",
+    "retryAfter": "300"
+  },
+  "adminProxyLimit": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-30T10:08:45+00:00\",\"status\":429,\"error\":\"Muitas requisições\",\"message\":\"Muitas requisições deste endereço. Aguarde alguns segundos e tente de novo.\",\"path\":\"/setup/admin\"}",
+    "retryAfter": "2"
+  },
+  "adminCreated": {
+    "status": 201,
+    "body": "{\"id\":1,\"recoveryCode\":\"ABCD-EFGH-JKMN-PQRS\"}"
+  },
+  "adminClosed": {
+    "status": 404,
+    "body": "{\"timestamp\":\"2026-12-30T10:09:27.918817008Z\",\"status\":404,\"error\":\"Recurso não encontrado\",\"message\":\"Recurso não encontrado.\",\"path\":\"/setup/admin\"}"
   }
 }

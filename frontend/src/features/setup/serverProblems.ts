@@ -8,4 +8,12 @@ export const SERVER_PROBLEMS = {
     title: 'Resposta inesperada',
     text: 'O servidor respondeu de um jeito que esta página não entende. Tente de novo em instantes.',
   },
+  proxyLimit: {
+    title: 'Muitos pedidos seguidos',
+    text: 'Espere alguns segundos.',
+  },
+  busy: {
+    title: 'O servidor está ocupado verificando senhas',
+    text: 'Tente de novo em alguns segundos.',
+  },
 }

@@ -53,24 +53,29 @@ button:focus-visible,a:focus-visible{outline:2px solid #B3243A;outline-offset:2p
           <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#FBECEF;color:#B3243A;font:600 13px 'IBM Plex Mono',ui-monospace,monospace">A</span>
           <h2 style="margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:21px;font-weight:700;letter-spacing:-0.01em">Começar do zero</h2>
         </div>
-        <p style="margin:8px 0 0;color:#5A616C;font-size:14.5px">Crie o administrador. Só ele poderá entrar no programa.</p>
+        <p style="margin:8px 0 0;color:#5A616C;font-size:14.5px">Crie o usuário. Só ele poderá entrar no programa.</p>
 
         <div style="margin-top:22px">
           <label class="lbl" for="novo-usuario">Usuário</label>
-          <input id="novo-usuario" class="field" type="text" autocomplete="username" value="admin">
+          <input id="novo-usuario" class="field" type="text" autocomplete="username" value="maria.silva">
+          <p class="hint">3 a 30 caracteres: letras sem acento, números, ponto, hífen e sublinhado.</p>
         </div>
         <div style="margin-top:16px">
           <label class="lbl" for="nova-senha">Senha</label>
-          <input id="nova-senha" class="field" type="password" autocomplete="new-password" value="senhaexemplo">
-          <p class="hint">Mínimo de 8 caracteres.</p>
+          <div style="position:relative">
+            <input id="nova-senha" class="field" type="password" autocomplete="new-password" value="senhaexemplo" style="padding-right:52px">
+            <button type="button" aria-pressed="false" aria-label="Mostrar senha" style="position:absolute;top:1px;right:1px;width:44px;height:44px;border:0;background:transparent;color:#5A616C;cursor:pointer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="hint">Mínimo de 15 caracteres.</p>
         </div>
         <div style="margin-top:16px">
           <label class="lbl" for="repetir-senha">Repetir senha</label>
           <input id="repetir-senha" class="field" type="password" autocomplete="new-password" value="senhaexemplo">
         </div>
 
-        <a href="CodigoRecuperacao.dc.html" class="btn btn-primary" style="width:100%;margin-top:24px">Criar administrador</a>
-        <p class="hint" style="margin-top:12px">Em seguida você recebe um código para recuperar a senha se esquecer.</p>
+        <a href="CodigoRecuperacao.dc.html" class="btn btn-primary" style="width:100%;margin-top:24px">Criar usuário</a>
       </form>
 
       <form class="card">

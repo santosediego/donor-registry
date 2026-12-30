@@ -1,4 +1,6 @@
 // Answers captured with the isolated test stack (status, Retry-After and body; never a request).
+// One value is not the real one: the recovery code and the id of "adminCreated" were replaced by an
+// obviously artificial code, in the right format, and by 1.
 import responses from './responses.json'
 
 export type Captured = keyof typeof responses

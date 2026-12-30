@@ -1,11 +1,17 @@
 import { Navigate } from 'react-router'
-import { Card } from '../components/Card'
+import { UnderConstruction } from '../components/UnderConstruction'
 import { StatusPending } from '../features/setup/StatusPending'
+import { useSetupCode } from '../features/setup/SetupCodeContext'
 import { useSetupStatus } from '../features/setup/useSetupStatus'
 
 export function HomePage() {
   const result = useSetupStatus()
+  const { outcome } = useSetupCode()
 
+  // The recovery code, or what happened to it, is still waiting to be seen
+  if (outcome && outcome.kind !== 'done') {
+    return <Navigate to="/setup" replace />
+  }
   if (result?.kind !== 'ok') {
     return <StatusPending problem={result?.kind} />
   }
@@ -13,10 +19,5 @@ export function HomePage() {
     return <Navigate to="/setup" replace />
   }
   // Until the login exists
-  return (
-    <Card>
-      <h1>O sistema já foi configurado.</h1>
-      <p>A tela de login chega na Parte 25.</p>
-    </Card>
-  )
+  return <UnderConstruction title="O sistema já foi configurado." destination="A tela de login" part={25} />
 }

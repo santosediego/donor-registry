@@ -98,16 +98,19 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: toda a API responde sob `/api/` pelo proxy como antes; sem o prefixo, o nginx responde 404 e nada chega ao app; o limite da Parte 20 continua valendo.
 - [x] **22. Base do front-end:** Vite, React e TypeScript em `frontend/`, fontes locais, o nginx do projeto servindo o front na mesma origem da API, CI constrói; página de prova com `/api/setup/status` (decisões em `docs/PLANO.md`, seção "Parte 22").
   - Pronto quando: `/` abre a página de prova com cabeçalhos de segurança; `/api/` funciona como antes; um arquivo que não existe em `/assets/` responde 404; a CI constrói o front e a imagem do proxy.
-- [ ] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b), com roteador, testes da tela e o código mantido só em memória; para num passo "Em construção" (decisões em `docs/PLANO.md`, seção "Parte 23").
-- [ ] **24. Criar administrador e código de recuperação:** telas 2 ("começar do zero") e 3.
+- [x] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b), com roteador, testes da tela e o código mantido só em memória; para num passo "Em construção" (decisões em `docs/PLANO.md`, seção "Parte 23").
+- [ ] **24. Criar administrador e código de recuperação:** telas 2 (só "começar do zero") e 3 na mesma `/setup`, com botão de mostrar senha, copiar e imprimir o código, e o módulo central da API em `src/api/` (decisões em `docs/PLANO.md`, seção "Parte 24").
 - [ ] **25. Login e lista de doadores:** telas 4 e 6.
-- [ ] **26. Restaurar backup:** o lado "restaurar" da tela 2.
+- [ ] **26. Restaurar backup:** o lado "restaurar" da tela 2. Desfaz o que a Parte 24 deixou provisório: volta o subtítulo do protótipo ("Escolha como começar: um cadastro novo ou os dados de um backup."), acrescenta o cartão B (e as letras A e B nos dois), alarga para duas colunas e revê o alinhamento da marca (no protótipo ela fica à esquerda, sobre as duas colunas; hoje fica centralizada).
+- [ ] **27. Novo código de recuperação (backend):** rota para o administrador logado gerar outro código de recuperação (o anterior deixa de valer; pede a senha atual; exige CSRF; usa o limite de hashes em paralelo; o código novo sai uma única vez). A tela vem com a de Configurações.
+  - Pronto quando: a rota tem testes (inclusive: sem login 401, sem CSRF 403, senha errada, o código antigo deixa de funcionar, o novo funciona em `/auth/recovery`), e a coleção do Postman e os documentos a descrevem.
 
 **A numeração não é a ordem de execução:** a Parte 8 (versionamento) fica por último, depois da primeira versão utilizável.
 
 ## Antes da 1.0
 
 - Front-end completo, com todas as funcionalidades atuais.
+- Telas que ainda não têm parte: 5 (recuperar senha), 7 (cadastro), 8 (seleção), 9 (relatório) e 10 (configurações).
 - Teste no Windows.
 - Teste na VPS com HTTPS (certificado de verdade).
 
@@ -131,6 +134,8 @@ Depois da 1.0: 2FA opcional.
 Sem prazo: teste da configuração do nginx de verdade no CI (hoje o CI só roda `nginx -t`; os testes de comportamento são manuais).
 
 Sem prazo: segurança das dependências do backend, no mesmo espírito da Parte 22: `cooldown` de 3 dias no Dependabot do Maven, do Docker do backend e das actions; travar o checksum do Maven baixado pelo wrapper (`wrapper:lockdown`); avaliar uma verificação de vulnerabilidades das dependências Java no CI.
+
+Sem prazo: tornar cada bloco da ajuda do primeiro acesso independente dos outros (hoje o segundo diz "o mesmo quadro", que depende do primeiro estar aberto).
 
 Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
 

@@ -1,30 +1,42 @@
-import type { InputHTMLAttributes, Ref } from 'react'
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
-type Props = InputHTMLAttributes<HTMLInputElement> & {
+export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string
   label: string
-  hint: string
+  hint?: string
   /** Takes the place of the hint, and is announced */
   error?: string
   ref?: Ref<HTMLInputElement>
+  /** A control drawn inside the field, at its right end */
+  adornment?: ReactNode
 }
 
-export function TextField({ id, label, hint, error, ref, ...input }: Props) {
+export function TextField({ id, label, hint, error, ref, adornment, className, ...input }: TextFieldProps) {
   const messageId = `${id}-message`
+  const control = (
+    <input
+      type="text"
+      {...input}
+      id={id}
+      ref={ref}
+      className={className ? `field ${className}` : 'field'}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error || hint ? messageId : undefined}
+    />
+  )
   return (
     <>
       <label className="label" htmlFor={id}>
         {label}
       </label>
-      <input
-        {...input}
-        id={id}
-        ref={ref}
-        className="field"
-        type="text"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={messageId}
-      />
+      {adornment ? (
+        <div className="field-box">
+          {control}
+          {adornment}
+        </div>
+      ) : (
+        control
+      )}
       {error ? (
         <p id={messageId} className="error" role="alert">
           <svg className="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -35,9 +47,11 @@ export function TextField({ id, label, hint, error, ref, ...input }: Props) {
           <span>{error}</span>
         </p>
       ) : (
-        <p id={messageId} className="hint">
-          {hint}
-        </p>
+        hint && (
+          <p id={messageId} className="hint">
+            {hint}
+          </p>
+        )
       )}
     </>
   )

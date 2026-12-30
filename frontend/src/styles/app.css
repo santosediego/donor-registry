@@ -101,12 +101,6 @@ h1 {
   stroke-linejoin: round;
 }
 
-.eyebrow {
-  margin: 0 0 12px;
-  color: var(--color-primary);
-  font: 600 13px var(--font-mono);
-}
-
 .kicker {
   display: flex;
   align-items: center;
@@ -329,6 +323,221 @@ a:focus-visible {
   color: var(--color-muted);
   font-size: 13px;
   text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0 0 14px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #e7f4ec;
+  color: #1b6b43;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.title:focus,
+h1:focus {
+  outline: none;
+}
+
+/* One column for now: the restoration of a backup will add the second */
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.choices .card {
+  padding-bottom: 28px;
+}
+
+/* A card that ends in a button of its own, outside a form */
+.card > .button:last-child {
+  margin-bottom: 24px;
+}
+
+.choices h2 {
+  margin: 0;
+  font: 700 21px var(--font-title);
+  letter-spacing: -0.01em;
+}
+
+.choices h2 + p {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 14.5px;
+}
+
+form .label {
+  margin-top: 16px;
+}
+
+form .label:first-child {
+  margin-top: 0;
+}
+
+/* Username and password: the large spaced letters are for the codes */
+.field.plain {
+  height: 46px;
+  font: 400 15.5px var(--font-body);
+  letter-spacing: normal;
+}
+
+.field-box {
+  position: relative;
+}
+
+.field.with-button {
+  padding-right: 52px;
+}
+
+.reveal {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.reveal:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.reveal:disabled {
+  cursor: not-allowed;
+}
+
+.button.secondary {
+  border-color: var(--color-field-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button.secondary:hover {
+  background: var(--color-disabled-field);
+}
+
+.code-box {
+  margin-top: 24px;
+  padding: 22px 12px;
+  border: 1px dashed var(--color-field-border);
+  border-radius: 12px;
+  background: #fafafb;
+  text-align: center;
+}
+
+.code-box span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* One line, as it is typed; one click selects it all */
+.recovery-code {
+  margin: 10px 0 0;
+  font: 600 clamp(14px, 5vw, 20px)/1.5 var(--font-mono);
+  white-space: nowrap;
+  user-select: all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.actions .button {
+  width: auto;
+  margin-top: 0;
+}
+
+.copy-status {
+  margin: 8px 0 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.advice {
+  display: grid;
+  gap: 6px;
+  margin: 22px 0 0;
+  padding-left: 20px;
+  color: var(--color-text-soft);
+  font-size: 14.5px;
+}
+
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 24px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.confirm input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--color-primary);
+}
+
+/* The sheet of the recovery code: title, code and instructions, in black on white */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .brand-header,
+  .kicker,
+  .actions,
+  .copy-status,
+  .confirm,
+  .button {
+    display: none;
+  }
+
+  .card {
+    border: 0;
+    padding: 0;
+  }
+
+  .lead,
+  .advice,
+  .code-box span {
+    color: #000;
+  }
 }
 
 @media (max-width: 420px) {
