@@ -24,7 +24,6 @@ export function LostOutcome({ created }: { created: boolean }) {
       <Button type="button" onClick={() => window.location.reload()}>
         Recarregar a página
       </Button>
-      <p />
     </Card>
   )
 }

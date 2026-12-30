@@ -82,7 +82,6 @@ export function RecoveryCodeStep({ code, onContinue }: Props) {
       <Button type="button" disabled={!saved} onClick={onContinue}>
         Continuar
       </Button>
-      <p />
     </Card>
   )
 }
