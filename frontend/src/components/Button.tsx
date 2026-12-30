@@ -1,6 +1,22 @@
-export function Button({ busy, disabled, children }: { busy: boolean; disabled: boolean; children: string }) {
+type Props = {
+  children: string
+  /** "button" does not submit the form around it */
+  type?: 'submit' | 'button'
+  variant?: 'primary' | 'secondary'
+  busy?: boolean
+  disabled?: boolean
+  onClick?: () => void
+}
+
+export function Button({ children, type = 'submit', variant = 'primary', busy = false, disabled, onClick }: Props) {
   return (
-    <button type="submit" className="button" disabled={disabled || busy} aria-busy={busy}>
+    <button
+      type={type}
+      className={variant === 'secondary' ? 'button secondary' : 'button'}
+      disabled={disabled || busy}
+      aria-busy={busy}
+      onClick={onClick}
+    >
       {busy && <span className="spinner" aria-hidden="true" />}
       {children}
     </button>

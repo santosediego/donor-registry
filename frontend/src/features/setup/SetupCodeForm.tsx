@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useRef, useState, type SubmitEvent } from 'react'
 import { verifySetupCode, type VerifyResult } from '../../api/verifySetupCode'
 import { Button } from '../../components/Button'
 import { Notice } from '../../components/Notice'
 import { TextField } from '../../components/TextField'
-import { minutesLeft, secondsUntil } from './lockout'
+import { LockNotice } from './LockNotice'
 import { findCodeProblem, type CodeProblem } from './setupCode'
 import { SERVER_PROBLEMS } from './serverProblems'
+import { useLockout } from './useLockout'
 
 // Written here from the kind of the answer, never copied from the server
 const FORMAT_MESSAGES: Record<CodeProblem, string> = {
@@ -18,34 +19,22 @@ type Feedback =
   | { kind: 'notice'; title: string; message: string }
 
 type Props = {
+  /** Shown until the next attempt */
+  initialNotice?: { title: string; message: string }
   onAccepted: (code: string) => void
   onClosed: () => void
 }
 
-export function SetupCodeForm({ onAccepted, onClosed }: Props) {
+export function SetupCodeForm({ initialNotice, onAccepted, onClosed }: Props) {
   const [code, setCode] = useState('')
-  const [feedback, setFeedback] = useState<Feedback>()
+  const [feedback, setFeedback] = useState<Feedback | undefined>(
+    initialNotice && { kind: 'notice', ...initialNotice },
+  )
   const [busy, setBusy] = useState(false)
-  const [secondsLeft, setSecondsLeft] = useState(0)
-  const [lockEnd, setLockEnd] = useState<number>()
   const input = useRef<HTMLInputElement>(null)
   // A second Enter can arrive before the screen disables the button
   const sending = useRef(false)
-  const locked = lockEnd !== undefined
-
-  useEffect(() => {
-    if (lockEnd === undefined) {
-      return
-    }
-    const timer = setInterval(() => {
-      const left = secondsUntil(lockEnd, Date.now())
-      setSecondsLeft(left)
-      if (left === 0) {
-        setLockEnd(undefined)
-      }
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [lockEnd])
+  const { locked, minutes, lock } = useLockout()
 
   function show(result: VerifyResult) {
     switch (result.kind) {
@@ -65,24 +54,16 @@ export function SetupCodeForm({ onAccepted, onClosed }: Props) {
         input.current?.focus()
         return
       case 'locked':
-        setSecondsLeft(result.retryAfterSeconds)
-        setLockEnd(Date.now() + result.retryAfterSeconds * 1000)
+        lock(result.retryAfterSeconds)
         return
       case 'proxyLimit':
-        setFeedback({
-          kind: 'notice',
-          title: 'Muitos pedidos seguidos.',
-          message: 'Espere alguns segundos.',
-        })
-        // The button lost the focus when it was disabled
-        input.current?.focus()
-        return
       default:
         setFeedback({
           kind: 'notice',
           title: `${SERVER_PROBLEMS[result.kind].title}.`,
           message: SERVER_PROBLEMS[result.kind].text,
         })
+        // The button lost the focus when it was disabled
         input.current?.focus()
     }
   }
@@ -107,15 +88,9 @@ export function SetupCodeForm({ onAccepted, onClosed }: Props) {
     show(result)
   }
 
-  const minutes = minutesLeft(secondsLeft)
   return (
     <>
-      {locked && (
-        <Notice>
-          <strong>Muitas tentativas.</strong> Tente de novo em {minutes} {minutes === 1 ? 'minuto' : 'minutos'}.
-          Reiniciar o sistema também libera o campo; depois, recarregue a página.
-        </Notice>
-      )}
+      {locked && <LockNotice minutes={minutes} />}
       {feedback?.kind === 'notice' && (
         <Notice>
           <strong>{feedback.title}</strong> {feedback.message}

@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
-import { BrandHeader } from './BrandHeader'
+import { Page } from './Page'
 
-/** The page of the screens without login: the brand, a card and, optionally, a line below it. */
+/** A page with one card and, optionally, a line below it. */
 export function Card({ children, footer }: { children: ReactNode; footer?: string }) {
   return (
-    <main>
-      <BrandHeader />
+    <Page>
       <div className="card">{children}</div>
       {footer && <p className="footnote">{footer}</p>}
-    </main>
+    </Page>
   )
 }

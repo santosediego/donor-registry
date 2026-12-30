@@ -30,7 +30,7 @@ export function SetupHelp() {
       <Topic title="Não achei o quadro">
         <p>
           Quando o sistema gera o código, ele também fica salvo no arquivo <code>setup-code.txt</code>, na pasta de
-          dados. O arquivo é apagado assim que o administrador é criado.
+          dados. O arquivo é apagado assim que o usuário é criado.
         </p>
         <p>
           Com Docker, leia o arquivo com <code>docker compose exec app cat /app/data/setup-code.txt</code>. Sem Docker,
