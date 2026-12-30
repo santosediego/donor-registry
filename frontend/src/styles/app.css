@@ -217,6 +217,12 @@ form {
   font-weight: 500;
 }
 
+/* The last thing of a card: not the muted paragraph with a margin of its own */
+.card > .card-link:last-child {
+  margin-bottom: 0;
+  color: inherit;
+}
+
 .card-link a {
   display: inline-flex;
   align-items: center;
