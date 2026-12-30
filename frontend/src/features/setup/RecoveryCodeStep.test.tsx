@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Link, MemoryRouter } from 'react-router'
+import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../App'
+import { HomePage } from '../../pages/HomePage'
+import { SetupCodeProvider, useSetupCode } from './SetupCodeContext'
+import { SetupPage } from './SetupPage'
 import { capturedResponse, type Captured } from '../../test/responses'
 
 const TITLE = 'Guarde seu código de recuperação'
@@ -88,6 +91,34 @@ describe('recovery code step', () => {
     await user.click(screen.getByRole('link', { name: 'voltar' }))
 
     expect(await screen.findByText(CODE)).toBeTruthy()
+  })
+
+  it('drops the setup code from memory once the account exists', async () => {
+    // Nothing on the screen shows what is held, so the test reads it beside the pages
+    function Held() {
+      return <output>{useSetupCode().setupCode ?? 'nenhum'}</output>
+    }
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/setup']}>
+        <SetupCodeProvider>
+          <Held />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/setup" element={<SetupPage />} />
+          </Routes>
+        </SetupCodeProvider>
+      </MemoryRouter>,
+    )
+    await user.type(await screen.findByLabelText('Código de configuração'), 'ABCD-EFGH{Enter}')
+    await user.type(await screen.findByLabelText('Usuário'), 'maria.teste')
+    const held = document.querySelector('output')!
+    const before = held.textContent
+    await user.type(screen.getByLabelText('Senha'), PASSWORD)
+    await user.type(screen.getByLabelText('Repetir senha'), `${PASSWORD}{Enter}`)
+    await screen.findByRole('heading', { name: TITLE })
+
+    expect([before, held.textContent]).toEqual(['ABCD-EFGH', 'nenhum'])
   })
 
   it('only continues with the box checked, then drops the code and goes to /', async () => {
