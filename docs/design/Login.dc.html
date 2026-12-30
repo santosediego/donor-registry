@@ -18,6 +18,9 @@ a{color:#B3243A}
 .lbl{display:block;margin:0 0 6px;font-size:13.5px;font-weight:600;color:#3C424B}
 .field{width:100%;box-sizing:border-box;height:46px;padding:0 14px;border:1px solid #8C939E;border-radius:10px;background:#fff;font:400 15.5px 'Instrument Sans',system-ui,sans-serif;color:#1A1D23}
 .field:focus{outline:2px solid #B3243A;outline-offset:1px;border-color:#B3243A}
+.box{position:relative}
+.box .field{padding-right:52px}
+.eye{position:absolute;top:1px;right:1px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:9px;background:transparent;color:#5A616C;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid #B3243A;outline-offset:2px}
 </style>
 </helmet>
@@ -34,16 +37,18 @@ button:focus-visible,a:focus-visible{outline:2px solid #B3243A;outline-offset:2p
 
     <form style="background:#fff;border:1px solid #E2E5E9;border-radius:16px;padding:32px 32px 28px">
       <h1 style="margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">Entrar</h1>
-      <p style="margin:8px 0 0;color:#5A616C;font-size:14.5px">Use o usuário e a senha do administrador.</p>
 
       <div style="margin-top:24px">
         <label class="lbl" for="usuario">Usuário</label>
-        <input id="usuario" class="field" type="text" autocomplete="username" value="admin">
+        <input id="usuario" class="field" type="text" autocomplete="username">
       </div>
 
       <div style="margin-top:18px">
         <label class="lbl" for="senha">Senha</label>
-        <input id="senha" class="field" type="password" autocomplete="current-password" value="senhaexemplo">
+        <div class="box">
+          <input id="senha" class="field" type="password" autocomplete="current-password">
+          <button type="button" class="eye" aria-label="Mostrar senha" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
       </div>
 
       <a href="Main.dc.html" class="btn btn-primary" style="width:100%;margin-top:24px">Entrar</a>
