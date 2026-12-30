@@ -13,13 +13,13 @@
 
 ## Sobre o projeto
 
-Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API REST; o front-end tem só a base, sem telas.
+Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API REST; o front-end tem só a primeira tela (o código de configuração).
 
 É a **releitura, atualização e melhoria de um antigo projeto meu**, feito para uma ONG. O objetivo é aprender e praticar a **delegação do desenvolvimento a uma IA** (Claude e Claude Code): o código é gerado pelo Claude Code, e eu escrevo os cenários de teste, reviso cada PR e faço todos os merges. O trabalho é dividido em partes, com uma branch e um PR para cada, e os testes são provados quebrando o código de propósito.
 
 ## Status
 
-Em desenvolvimento: as **telas do front-end ainda serão feitas** (há só a base e uma página de prova). A versão atual aparece no selo acima.
+Em desenvolvimento: as **telas do front-end estão sendo feitas** (por enquanto, só a do código de configuração). A versão atual aparece no selo acima.
 
 - O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - As versões publicadas ficam em [Releases](https://github.com/santosediego/donor-registry/releases).
@@ -75,7 +75,7 @@ Só é preciso ter o Docker com o plugin Compose. Os comandos rodam a partir da 
    docker compose exec app cat /app/data/setup-code.txt     # se o log já rodou
    ```
 
-O banco **sobe vazio**, sem doadores de exemplo. Com o código, faça o primeiro acesso (criar o administrador) pela [coleção do Postman](docs/postman/README.md) ou pelo `curl` do ["Exemplo de uso"](docs/EXECUTAR-LOCAL.md#exemplo-de-uso). No modelo local, `http://localhost:8080` abre a página de prova, e a API responde em `/api`.
+O banco **sobe vazio**, sem doadores de exemplo. Com o código, faça o primeiro acesso (criar o administrador) pela [coleção do Postman](docs/postman/README.md) ou pelo `curl` do ["Exemplo de uso"](docs/EXECUTAR-LOCAL.md#exemplo-de-uso). No modelo local, `http://localhost:8080` abre a tela do código de configuração (criar o administrador ainda não tem tela), e a API responde em `/api`.
 
 Portas, variáveis, outros ambientes e como parar estão em [`docs/DOCKER.md`](docs/DOCKER.md).
 

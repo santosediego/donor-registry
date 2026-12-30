@@ -82,7 +82,7 @@ O Liquibase cria as tabelas e carrega os dados de exemplo na primeira execução
 
 ## Front em desenvolvimento
 
-Precisa do Node 24 ou mais novo (o `frontend/.nvmrc` traz a versão usada na imagem e no CI) e do npm 11.10 ou mais novo.
+Precisa do Node 24.15 ou mais novo (o `frontend/.nvmrc` traz a versão usada na imagem e no CI) e do npm 11.10 ou mais novo.
 
 Num terminal, suba o app (por exemplo no modo demonstração, acima). Em outro:
 
@@ -93,6 +93,8 @@ npm run dev
 ```
 
 A página abre em `http://localhost:5173`. O servidor de desenvolvimento repassa `/api/...` para `http://localhost:8080`, tirando o prefixo, como o nginx faz. Se o app estiver em outro endereço, crie `frontend/.env.local` (fora do Git) com `API_PROXY_TARGET=http://localhost:9090`.
+
+**Ver a tela do código de configuração.** Com o app sem administrador, `http://localhost:5173` leva a `/setup`. O código aparece no quadro do log, no terminal do `./mvnw` (e também em `backend/data/setup-code.txt`). Depois que o administrador existe, a tela não aparece mais.
 
 A Content-Security-Policy e o cache são do nginx: no `npm run dev` eles não valem. Para conferi-los, use o Docker.
 

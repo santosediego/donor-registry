@@ -4,6 +4,8 @@ O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não c
 
 **O que os logs registram.** Os três logs que o `docker compose logs` mostra (`proxy`, `db` e `app`) **não** registram CPF, RG, nome, telefone, senha, código de recuperação, texto digitado numa busca nem nome de arquivo enviado: só método, caminho (sem a parte depois do `?`), status, tamanho, tempo, contagens e ids. Registram o **endereço IP** de quem acessa e, na primeira subida, o **código de primeiro uso** (uso único; o log fica no disco do Docker até a rotação). Ficam três limites: o `error_log` do nginx cita a requisição inteira, com a query, quando o próprio proxy erra (app fora do ar, corpo grande demais); algumas mensagens de erro do PostgreSQL citam um valor; e o endereço da busca (`?search=`) **é dado pessoal fora do log**, por exemplo no histórico do navegador do administrador. Detalhes em `docs/PLANO.md`, seção "Logs sem dados pessoais (Parte 15)".
 
+**O código de configuração no navegador** é mantido só em memória: não vai para `localStorage`, `sessionStorage`, cookie, endereço nem console, e recarregar a página o apaga.
+
 ## Dependências do front-end
 
 O ataque mais comum a um projeto JavaScript é um pacote publicado com código malicioso, que roda sozinho na instalação. O `frontend/.npmrc` liga:
