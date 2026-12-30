@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router'
-import { Card } from '../components/Card'
+import { UnderConstruction } from '../components/UnderConstruction'
 import { StatusPending } from '../features/setup/StatusPending'
 import { useSetupStatus } from '../features/setup/useSetupStatus'
 
@@ -13,10 +13,5 @@ export function HomePage() {
     return <Navigate to="/setup" replace />
   }
   // Until the login exists
-  return (
-    <Card>
-      <h1>O sistema já foi configurado.</h1>
-      <p>A tela de login chega na Parte 25.</p>
-    </Card>
-  )
+  return <UnderConstruction title="O sistema já foi configurado." destination="A tela de login" part={25} />
 }
