@@ -23,7 +23,7 @@ export function PasswordField({ visible, onToggle, className, ...field }: Props)
             type="button"
             className="reveal"
             aria-pressed={visible}
-            aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
+            aria-label="Mostrar senha"
             onClick={onToggle}
             disabled={field.disabled}
           >

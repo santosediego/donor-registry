@@ -37,7 +37,7 @@ const username = () => screen.getByLabelText<HTMLInputElement>('Usuário')
 const password = () => screen.getByLabelText<HTMLInputElement>('Senha')
 const repeat = () => screen.getByLabelText<HTMLInputElement>('Repetir senha')
 const create = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Criar usuário' })
-const reveal = () => screen.getByRole<HTMLButtonElement>('button', { name: /(Mostrar|Ocultar) senha/ })
+const reveal = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Mostrar senha' })
 
 /** Opens /setup and gets past the setup code. */
 async function reach() {
@@ -236,7 +236,7 @@ describe('show password button', () => {
     await user.click(reveal())
 
     expect(before).toEqual([['password', 'password'], 'false', 'Mostrar senha'])
-    expect(shown).toEqual([['text', 'text'], 'true', 'Ocultar senha'])
+    expect(shown).toEqual([['text', 'text'], 'true', 'Mostrar senha'])
     expect(types()).toEqual(['password', 'password'])
     expect(admin).not.toHaveBeenCalled()
     expect(reveal().type).toBe('button')
