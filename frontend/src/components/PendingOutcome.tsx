@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 
 /** The screen that owns what is waiting to be seen. */
 export type Screen = '/setup' | '/recuperar-senha'
@@ -15,6 +16,9 @@ export type Pending = { screen: Screen } & (
 type PendingState = {
   pending: Pending | null
   setPending: (pending: Pending | null) => void
+  /** The password was just recovered: the login screen says so, until the person leaves it */
+  passwordReset: boolean
+  announcePasswordReset: () => void
 }
 
 const PendingContext = createContext<PendingState | null>(null)
@@ -26,7 +30,22 @@ const PendingContext = createContext<PendingState | null>(null)
  */
 export function PendingOutcomeProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null)
-  return <PendingContext value={{ pending, setPending }}>{children}</PendingContext>
+  const [passwordReset, setPasswordReset] = useState(false)
+  const { pathname } = useLocation()
+  const previous = useRef(pathname)
+
+  // Gone once the person leaves the login screen, by entering or by any other way
+  useEffect(() => {
+    if (previous.current === '/login' && pathname !== '/login') {
+      setPasswordReset(false)
+    }
+    previous.current = pathname
+  }, [pathname])
+
+  const announcePasswordReset = () => setPasswordReset(true)
+  return (
+    <PendingContext value={{ pending, setPending, passwordReset, announcePasswordReset }}>{children}</PendingContext>
+  )
 }
 
 export function usePendingOutcome(): PendingState {

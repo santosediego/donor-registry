@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { login, type LoginResult } from '../../api/login'
 import { checkSession } from '../../api/session'
 import { Button } from '../../components/Button'
@@ -7,6 +7,7 @@ import { Card } from '../../components/Card'
 import { LockNotice } from '../../components/LockNotice'
 import { Notice } from '../../components/Notice'
 import { PasswordField } from '../../components/PasswordField'
+import { usePendingOutcome } from '../../components/PendingOutcome'
 import { SERVER_PROBLEMS } from '../../components/serverProblems'
 import { StepTitle } from '../../components/StepTitle'
 import { TextField } from '../../components/TextField'
@@ -41,6 +42,7 @@ export function LoginForm() {
   // False once the person left the screen: a late answer must not pull them back
   const onScreen = useRef(true)
   const navigate = useNavigate()
+  const { passwordReset } = usePendingOutcome()
 
   useEffect(() => {
     onScreen.current = true
@@ -108,6 +110,7 @@ export function LoginForm() {
   return (
     <Card narrow>
       <StepTitle className="title">Entrar</StepTitle>
+      {passwordReset && <Notice success>Senha redefinida. Entre com a nova senha.</Notice>}
       {locked && <LockNotice minutes={minutes} frees="o acesso" />}
       {notice && <Notice>{NOTICES[notice]}</Notice>}
       <form onSubmit={(event) => void submit(event)} noValidate>
@@ -145,6 +148,9 @@ export function LoginForm() {
           Entrar
         </Button>
       </form>
+      <p className="card-link">
+        <Link to="/recuperar-senha">Esqueci minha senha</Link>
+      </p>
     </Card>
   )
 }
