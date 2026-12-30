@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 import { Card } from '../../components/Card'
 import { AccountStep } from './AccountStep'
 import { LostOutcome } from './LostOutcome'
+import { RecoveryCodeStep } from './RecoveryCodeStep'
 import { useSetupCode } from './SetupCodeContext'
 import { SetupCodeForm } from './SetupCodeForm'
 import { SetupHelp } from './SetupHelp'
@@ -23,12 +24,7 @@ export function SetupPage() {
     return <Navigate to="/" replace />
   }
   if (outcome?.kind === 'code') {
-    return (
-      <Card>
-        <StepTitle>Guarde seu código de recuperação</StepTitle>
-        <p>{outcome.recoveryCode}</p>
-      </Card>
-    )
+    return <RecoveryCodeStep code={outcome.recoveryCode} onContinue={() => setOutcome({ kind: 'done' })} />
   }
   if (outcome) {
     return <LostOutcome created={outcome.kind === 'createdUnreadable'} />

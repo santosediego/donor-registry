@@ -423,6 +423,114 @@ form .label:first-child {
   background: var(--color-disabled-field);
 }
 
+.code-box {
+  margin-top: 24px;
+  padding: 22px 12px;
+  border: 1px dashed var(--color-field-border);
+  border-radius: 12px;
+  background: #fafafb;
+  text-align: center;
+}
+
+.code-box span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* One line, as it is typed; one click selects it all */
+.recovery-code {
+  margin: 10px 0 0;
+  font: 600 clamp(14px, 5vw, 20px)/1.5 var(--font-mono);
+  white-space: nowrap;
+  user-select: all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.actions .button {
+  width: auto;
+  margin-top: 0;
+}
+
+.copy-status {
+  margin: 8px 0 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.advice {
+  display: grid;
+  gap: 6px;
+  margin: 22px 0 0;
+  padding-left: 20px;
+  color: var(--color-text-soft);
+  font-size: 14.5px;
+}
+
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 24px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.confirm input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--color-primary);
+}
+
+/* The sheet of the recovery code: title, code and instructions, in black on white */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .brand-header,
+  .kicker,
+  .actions,
+  .copy-status,
+  .confirm,
+  .button {
+    display: none;
+  }
+
+  .card {
+    border: 0;
+    padding: 0;
+  }
+
+  .lead,
+  .advice,
+  .code-box span {
+    color: #000;
+  }
+}
+
 @media (max-width: 420px) {
   main {
     padding: 32px 12px;
