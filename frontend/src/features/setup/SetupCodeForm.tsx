@@ -1,12 +1,12 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { verifySetupCode, type VerifyResult } from '../../api/verifySetupCode'
 import { Button } from '../../components/Button'
+import { LockNotice } from '../../components/LockNotice'
 import { Notice } from '../../components/Notice'
+import { SERVER_PROBLEMS } from '../../components/serverProblems'
 import { TextField } from '../../components/TextField'
-import { LockNotice } from './LockNotice'
+import { useLockout } from '../../components/useLockout'
 import { findCodeProblem, type CodeProblem } from './setupCode'
-import { SERVER_PROBLEMS } from './serverProblems'
-import { useLockout } from './useLockout'
 
 // Written here from the kind of the answer, never copied from the server
 const FORMAT_MESSAGES: Record<CodeProblem, string> = {

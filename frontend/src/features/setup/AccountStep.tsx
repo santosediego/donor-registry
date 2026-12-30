@@ -1,6 +1,6 @@
 import { Page } from '../../components/Page'
+import { StepTitle } from '../../components/StepTitle'
 import { NewAccountForm, type NewAccountFormProps } from './NewAccountForm'
-import { StepTitle } from './StepTitle'
 
 /** The second step: how to start. Restoring a backup will be a second card in "choices". */
 export function AccountStep(props: NewAccountFormProps) {

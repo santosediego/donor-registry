@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router'
 import { UnderConstruction } from '../components/UnderConstruction'
-import { StatusPending } from '../features/setup/StatusPending'
+import { StatusPending } from '../components/StatusPending'
 import { useSetupCode } from '../features/setup/SetupCodeContext'
 import { useSetupStatus } from '../features/setup/useSetupStatus'
 

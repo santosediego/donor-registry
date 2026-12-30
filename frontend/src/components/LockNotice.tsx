@@ -1,4 +1,4 @@
-import { Notice } from '../../components/Notice'
+import { Notice } from './Notice'
 
 export function LockNotice({ minutes }: { minutes: number }) {
   return (
