@@ -132,6 +132,8 @@ Sem prazo: teste da configuração do nginx de verdade no CI (hoje o CI só roda
 
 Sem prazo: segurança das dependências do backend, no mesmo espírito da Parte 22: `cooldown` de 3 dias no Dependabot do Maven, do Docker do backend e das actions; travar o checksum do Maven baixado pelo wrapper (`wrapper:lockdown`); avaliar uma verificação de vulnerabilidades das dependências Java no CI.
 
+Sem prazo: tornar cada bloco da ajuda do primeiro acesso independente dos outros (hoje o segundo diz "o mesmo quadro", que depende do primeiro estar aberto).
+
 Sem prazo: trilha de auditoria (registro das ações; detalhes em "Ideias para depois da entrega"), a decidir se antes ou depois da 1.0.
 
 Front-end (`frontend/`, protótipos em `docs/design/`; a base é a Parte 22 e cada tela é uma parte), HTTPS e certificado automáticos (hoje só o modelo `deploy/nginx/https.conf.example`), publicar a imagem em um registro. Detalhes e armadilhas conhecidas estão em `docs/PLANO.md`. Autenticação e primeiro uso protegido por código de configuração saíram do backlog: são a Parte 7 (regras e testes em `docs/PLANO.md`).

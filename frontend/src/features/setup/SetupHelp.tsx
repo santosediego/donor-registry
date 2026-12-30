@@ -5,7 +5,7 @@ export function SetupHelp() {
   return (
     <section className="help">
       <h2>Onde encontro o código?</h2>
-      <Topic title="Instalei com Docker">
+      <Topic title="Instalei com Docker" open>
         <p>
           Na pasta do projeto, rode <code>docker compose logs</code>. O código aparece em um quadro como este:
         </p>

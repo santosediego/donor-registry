@@ -186,6 +186,15 @@ describe('setup code screen', () => {
     expect(screen.getByText('Em construção')).toBeTruthy()
   })
 
+  it('starts the help with only the Docker block open', async () => {
+    open()
+    await screen.findByRole('heading', { name: TITLE })
+
+    const openBlocks = [...document.querySelectorAll('details[open] summary')].map((summary) => summary.textContent)
+
+    expect(openBlocks).toEqual(['Instalei com Docker'])
+  })
+
   it('keeps the code out of storage, cookies and console', async () => {
     answer('accepted')
     const consoles = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) => vi.spyOn(console, level))
