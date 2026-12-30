@@ -3,7 +3,7 @@ import { classifySetupError, type SetupError } from './setupErrors'
 
 export type VerifyResult =
   | { kind: 'accepted' }
-  | Exclude<SetupError, { kind: 'noAnswer' | 'serverError' }>
+  | Exclude<SetupError, { kind: 'noAnswer' | 'serverError' | 'busy' }>
   | { kind: 'unavailable' }
 
 /** Never rejects. The server message is left out on purpose: the screen writes its own texts. */
@@ -13,5 +13,8 @@ export async function verifySetupCode(setupCode: string): Promise<VerifyResult> 
     return { kind: 'accepted' }
   }
   const error = classifySetupError(answer)
-  return error.kind === 'noAnswer' || error.kind === 'serverError' ? { kind: 'unavailable' } : error
+  // This route checks no password, so a busy server is just one more that cannot answer
+  return error.kind === 'noAnswer' || error.kind === 'serverError' || error.kind === 'busy'
+    ? { kind: 'unavailable' }
+    : error
 }

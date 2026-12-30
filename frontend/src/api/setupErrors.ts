@@ -1,5 +1,5 @@
 import { field, type ApiAnswer } from './request'
-import { CODE_LOCK_ERROR, PROXY_LIMIT_ERROR } from './serverErrors'
+import { CODE_LOCK_ERROR, PROXY_LIMIT_ERROR, SERVER_BUSY_ERROR } from './serverErrors'
 
 /** What the /setup routes answer when they do not do what was asked. */
 export type SetupError =
@@ -10,6 +10,8 @@ export type SetupError =
   | { kind: 'locked'; retryAfterSeconds: number }
   // Too many requests from this address (nginx): a matter of seconds, and not a wrong code
   | { kind: 'proxyLimit' }
+  // No slot to check a password: nothing was saved
+  | { kind: 'busy' }
   // No answer at all
   | { kind: 'noAnswer' }
   // A 5xx: with the app stopped, the proxy answers 502
@@ -24,6 +26,9 @@ export function classifySetupError(answer: ApiAnswer | null): SetupError {
   const { status, headers, body } = answer
   if (status === 404) {
     return { kind: 'closed' }
+  }
+  if (status === 503 && field(body, 'error') === SERVER_BUSY_ERROR) {
+    return { kind: 'busy' }
   }
   if (status >= 500) {
     return { kind: 'serverError' }
