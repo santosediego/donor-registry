@@ -138,7 +138,6 @@ export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome }: N
         <Button busy={busy} disabled={locked}>
           Criar usuário
         </Button>
-        <p className="hint">Na próxima tela você recebe um código de recuperação. Ele aparece uma vez só.</p>
       </form>
     </>
   )
