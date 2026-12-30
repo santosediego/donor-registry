@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+
 type Props = {
-  children: string
+  children: ReactNode
   /** "button" does not submit the form around it */
   type?: 'submit' | 'button'
   variant?: 'primary' | 'secondary'
