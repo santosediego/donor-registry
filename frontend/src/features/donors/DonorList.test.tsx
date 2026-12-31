@@ -616,16 +616,18 @@ describe('the pages', () => {
     expect(screen.getByRole('alert').textContent).toBe(failure)
   })
 
-  it('corrects only once also when the last page is past the end too', async () => {
+  it('corrects only once, even if the list keeps shrinking', async () => {
     await openWith(() => 25)
-    donors = ({ page }) => new Response(
-      JSON.stringify({ content: [], page: { size: 10, number: page, totalElements: 5, totalPages: 1 } }),
-    )
+    // Whatever page is asked, it is already past the end
+    donors = ({ page }) =>
+      new Response(
+        JSON.stringify({ content: [], page: { size: 10, number: page, totalElements: 5, totalPages: page } }),
+      )
 
-    await click('Próxima')
+    await click('Página 3')
     await wait(1000)
 
-    expect(sent.map((request) => request.page)).toEqual([0, 1, 0])
+    expect(sent.map((request) => request.page)).toEqual([0, 2, 1])
     expect(screen.getByRole('alert').textContent).toBe(failure)
   })
 
