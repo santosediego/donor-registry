@@ -54,7 +54,8 @@ export function DonorTable({ donors }: { donors: Donor[] }) {
             </td>
             <td role="cell">
               <Label>Grupo</Label>
-              <span className="blood">{formatBloodType(donor.bloodType)}</span>
+              {/* The badge is for a blood type, not for the lack of one */}
+              <span className={donor.bloodType ? 'blood' : undefined}>{formatBloodType(donor.bloodType)}</span>
             </td>
             <td role="cell">
               <Label>Cidade</Label>

@@ -119,6 +119,8 @@ describe('the list', () => {
       'Cidade' + 'Uberlândia',
     ])
     expect(rows()[1].textContent).toContain('—')
+    // The lack of a blood type gets no badge
+    expect(rows()[2].querySelector('.blood')).toBeNull()
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Nome',
       'CPF',
