@@ -827,7 +827,7 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - App pausado: erro aos 10 s, e "Tentar de novo" funcionou depois de retomar. `500` e corpo ilegível (simulados no navegador): mensagem de erro.
 - Cookie de sessão apagado: login com o aviso; depois do "Sair" e do "voltar", nenhum nome no documento.
 - O termo (um CPF fictício) e os nomes não apareceram em armazenamento, cookies visíveis, endereço, título, histórico nem console; nenhuma ocorrência dos termos procurados nos logs do proxy e do app.
-- 1280, 720, 719, 375 e 320 px sem rolagem horizontal; botões e campo com 44 px ou mais.
+- A tabela vira cartões abaixo de 860 px. A 1280, 860, 859, 727, 720, 375 e 320 px: sem rolagem horizontal; botões e campo com 44 px ou mais.
 - Com 10.016 doadores, na primeira página, na 4 e na última, a 320, 359, 360 e 375 px: a paginação fica em uma linha, nada cortado.
 - Nenhum erro de página nem violação de CSP (o Chrome anota os `401` e o `500` como falha de rede).
 
