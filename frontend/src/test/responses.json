@@ -127,5 +127,29 @@
     "status": 503,
     "body": "{\"timestamp\":\"2026-12-30T21:32:42.822177208Z\",\"status\":503,\"error\":\"Servidor ocupado\",\"message\":\"O servidor está ocupado verificando senhas. Tente de novo em alguns segundos.\",\"path\":\"/auth/login\"}",
     "retryAfter": "3"
+  },
+  "donorsPage": {
+    "status": 200,
+    "body": "{\"content\":[{\"id\":1,\"name\":\"Ana Almeida Duarte\",\"phone\":\"34900000000\",\"cpf\":\"70000000078\",\"rg\":\"MG-10.000.000\",\"bloodType\":\"O+\",\"city\":\"Uberlândia\"},{\"id\":2,\"name\":\"Bruno Barbosa Lacerda\",\"phone\":\"34900000001\",\"cpf\":\"70000013722\",\"rg\":null,\"bloodType\":\"A+\",\"city\":\"Araguari\"},{\"id\":3,\"name\":\"Carla Cardoso Siqueira\",\"phone\":\"34900000002\",\"cpf\":\"70000027430\",\"rg\":\"MG-12.002.006\",\"bloodType\":null,\"city\":\"Uberaba\"},{\"id\":4,\"name\":\"Davi Duarte Esteves\",\"phone\":\"34900000003\",\"cpf\":\"70000041181\",\"rg\":\"MG-13.003.009\",\"bloodType\":\"O-\",\"city\":null},{\"id\":5,\"name\":\"Elisa Esteves Moura\",\"phone\":\"34900000004\",\"cpf\":\"70000054836\",\"rg\":\"MG-14.004.012\",\"bloodType\":\"A-\",\"city\":\"Uberlândia\"},{\"id\":6,\"name\":\"Fábio Fonseca Tavares\",\"phone\":\"34900000005\",\"cpf\":\"70000068543\",\"rg\":\"MG-15.005.015\",\"bloodType\":\"AB+\",\"city\":\"Araguari\"},{\"id\":7,\"name\":\"Gabriela Guimarães Fonseca\",\"phone\":\"34900000006\",\"cpf\":\"70000082295\",\"rg\":\"MG-16.006.018\",\"bloodType\":\"B-\",\"city\":\"Uberaba\"},{\"id\":8,\"name\":\"Heitor Holanda Nogueira\",\"phone\":\"34900000007\",\"cpf\":\"70000095940\",\"rg\":\"MG-17.007.021\",\"bloodType\":\"AB-\",\"city\":\"Patos de Minas\"},{\"id\":9,\"name\":\"Iara Ibiapina Vasconcelos\",\"phone\":\"34900000008\",\"cpf\":\"70000109673\",\"rg\":\"MG-18.008.024\",\"bloodType\":\"O+\",\"city\":\"Uberlândia\"},{\"id\":10,\"name\":\"João Jardim Guimarães\",\"phone\":\"34900000009\",\"cpf\":\"70000123315\",\"rg\":\"MG-19.009.027\",\"bloodType\":\"A+\",\"city\":\"Araguari\"}],\"page\":{\"size\":10,\"number\":0,\"totalElements\":12,\"totalPages\":2}}"
+  },
+  "donorsLastPage": {
+    "status": 200,
+    "body": "{\"content\":[{\"id\":11,\"name\":\"Karina Lacerda Oliveira\",\"phone\":\"34900000010\",\"cpf\":\"70000137022\",\"rg\":\"MG-20.010.030\",\"bloodType\":\"B+\",\"city\":\"Uberaba\"},{\"id\":12,\"name\":\"Lucas Moura Almeida\",\"phone\":\"34900000011\",\"cpf\":\"70000150711\",\"rg\":\"MG-21.011.033\",\"bloodType\":\"O-\",\"city\":\"Patos de Minas\"}],\"page\":{\"size\":10,\"number\":1,\"totalElements\":12,\"totalPages\":2}}"
+  },
+  "donorsNoResult": {
+    "status": 200,
+    "body": "{\"content\":[],\"page\":{\"size\":10,\"number\":0,\"totalElements\":0,\"totalPages\":0}}"
+  },
+  "donorsBeyondTheEnd": {
+    "status": 200,
+    "body": "{\"content\":[],\"page\":{\"size\":10,\"number\":5,\"totalElements\":12,\"totalPages\":2}}"
+  },
+  "donorsInvalidSort": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2026-12-31T09:56:24.225623973Z\",\"status\":400,\"error\":\"Requisição inválida\",\"message\":\"Campo de ordenação inválido. Campos aceitos: name, createdAt. Use, por exemplo, sort=name,asc.\",\"path\":\"/donors\"}"
+  },
+  "donorsSessionNone": {
+    "status": 401,
+    "body": "{\"timestamp\":\"2026-12-31T09:56:24.248589675Z\",\"status\":401,\"error\":\"Não autorizado\",\"message\":\"Autenticação necessária.\",\"path\":\"/donors\"}"
   }
 }

@@ -2,6 +2,7 @@
 // One value is not the real one: the recovery code and the id of "adminCreated" were replaced by an
 // obviously artificial code, in the right format, and by 1. The same in "recoveryOk" (the 200 of the
 // recovery): its code is WXYZ-ABCD-EFGH-JKMN. No Set-Cookie value was kept.
+// The "donors..." answers hold only fictitious donors (invented names, CPFs from the check digit algorithm).
 import responses from './responses.json'
 
 export type Captured = keyof typeof responses
