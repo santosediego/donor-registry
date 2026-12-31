@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useNavigate } from 'react-router'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../App'
+import { SEARCH_DEBOUNCE_MS } from './useDonors'
 import { capturedResponse, type Captured } from '../../test/responses'
 
 /** A request for the list, as the screen sent it. */
-type Sent = { search: string; page: number; url: string }
+type Sent = { search: string; page: number; url: string; signal: AbortSignal }
 
 /** How the fake server answers the list; each test may replace it. */
 let donors: (sent: Sent) => Response | Promise<Response>
@@ -18,7 +19,7 @@ beforeEach(() => {
   donors = () => capturedResponse('donorsPage')
   sent = []
   session = 'sessionActive'
-  vi.stubGlobal('fetch', async (url: string) => {
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     const address = new URL(url, 'http://localhost')
     switch (address.pathname) {
       case '/api/setup/status':
@@ -28,6 +29,7 @@ beforeEach(() => {
       case '/api/donors': {
         const request = {
           url,
+          signal: init.signal!,
           search: address.searchParams.get('search') ?? '',
           page: Number(address.searchParams.get('page')),
         }
@@ -68,7 +70,13 @@ function pageOf(rows: object[], total = rows.length, number = 0): Response {
 
 function Around() {
   const navigate = useNavigate()
-  return <button onClick={() => void navigate(-1)}>voltar do navegador</button>
+  const { pathname, search, hash } = useLocation()
+  return (
+    <>
+      <button onClick={() => void navigate(-1)}>voltar do navegador</button>
+      <output>{pathname + search + hash}</output>
+    </>
+  )
 }
 
 function open() {
@@ -82,6 +90,7 @@ function open() {
 
 const count = () => document.querySelector('.list-count')!.textContent
 const rows = () => screen.queryAllByRole('row').slice(1)
+const names = () => rows().map((line) => line.querySelector('.donor-name')!.textContent)
 const shown = (name: string) => screen.findByText(name, { selector: '.donor-name' })
 const failure = 'Não foi possível carregar os doadores.'
 
@@ -291,17 +300,191 @@ describe('leaving', () => {
     let answerLogout: (response: Response) => void = () => {}
     donors = () => new Promise((resolve) => (answerList = resolve))
     const fake = globalThis.fetch
-    vi.stubGlobal('fetch', (url: string) =>
-      url === '/api/auth/logout' ? new Promise((resolve) => (answerLogout = resolve)) : fake(url),
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
+      url === '/api/auth/logout' ? new Promise((resolve) => (answerLogout = resolve)) : fake(url, init),
     )
     open()
     await screen.findByText('Carregando doadores…')
     await userEvent.click(leaveButton())
 
+    // The list really is waiting for this answer
+    expect(sent).toHaveLength(1)
     await act(async () => answerList(expire()))
     await act(async () => answerLogout(new Response(null, { status })))
 
     await screen.findByRole('heading', { name: 'Entrar' })
     expect(screen.queryByText(EXPIRED) !== null).toBe(warns)
+  })
+})
+
+const searchField = () => screen.getByLabelText<HTMLInputElement>('Buscar doador')
+const type = (value: string) => fireEvent.change(searchField(), { target: { value } })
+const wait = (ms = SEARCH_DEBOUNCE_MS) => act(() => vi.advanceTimersByTimeAsync(ms))
+const terms = () => sent.map((request) => request.search)
+
+/** Opens the list and only then takes over the clock. */
+async function openLoaded() {
+  open()
+  await shown(DONOR)
+  vi.useFakeTimers()
+}
+
+/** Each request waits until the test answers it, whether or not it was given up. */
+function answeredByHand() {
+  const waiting: ((response: Response) => void)[] = []
+  donors = () => new Promise((resolve) => waiting.push(resolve))
+  return (index: number, response: Response) => act(async () => waiting[index](response))
+}
+
+const named = (name: string) => pageOf([row(1, { name })])
+
+describe('the search', () => {
+  it('has a label, a limit and no focus on its own', async () => {
+    await openLoaded()
+
+    expect(searchField().type).toBe('search')
+    expect(searchField().maxLength).toBe(120)
+    expect(searchField().getAttribute('autocomplete')).toBe('off')
+    expect(searchField().getAttribute('spellcheck')).toBe('false')
+    expect(searchField().placeholder).toBe('Buscar por nome, CPF ou RG')
+    expect(document.activeElement).not.toBe(searchField())
+  })
+
+  it('asks once, a pause after the last of several keys', async () => {
+    await openLoaded()
+
+    for (const value of ['h', 'he', 'hel']) {
+      type(value)
+      await wait(SEARCH_DEBOUNCE_MS - 1)
+    }
+    expect(terms()).toEqual([''])
+    await wait(1)
+
+    expect(terms()).toEqual(['', 'hel'])
+  })
+
+  it('sends the term trimmed, and only spaces are the whole list', async () => {
+    await openLoaded()
+
+    type('   ')
+    await wait()
+    expect(terms()).toEqual([''])
+    type('  ana  ')
+    await wait()
+    type('  ana   ')
+    await wait()
+
+    expect(terms()).toEqual(['', 'ana'])
+  })
+
+  it('gives up the request in the air at the next key', async () => {
+    await openLoaded()
+    answeredByHand()
+    type('ana')
+    await wait()
+
+    type('anab')
+
+    expect(sent[1].signal.aborted).toBe(true)
+  })
+
+  it('does not let an old answer that arrives last replace the new one', async () => {
+    await openLoaded()
+    const answer = answeredByHand()
+    type('velha')
+    await wait()
+    type('nova')
+    await wait()
+
+    await answer(1, named('Resposta Nova'))
+    await answer(0, named('Resposta Velha'))
+
+    expect(names()).toEqual(['Resposta Nova'])
+    expect(count()).toBe('1 resultado para “nova”')
+  })
+
+  it('asks again when the term goes back before the pause ends', async () => {
+    await openLoaded()
+    answeredByHand()
+    type('ana')
+    await wait()
+
+    type('anab')
+    type('ana')
+    await wait()
+
+    expect(terms()).toEqual(['', 'ana', 'ana'])
+  })
+
+  it('keeps the old rows, marked as busy and without a count, while another term loads', async () => {
+    await openLoaded()
+    const answer = answeredByHand()
+
+    type('ana')
+    await wait()
+
+    expect(rows()).toHaveLength(10)
+    expect(count()).toBe('Buscando…')
+    expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('true')
+    expect(screen.getByText('Atualizando…')).toBeTruthy()
+    await answer(0, pageOf([row(1), row(2), row(3)]))
+    expect(count()).toBe('3 resultados para “ana”')
+    expect(document.querySelector('.announcement')!.textContent).toContain('3 resultados para “ana”')
+    expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('false')
+  })
+
+  it('says that nothing was found, and never while the next term loads', async () => {
+    await openLoaded()
+    donors = () => pageOf([])
+    type('zz')
+    await wait()
+    expect(screen.getByText('Nenhum doador encontrado para “zz”.')).toBeTruthy()
+    expect(screen.getByText('Procure pelo nome, CPF ou RG.')).toBeTruthy()
+    expect(count()).toBe('Nenhum resultado para “zz”')
+    answeredByHand()
+
+    type('zzz')
+    await wait()
+
+    expect(screen.queryByText(/Nenhum doador/)).toBeNull()
+    expect(screen.getByText('Carregando doadores…')).toBeTruthy()
+  })
+
+  it('takes the old rows away when the new request fails, and retries the same term', async () => {
+    await openLoaded()
+    donors = () => capturedResponse('appDown')
+    type('ana')
+    await wait()
+
+    expect(screen.getByRole('alert').textContent).toBe(failure)
+    expect(rows()).toHaveLength(0)
+    expect(count()).toBe('')
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await wait(0)
+
+    expect(terms()).toEqual(['', 'ana', 'ana'])
+  })
+
+  it('leaves the term and the names nowhere but on the screen', async () => {
+    const consoles = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) => vi.spyOn(console, level))
+    const title = document.title
+    await openLoaded()
+    type('700.000.000-78')
+    await wait()
+    donors = () => capturedResponse('appDown')
+    type('700.000.000-78 x')
+    await wait()
+
+    const outside = JSON.stringify([
+      { ...localStorage },
+      { ...sessionStorage },
+      document.cookie,
+      window.location.href,
+      document.querySelector('output')!.textContent,
+      consoles.flatMap((spy) => spy.mock.calls),
+    ])
+    expect(outside).not.toContain('700.000')
+    expect(outside).not.toContain('Almeida')
+    expect(document.title).toBe(title)
   })
 })
