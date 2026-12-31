@@ -35,3 +35,6 @@ export function initials(name: string): string {
     .map((word) => [...graphemes.segment(word)][0].segment.toLocaleUpperCase('pt-BR'))
     .join('')
 }
+
+/** 1002 is 1.002. */
+export const formatNumber = (value: number) => value.toLocaleString('pt-BR')

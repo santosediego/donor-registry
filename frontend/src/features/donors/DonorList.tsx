@@ -3,21 +3,21 @@ import { Button } from '../../components/Button'
 import { DonorTable } from './DonorTable'
 import { Pagination } from './Pagination'
 import { shownRange } from './pagination'
+import { formatNumber } from './format'
 import { useDonors } from './useDonors'
 
-const number = (value: number) => value.toLocaleString('pt-BR')
 
 function countText(total: number, search: string): string {
   if (search) {
     if (total === 0) {
       return `Nenhum resultado para “${search}”`
     }
-    return total === 1 ? `1 resultado para “${search}”` : `${number(total)} resultados para “${search}”`
+    return total === 1 ? `1 resultado para “${search}”` : `${formatNumber(total)} resultados para “${search}”`
   }
   if (total === 0) {
     return 'Nenhum doador cadastrado'
   }
-  return total === 1 ? '1 doador cadastrado' : `${number(total)} doadores cadastrados`
+  return total === 1 ? '1 doador cadastrado' : `${formatNumber(total)} doadores cadastrados`
 }
 
 export function DonorList() {
@@ -37,8 +37,8 @@ export function DonorList() {
   let shown = ''
   if (page && !waiting && page.totalElements > 0) {
     const { from, to } = shownRange(page.page, page.size, page.donors.length)
-    const total = page.totalElements === 1 ? '1 doador' : `${number(page.totalElements)} doadores`
-    shown = `Mostrando ${number(from)}–${number(to)} de ${total}`
+    const total = page.totalElements === 1 ? '1 doador' : `${formatNumber(page.totalElements)} doadores`
+    shown = `Mostrando ${formatNumber(from)}–${formatNumber(to)} de ${total}`
   }
   // What a screen reader hears: the count and, with more than one page, where it is
   let announcement = count

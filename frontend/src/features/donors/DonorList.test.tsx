@@ -570,8 +570,18 @@ describe('the pages', () => {
     await click('Página 5')
 
     const nav = screen.getByRole('navigation', { name: 'Paginação' })
-    expect(nav.textContent).toBe('Anterior1…456…100Próxima')
+    expect(nav.textContent).toBe('Anterior1…456…100Página 5 de 100Próxima')
     expect(count()).toBe('1.000 doadores cadastrados')
+  })
+
+  it('says the position, for the narrow screen, and it follows the page', async () => {
+    await openWith(() => 25)
+    const nav = screen.getByRole('navigation', { name: 'Paginação' })
+    expect(within(nav).getByText('Página 1 de 3')).toBeTruthy()
+
+    await click('Próxima')
+
+    expect(within(nav).getByText('Página 2 de 3')).toBeTruthy()
   })
 
   it('shows one donor in the singular, with both ends off', async () => {

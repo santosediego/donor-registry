@@ -1,3 +1,4 @@
+import { formatNumber } from './format'
 import { pageWindow } from './pagination'
 
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
 export function Pagination({ page, totalPages, onGo }: Props) {
   return (
     <nav className="pagination" aria-label="Paginação">
-      <button type="button" className="pg" disabled={page === 0} onClick={() => onGo(page - 1)}>
+      <button type="button" className="pg pg-step" disabled={page === 0} onClick={() => onGo(page - 1)}>
         <svg className="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="m15 6-6 6 6 6" />
         </svg>
@@ -35,7 +36,11 @@ export function Pagination({ page, totalPages, onGo }: Props) {
           </button>
         ),
       )}
-      <button type="button" className="pg" disabled={page >= totalPages - 1} onClick={() => onGo(page + 1)}>
+      {/* On a narrow screen it takes the place of the numbers; the CSS shows one or the other */}
+      <span className="pg-position">
+        Página {formatNumber(page + 1)} de {formatNumber(totalPages)}
+      </span>
+      <button type="button" className="pg pg-step" disabled={page >= totalPages - 1} onClick={() => onGo(page + 1)}>
         Próxima
         <svg className="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="m9 6 6 6-6 6" />

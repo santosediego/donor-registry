@@ -1,8 +1,9 @@
 /*
- * The donor list on a narrow screen: each row is a card. Everything about the cards is in this file, so
- * that another drawing only changes it.
+ * The donor list on a narrow screen: each row is a card, and the pagination has no page numbers.
+ * Everything about that is in this file, so that another drawing only changes it.
  */
-.cell-label {
+.cell-label,
+.pg-position {
   display: none;
 }
 
@@ -67,5 +68,72 @@
     color: var(--color-muted);
     font-size: 13px;
     font-weight: 600;
+  }
+
+  /* "Mostrando…" and, below it, one line only: previous, position, next */
+  .list-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 8px;
+  }
+
+  .list-footer > span {
+    text-align: center;
+  }
+
+  .pagination {
+    flex-wrap: nowrap;
+  }
+
+  .pg:not(.pg-step),
+  .pg-gap {
+    display: none;
+  }
+
+  .pg-step {
+    flex: none;
+    gap: 2px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .pg-position {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+/* The smallest phones: the longest texts ("Página 1.002 de 1.002") still fit in one line */
+@media (max-width: 359.98px) {
+  .list-footer {
+    padding: 12px 4px;
+  }
+
+  .list-footer > span {
+    font-size: 13px;
+  }
+
+  .pagination {
+    gap: 2px;
+  }
+
+  .pg-step {
+    padding: 0 2px;
+    font-size: 13px;
+  }
+
+  .pg-step .icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pg-position {
+    font-size: 12px;
   }
 }

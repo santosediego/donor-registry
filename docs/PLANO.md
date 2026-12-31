@@ -801,6 +801,7 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 - `/` fica dentro de uma rota-layout (`pages/SignedInRoute` e `features/session/SignedInLayout`): barra com a marca e "Sair", e a tela da rota. A tela provisória e o `UnderConstruction` saíram.
 - O front envia `GET /api/donors` com `page` e `size=10` sempre, `search` só com termo, e nunca `sort`.
+- Nos cartões a paginação não tem números: "Mostrando…" e, embaixo, uma linha com "Anterior", "Página N de T" e "Próxima". Abaixo de 360 px os espaços e a fonte diminuem, para caber "Página 1.002 de 1.002".
 - Um `401` da lista esvazia a tela e leva ao `/login` com "Sua sessão expirou. Entre de novo.", guardado em memória. Um `401` que chega durante o "Sair" não gera o aviso, a não ser que a saída falhe.
 - Página além do fim (doadores removidos): o front pede a última, uma vez só.
 - Num erro, as linhas, a contagem e a paginação saem, para nada parecer atualizado.
@@ -826,7 +827,8 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - App pausado: erro aos 10 s, e "Tentar de novo" funcionou depois de retomar. `500` e corpo ilegível (simulados no navegador): mensagem de erro.
 - Cookie de sessão apagado: login com o aviso; depois do "Sair" e do "voltar", nenhum nome no documento.
 - O termo (um CPF fictício) e os nomes não apareceram em armazenamento, cookies visíveis, endereço, título, histórico nem console; nenhuma ocorrência dos termos procurados nos logs do proxy e do app.
-- 1280, 720, 719, 375 e 320 px sem rolagem horizontal; botões e campo com 44 px ou mais. A 320 px "Próxima" passa para uma segunda linha.
+- 1280, 720, 719, 375 e 320 px sem rolagem horizontal; botões e campo com 44 px ou mais.
+- Com 10.016 doadores, na primeira página, na 4 e na última, a 320, 359, 360 e 375 px: a paginação fica em uma linha, nada cortado.
 - Nenhum erro de página nem violação de CSP (o Chrome anota os `401` e o `500` como falha de rede).
 
 **Impressão.** Não é tratada: imprimir a lista sai como na tela, sem o botão "Sair", **com os dados dos doadores**.
