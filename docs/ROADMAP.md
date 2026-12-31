@@ -112,6 +112,13 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
 
 - Front-end completo, com todas as funcionalidades atuais.
 - Telas que ainda não têm parte: 7 (cadastro), 8 (seleção), 9 (relatório) e 10 (configurações).
+- **Ainda do protótipo da tela 6, sem parte**, cada item na parte da sua tela: os botões "Exportar CSV", "Importar CSV", "Gerar lista" e "Cadastrar", as ações da linha (visualizar, editar, excluir) e o link "Configurações" na barra.
+
+## Pendências conhecidas
+
+- O `error_log` do nginx grava a linha do pedido com o termo da busca quando o app está fora do ar.
+- Uma lista parada continua visível depois de a sessão expirar, até a próxima ação (candidato futuro: bloqueio por inatividade no front).
+- O backend responde `500` para `page=2147483647&size=100` (o front nunca envia; fica para uma parte de Java).
 - Teste no Windows.
 - Teste na VPS com HTTPS (certificado de verdade).
 

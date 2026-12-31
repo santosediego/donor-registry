@@ -96,6 +96,8 @@ A página abre em `http://localhost:5173`. O servidor de desenvolvimento repassa
 
 **Ver a tela do código de configuração.** Com o app sem administrador, `http://localhost:5173` leva a `/setup`. O código aparece no quadro do log, no terminal do `./mvnw` (e também em `backend/data/setup-code.txt`). Depois que o administrador existe, a tela não aparece mais: a página leva ao login.
 
+**Ver a lista de doadores.** Entre com o usuário criado. A lista precisa de doadores: os modos demonstração e desenvolvimento já trazem doadores de exemplo (fictícios). Numa instalação vazia (Docker), crie-os pela API, como no ["Exemplo de uso"](#exemplo-de-uso), ou importe um CSV pela [coleção do Postman](postman/README.md). Use só dados fictícios.
+
 A Content-Security-Policy e o cache são do nginx: no `npm run dev` eles não valem. Para conferi-los, use o Docker.
 
 ## Cookie de sessão e proxy
