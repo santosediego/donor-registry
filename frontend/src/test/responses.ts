@@ -1,6 +1,7 @@
 // Answers captured with the isolated test stack (status, Retry-After and body; never a request).
 // One value is not the real one: the recovery code and the id of "adminCreated" were replaced by an
-// obviously artificial code, in the right format, and by 1.
+// obviously artificial code, in the right format, and by 1. The same in "recoveryOk" (the 200 of the
+// recovery): its code is WXYZ-ABCD-EFGH-JKMN. No Set-Cookie value was kept.
 import responses from './responses.json'
 
 export type Captured = keyof typeof responses

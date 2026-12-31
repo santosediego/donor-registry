@@ -1,14 +1,14 @@
 import { useRef, useState, type SubmitEvent } from 'react'
+import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../../api/accountRules'
 import { createAdministrator, type CreateResult, type FieldErrors } from '../../api/createAdministrator'
 import { Button } from '../../components/Button'
+import { LockNotice } from '../../components/LockNotice'
 import { Notice } from '../../components/Notice'
 import { PasswordField } from '../../components/PasswordField'
+import { SERVER_PROBLEMS } from '../../components/serverProblems'
 import { TextField } from '../../components/TextField'
-import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from './accountRules'
-import { LockNotice } from './LockNotice'
-import { SERVER_PROBLEMS } from './serverProblems'
+import { useLockout } from '../../components/useLockout'
 import type { Outcome } from './SetupCodeContext'
-import { useLockout } from './useLockout'
 
 export type NewAccountFormProps = {
   setupCode: string

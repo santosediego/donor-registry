@@ -1,6 +1,6 @@
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
-import { StepTitle } from './StepTitle'
+import { StepTitle } from '../../components/StepTitle'
 
 /** The cases where the recovery code will not be shown: never said as a plain failure. */
 export function LostOutcome({ created }: { created: boolean }) {

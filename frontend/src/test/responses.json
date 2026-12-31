@@ -70,5 +70,62 @@
   "adminClosed": {
     "status": 404,
     "body": "{\"timestamp\":\"2026-12-30T10:09:27.918817008Z\",\"status\":404,\"error\":\"Recurso não encontrado\",\"message\":\"Recurso não encontrado.\",\"path\":\"/setup/admin\"}"
+  },
+  "sessionNone": {
+    "status": 401,
+    "body": "{\"timestamp\":\"2026-12-30T21:29:15.210185935Z\",\"status\":401,\"error\":\"Não autorizado\",\"message\":\"Autenticação necessária.\",\"path\":\"/settings\"}"
+  },
+  "loginOk": {
+    "status": 204,
+    "body": ""
+  },
+  "sessionActive": {
+    "status": 200,
+    "body": "{\"name\":null,\"phone\":null,\"email\":null,\"updatedAt\":null,\"hasLogo\":false}"
+  },
+  "logoutOk": {
+    "status": 204,
+    "body": ""
+  },
+  "loginWrong": {
+    "status": 401,
+    "body": "{\"timestamp\":\"2026-12-30T21:29:20.249551394Z\",\"status\":401,\"error\":\"Não autorizado\",\"message\":\"Usuário ou senha incorretos.\",\"path\":\"/auth/login\"}"
+  },
+  "loginBlocked": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-30T21:29:29.292248313Z\",\"status\":429,\"error\":\"Muitas tentativas\",\"message\":\"Muitas tentativas incorretas. Tente de novo em 1 minuto.\",\"path\":\"/auth/login\"}",
+    "retryAfter": "60"
+  },
+  "recoveryWrong": {
+    "status": 403,
+    "body": "{\"timestamp\":\"2026-12-30T21:29:33.870428577Z\",\"status\":403,\"error\":\"Código incorreto\",\"message\":\"Código de recuperação inválido.\",\"path\":\"/auth/recovery\"}"
+  },
+  "recoveryRules": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2026-12-30T21:29:36.142551333Z\",\"status\":400,\"error\":\"Dados inválidos\",\"message\":\"Há campos com valores inválidos.\",\"path\":\"/auth/recovery\",\"errors\":[{\"fieldName\":\"newPassword\",\"message\":\"A senha deve ter pelo menos 15 caracteres.\"}]}"
+  },
+  "recoveryBlocked": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-30T21:29:47.454829979Z\",\"status\":429,\"error\":\"Muitas tentativas\",\"message\":\"Muitas tentativas incorretas. Tente de novo em 1 minuto.\",\"path\":\"/auth/recovery\"}",
+    "retryAfter": "60"
+  },
+  "loginProxyLimit": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-30T21:30:12+00:00\",\"status\":429,\"error\":\"Muitas requisições\",\"message\":\"Muitas requisições deste endereço. Aguarde alguns segundos e tente de novo.\",\"path\":\"/auth/login\"}",
+    "retryAfter": "2"
+  },
+  "recoveryProxyLimit": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2026-12-30T21:30:12+00:00\",\"status\":429,\"error\":\"Muitas requisições\",\"message\":\"Muitas requisições deste endereço. Aguarde alguns segundos e tente de novo.\",\"path\":\"/auth/recovery\"}",
+    "retryAfter": "2"
+  },
+  "recoveryOk": {
+    "status": 200,
+    "body": "{\"recoveryCode\":\"WXYZ-ABCD-EFGH-JKMN\"}"
+  },
+  "serverBusy": {
+    "status": 503,
+    "body": "{\"timestamp\":\"2026-12-30T21:32:42.822177208Z\",\"status\":503,\"error\":\"Servidor ocupado\",\"message\":\"O servidor está ocupado verificando senhas. Tente de novo em alguns segundos.\",\"path\":\"/auth/login\"}",
+    "retryAfter": "3"
   }
 }

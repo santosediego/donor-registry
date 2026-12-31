@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Card } from '../../components/Card'
+import { RecoveryCodeStep } from '../../components/RecoveryCodeStep'
+import { StatusPending } from '../../components/StatusPending'
+import { StepTitle } from '../../components/StepTitle'
 import { AccountStep } from './AccountStep'
 import { LostOutcome } from './LostOutcome'
-import { RecoveryCodeStep } from './RecoveryCodeStep'
 import { useSetupCode } from './SetupCodeContext'
 import { SetupCodeForm } from './SetupCodeForm'
 import { SetupHelp } from './SetupHelp'
-import { StatusPending } from './StatusPending'
-import { StepTitle } from './StepTitle'
 import { useSetupStatus } from './useSetupStatus'
 
 export function SetupPage() {
@@ -24,7 +24,19 @@ export function SetupPage() {
     return <Navigate to="/" replace />
   }
   if (outcome?.kind === 'code') {
-    return <RecoveryCodeStep code={outcome.recoveryCode} onContinue={() => setOutcome({ kind: 'done' })} />
+    return (
+      <RecoveryCodeStep
+        code={outcome.recoveryCode}
+        title="Guarde seu código de recuperação"
+        lead={
+          <>
+            Se esquecer a senha, este código permite criar uma nova. <strong>Ele aparece só desta vez</strong> e não
+            fica salvo em lugar nenhum do programa.
+          </>
+        }
+        onContinue={() => setOutcome({ kind: 'done' })}
+      />
+    )
   }
   if (outcome) {
     return <LostOutcome created={outcome.kind === 'createdUnreadable'} />

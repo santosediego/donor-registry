@@ -1,12 +1,18 @@
-import { useEffect, useState } from 'react'
-import { Button } from '../../components/Button'
-import { Card } from '../../components/Card'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Button } from './Button'
+import { Card } from './Card'
 import { StepTitle } from './StepTitle'
 
-type Props = { code: string; onContinue: () => void }
+type Props = {
+  code: string
+  title: string
+  /** What this code is for, under the title */
+  lead: ReactNode
+  onContinue: () => void
+}
 
 /** The only time the recovery code is on a screen. The print style of app.css keeps the text and drops the controls. */
-export function RecoveryCodeStep({ code, onContinue }: Props) {
+export function RecoveryCodeStep({ code, title, lead, onContinue }: Props) {
   const [saved, setSaved] = useState(false)
   const [copy, setCopy] = useState<'copied' | 'failed'>()
 
@@ -43,11 +49,8 @@ export function RecoveryCodeStep({ code, onContinue }: Props) {
         </svg>
         <span>Passo final</span>
       </p>
-      <StepTitle className="title">Guarde seu código de recuperação</StepTitle>
-      <p className="lead">
-        Se esquecer a senha, este código permite criar uma nova. <strong>Ele aparece só desta vez</strong> e não fica
-        salvo em lugar nenhum do programa.
-      </p>
+      <StepTitle className="title">{title}</StepTitle>
+      <p className="lead">{lead}</p>
       <div className="code-box" role="group" aria-label="Código de recuperação">
         <span>Seu código</span>
         <p className="recovery-code" translate="no" spellCheck={false}>

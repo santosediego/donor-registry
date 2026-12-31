@@ -1,4 +1,4 @@
-import { Card } from '../../components/Card'
+import { Card } from './Card'
 import { SERVER_PROBLEMS } from './serverProblems'
 
 /** What a page shows while it does not know the status of the installation. */

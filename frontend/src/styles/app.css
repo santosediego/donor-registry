@@ -80,6 +80,11 @@ a {
   color: var(--color-muted);
 }
 
+.narrow {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
 h1 {
   margin: 0;
   font: 700 24px/1.2 var(--font-title);
@@ -197,6 +202,43 @@ form {
 
 .notice .icon {
   margin-top: 1px;
+}
+
+.notice.success {
+  border-color: #b9dfc8;
+  background: #e7f4ec;
+  color: #1b6b43;
+}
+
+.card-link {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+/* The last thing of a card: not the muted paragraph with a margin of its own */
+.card > .card-link:last-child {
+  margin-bottom: 0;
+  color: inherit;
+}
+
+.card-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+/* The box below the card of the recovery */
+.aside {
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text-soft);
+  font-size: 13.5px;
 }
 
 .button {
@@ -356,6 +398,14 @@ h1:focus {
   padding-bottom: 28px;
 }
 
+.narrow .card {
+  padding-bottom: 28px;
+}
+
+.card > .error + .button {
+  margin-top: 12px;
+}
+
 /* A card that ends in a button of its own, outside a form */
 .card > .button:last-child {
   margin-bottom: 24px;
@@ -379,6 +429,12 @@ form .label {
 
 form .label:first-child {
   margin-top: 0;
+}
+
+/* The 19 characters of a recovery code fit also on a narrow screen */
+.field.recovery-input {
+  font-size: clamp(13px, 4.2vw, 16px);
+  letter-spacing: 0.04em;
 }
 
 /* Username and password: the large spaced letters are for the codes */

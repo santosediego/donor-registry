@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { minutesLeft, secondsUntil } from './lockout'
 
-/** The wait after too many wrong codes, counted down on the screen. */
+/** The wait after too many wrong attempts, counted down on the screen. */
 export function useLockout() {
   const [secondsLeft, setSecondsLeft] = useState(0)
   const [lockEnd, setLockEnd] = useState<number>()
