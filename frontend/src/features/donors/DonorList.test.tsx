@@ -113,10 +113,10 @@ describe('the list', () => {
     const first = within(rows()[0]).getAllByRole('cell')
     expect(first.map((cell) => cell.textContent)).toEqual([
       'AA' + 'Ana Almeida Duarte' + '(34) 90000-0000',
-      '700.000.000-78',
-      'MG-10.000.000',
-      'O+',
-      'Uberlândia',
+      'CPF' + '700.000.000-78',
+      'RG' + 'MG-10.000.000',
+      'Grupo' + 'O+',
+      'Cidade' + 'Uberlândia',
     ])
     expect(rows()[1].textContent).toContain('—')
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
@@ -129,11 +129,26 @@ describe('the list', () => {
     expect(sent.map((request) => request.url)).toEqual(['/api/donors?page=0&size=10'])
   })
 
-  it('keeps the initials out of what a screen reader says', async () => {
+  // One structure for the table and the cards: nothing is said twice
+  it('is one table with its roles written out, and labels that a screen reader skips', async () => {
     open()
 
     await shown('Ana Almeida Duarte')
-    expect(document.querySelector('.initials')!.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.getAllByRole('table')).toHaveLength(1)
+    expect(screen.getAllByText('Ana Almeida Duarte')).toHaveLength(1)
+    expect([...document.querySelectorAll('table, thead, tbody, tr, th, td')].every((it) => it.hasAttribute('role'))).toBe(true)
+    const extras = [...document.querySelectorAll('.cell-label, .initials')]
+    expect(extras).toHaveLength(50)
+    expect(extras.every((extra) => extra.getAttribute('aria-hidden') === 'true')).toBe(true)
+  })
+
+  it('names the two blood types whose code says nothing', async () => {
+    donors = () => pageOf([row(1, { bloodType: 'FO-' }), row(2, { bloodType: 'SD' })])
+
+    open()
+
+    expect(await screen.findByText('Falso O-')).toBeTruthy()
+    expect(screen.getByText('Sangue dourado')).toBeTruthy()
   })
 
   it('shows a name with HTML as the text it is', async () => {

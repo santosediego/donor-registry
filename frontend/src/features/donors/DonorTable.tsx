@@ -1,24 +1,39 @@
 import type { Donor } from '../../api/donors'
 import { formatBloodType, formatCpf, formatPhone, initials, orDash } from './format'
 
-/** Every value comes from the server and is shown as text, never as HTML. */
+const COLUMNS = ['Nome', 'CPF', 'RG', 'Grupo', 'Cidade']
+
+/** The column name inside a card. Hidden from screen readers, which already have the column header. */
+function Label({ children }: { children: string }) {
+  return (
+    <span className="cell-label" aria-hidden="true">
+      {children}
+    </span>
+  )
+}
+
+/**
+ * One structure for both widths: on a narrow screen donor-cards.css turns each row into a card. The roles
+ * are written out because a browser drops them from a table whose "display" changes.
+ * Every value comes from the server and is shown as text, never as HTML.
+ */
 export function DonorTable({ donors }: { donors: Donor[] }) {
   return (
-    <table className="donors">
+    <table className="donors" role="table">
       <caption className="visually-hidden">Lista de doadores</caption>
-      <thead>
-        <tr>
-          <th scope="col">Nome</th>
-          <th scope="col">CPF</th>
-          <th scope="col">RG</th>
-          <th scope="col">Grupo</th>
-          <th scope="col">Cidade</th>
+      <thead role="rowgroup">
+        <tr role="row">
+          {COLUMNS.map((column) => (
+            <th key={column} role="columnheader" scope="col">
+              {column}
+            </th>
+          ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {donors.map((donor) => (
-          <tr key={donor.id}>
-            <td>
+          <tr key={donor.id} role="row">
+            <td role="cell">
               <div className="donor">
                 <span className="initials" aria-hidden="true">
                   {initials(donor.name)}
@@ -29,12 +44,22 @@ export function DonorTable({ donors }: { donors: Donor[] }) {
                 </div>
               </div>
             </td>
-            <td className="mono">{formatCpf(donor.cpf)}</td>
-            <td className="mono">{orDash(donor.rg)}</td>
-            <td>
+            <td role="cell">
+              <Label>CPF</Label>
+              <span className="mono cpf">{formatCpf(donor.cpf)}</span>
+            </td>
+            <td role="cell">
+              <Label>RG</Label>
+              <span className="mono">{orDash(donor.rg)}</span>
+            </td>
+            <td role="cell">
+              <Label>Grupo</Label>
               <span className="blood">{formatBloodType(donor.bloodType)}</span>
             </td>
-            <td>{orDash(donor.city)}</td>
+            <td role="cell">
+              <Label>Cidade</Label>
+              <span>{orDash(donor.city)}</span>
+            </td>
           </tr>
         ))}
       </tbody>

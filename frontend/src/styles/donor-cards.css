@@ -1,0 +1,71 @@
+/*
+ * The donor list on a narrow screen: each row is a card. Everything about the cards is in this file, so
+ * that another drawing only changes it.
+ */
+.cell-label {
+  display: none;
+}
+
+@media (max-width: 719.98px) {
+  .donors,
+  .donors tbody,
+  .donors tr,
+  .donors td {
+    display: block;
+  }
+
+  /* Not "display: none": a screen reader still names each column */
+  .donors thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .donors tr {
+    padding: 14px 16px;
+  }
+
+  .donors tbody tr + tr {
+    border-top: 8px solid var(--color-background);
+  }
+
+  .donors td,
+  .donors td:first-child,
+  .donors td:last-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    width: auto;
+    height: auto;
+    padding: 4px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .donors td:first-child {
+    display: block;
+    margin-bottom: 8px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--color-disabled-field);
+    text-align: left;
+  }
+
+  .donors td > :last-child {
+    min-width: 0;
+  }
+
+  .initials {
+    display: none;
+  }
+
+  .cell-label {
+    display: block;
+    flex: none;
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+}

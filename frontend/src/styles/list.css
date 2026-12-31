@@ -293,7 +293,7 @@ main.app {
 }
 
 /* Short and of a fixed size: never broken in two */
-.donors .mono:nth-child(2) {
+.donors .cpf {
   white-space: nowrap;
 }
 
@@ -328,5 +328,13 @@ main.app {
 
   .list-title {
     font-size: 28px;
+  }
+
+  .list-footer {
+    padding: 12px;
+  }
+
+  .pg {
+    padding: 0 8px;
   }
 }
