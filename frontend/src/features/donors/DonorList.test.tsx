@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -175,5 +175,133 @@ describe('the list', () => {
     expect(sent).toHaveLength(2)
     expect(sent[1].url).toBe(sent[0].url)
     expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Lista de doadores' }))
+  })
+})
+
+const EXPIRED = 'Sua sessão expirou. Entre de novo.'
+const DONOR = 'Ana Almeida Duarte'
+const leaveButton = () => screen.getByRole('button', { name: 'Sair' })
+const back = () => userEvent.click(screen.getByRole('button', { name: 'voltar do navegador' }))
+
+/** As the real server: after this answer there is no session. */
+function expire() {
+  session = 'sessionNone'
+  return capturedResponse('donorsSessionNone')
+}
+
+describe('an expired session', () => {
+  it('empties the list and takes the person to the login, with a warning', async () => {
+    let first = true
+    donors = () => {
+      if (first) {
+        first = false
+        return new Response(null, { status: 502 })
+      }
+      return expire()
+    }
+    open()
+    await screen.findByText(failure)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    const warning = await screen.findByRole('alert')
+    expect(warning.textContent).toBe(EXPIRED)
+    expect(warning.className).toBe('notice')
+    expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy()
+    expect(document.querySelector('.donors')).toBeNull()
+  })
+
+  it('does not come back with "back"', async () => {
+    donors = expire
+    open()
+    await screen.findByText(EXPIRED)
+
+    await back()
+
+    expect(screen.queryByRole('heading', { name: 'Doadores' })).toBeNull()
+  })
+
+  it('drops the warning on a reload', async () => {
+    donors = expire
+    open()
+    await screen.findByText(EXPIRED)
+
+    cleanup()
+    open()
+
+    await screen.findByRole('heading', { name: 'Entrar' })
+    expect(screen.queryByText(EXPIRED)).toBeNull()
+  })
+
+  it('drops the warning once the person is in again', async () => {
+    donors = expire
+    open()
+    await screen.findByText(EXPIRED)
+    donors = () => capturedResponse('donorsPage')
+    session = 'sessionActive'
+    vi.stubGlobal('fetch', withLogin(globalThis.fetch))
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('Usuário'), 'maria.teste')
+    await user.type(screen.getByLabelText('Senha'), 'uma senha só de teste')
+
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    await shown(DONOR)
+    session = 'sessionNone'
+    await user.click(leaveButton())
+    await screen.findByRole('heading', { name: 'Entrar' })
+    expect(screen.queryByText(EXPIRED)).toBeNull()
+  })
+})
+
+function withLogin(fake: typeof fetch): typeof fetch {
+  return async (url, init) => {
+    if (url === '/api/auth/login') {
+      return capturedResponse('loginOk')
+    }
+    if (url === '/api/auth/logout') {
+      return capturedResponse('logoutOk')
+    }
+    return fake(url, init)
+  }
+}
+
+describe('leaving', () => {
+  it('leaves no donor on the screen, not even with "back"', async () => {
+    vi.stubGlobal('fetch', withLogin(globalThis.fetch))
+    open()
+    await shown(DONOR)
+    session = 'sessionNone'
+
+    await userEvent.click(leaveButton())
+    await screen.findByRole('heading', { name: 'Entrar' })
+    expect(document.body.textContent).not.toContain(DONOR)
+    await back()
+
+    await screen.findByRole('heading', { name: 'Entrar' })
+    expect(document.body.textContent).not.toContain(DONOR)
+    expect(screen.queryByText(EXPIRED)).toBeNull()
+  })
+
+  it.each([
+    [204, false],
+    [502, true],
+  ])('with a list that expires while "Sair" is answered %i, warns of it: %s', async (status, warns) => {
+    let answerList: (response: Response) => void = () => {}
+    let answerLogout: (response: Response) => void = () => {}
+    donors = () => new Promise((resolve) => (answerList = resolve))
+    const fake = globalThis.fetch
+    vi.stubGlobal('fetch', (url: string) =>
+      url === '/api/auth/logout' ? new Promise((resolve) => (answerLogout = resolve)) : fake(url),
+    )
+    open()
+    await screen.findByText('Carregando doadores…')
+    await userEvent.click(leaveButton())
+
+    await act(async () => answerList(expire()))
+    await act(async () => answerLogout(new Response(null, { status })))
+
+    await screen.findByRole('heading', { name: 'Entrar' })
+    expect(screen.queryByText(EXPIRED) !== null).toBe(warns)
   })
 })

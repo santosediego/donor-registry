@@ -13,12 +13,15 @@ export type Pending = { screen: Screen } & (
   | { kind: 'unknown' }
 )
 
+/** Said once by the login screen, to who was sent there or came back from another screen. */
+export type LoginNotice = 'passwordReset' | 'sessionExpired'
+
 type PendingState = {
   pending: Pending | null
   setPending: (pending: Pending | null) => void
-  /** The password was just recovered: the login screen says so, until the person leaves it */
-  passwordReset: boolean
-  announcePasswordReset: () => void
+  /** Kept until the person leaves the login screen */
+  loginNotice: LoginNotice | null
+  announceOnLogin: (notice: LoginNotice) => void
 }
 
 const PendingContext = createContext<PendingState | null>(null)
@@ -30,21 +33,22 @@ const PendingContext = createContext<PendingState | null>(null)
  */
 export function PendingOutcomeProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null)
-  const [passwordReset, setPasswordReset] = useState(false)
+  const [loginNotice, setLoginNotice] = useState<LoginNotice | null>(null)
   const { pathname } = useLocation()
   const previous = useRef(pathname)
 
   // Gone once the person leaves the login screen, by entering or by any other way
   useEffect(() => {
     if (previous.current === '/login' && pathname !== '/login') {
-      setPasswordReset(false)
+      setLoginNotice(null)
     }
     previous.current = pathname
   }, [pathname])
 
-  const announcePasswordReset = () => setPasswordReset(true)
   return (
-    <PendingContext value={{ pending, setPending, passwordReset, announcePasswordReset }}>{children}</PendingContext>
+    <PendingContext value={{ pending, setPending, loginNotice, announceOnLogin: setLoginNotice }}>
+      {children}
+    </PendingContext>
   )
 }
 
