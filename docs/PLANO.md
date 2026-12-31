@@ -783,6 +783,58 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 **Não testado:** Firefox, Safari, Windows, macOS, celular, leitor de tela, certificado real, gerenciador de senhas e impressora de verdade.
 
+### Lista de doadores (Parte 26)
+
+**Problema.** Depois de entrar havia só uma tela provisória. Faltava a tela 6: ver, buscar e paginar os doadores, sem escrever nada, e tratar a sessão que expira no meio do uso.
+
+**Alternativas.**
+
+- **Busca automática, 300 ms depois da última tecla (escolhida), ou por Enter.** Com Enter a pessoa precisaria saber que há um passo a mais, e no celular a tecla muda de lugar. O atraso evita um pedido por letra.
+- **Termo em memória (escolhido) ou no endereço.** No endereço, a busca sobreviveria a um recarregamento, mas um CPF digitado iria para o histórico do navegador e para o `Referer`.
+- **Janela de números com reticências (escolhida) ou só Anterior e Próxima.** Com 100 páginas, só as setas não permitem pular. Quando as reticências esconderiam uma página só, aparece o número.
+- **Uma tabela reestilizada como cartões (escolhida) ou duas estruturas.** Duas exigiriam esconder uma do leitor de tela e manteriam dois desenhos em dia. O custo: os `role` têm de ser escritos à mão, porque o navegador os tira de uma tabela com `display` trocado. O CSS do cartão está todo em `frontend/src/styles/donor-cards.css`.
+- **Sessão expirada no layout de quem entrou (escolhido) ou em cada tela.** A tela só avisa (`useSessionExpired`, em `components/`); quem sabe sair é o layout, e as próximas telas o herdam. Nenhuma feature importa de outra.
+- **Descartar resposta velha com `AbortSignal` mais um contador (escolhido) ou só com `AbortSignal`.** O cancelamento poupa rede; o contador protege quando a resposta já estava a caminho.
+- **Combinar o sinal do chamador e o tempo limite à mão (escolhido) ou com `AbortSignal.any`,** que exige navegadores mais novos.
+
+**Como ficou.**
+
+- `/` fica dentro de uma rota-layout (`pages/SignedInRoute` e `features/session/SignedInLayout`): barra com a marca e "Sair", e a tela da rota. A tela provisória e o `UnderConstruction` saíram.
+- O front envia `GET /api/donors` com `page` e `size=10` sempre, `search` só com termo, e nunca `sort`.
+- Nos cartões a paginação não tem números: "Mostrando…" e, embaixo, uma linha com "Anterior", "Página N de T" e "Próxima". Abaixo de 360 px os espaços e a fonte diminuem, para caber "Página 1.002 de 1.002".
+- Um `401` da lista esvazia a tela e leva ao `/login` com "Sua sessão expirou. Entre de novo.", guardado em memória. Um `401` que chega durante o "Sair" não gera o aviso, a não ser que a saída falhe.
+- Página além do fim (doadores removidos): o front pede a última, uma vez só.
+- Num erro, as linhas, a contagem e a paginação saem, para nada parecer atualizado.
+- Numa busca nova as linhas antigas ficam esmaecidas e a contagem vira "Buscando…"; numa troca de página a contagem fica.
+- Tempo limite: 10 s (o padrão do front).
+
+**Protótipo × backend.**
+
+- O backend manda CPF e telefone só com dígitos; a máscara é do front, e o que não tem o tamanho esperado aparece como veio.
+- A cidade vem sem o estado (o protótipo tinha "/MG", retirado).
+- Além dos 8 grupos usuais há `FO-` e `SD`, mostrados como "Falso O-" e "Sangue dourado".
+- "Admin" saiu: não há rota que diga quem entrou.
+- A busca não olha telefone nem cidade. Não diferencia acento nem maiúscula; `%`, `_` e `\` são literais.
+- O backend não limita o termo, mas com 8.000 caracteres responde `400` e com 9.000, `414`, em HTML: o campo tem `maxLength` 120.
+- `size=0`, negativo ou não numérico vira 10, e `page` inválida vira 0, sem `400`.
+- O nome longo quebra linha (o protótipo cortava com reticências). CPF, RG e telefone nunca quebram.
+
+**Testes** (31/12/2026, stack isolado, dados fictícios, Chrome sem janela 159).
+
+- Com 1.000 doadores, pela porta do proxy, 20 repetições (mediana / máximo): lista 11 / 23 ms; última página 14 / 18; busca por nome 18 / 63; por CPF parcial 13 / 20; sem resultado 12 / 17. 10 em paralelo: máximo 75 ms.
+- Digitar "duarte" gerou um pedido. A resposta atrasada de propósito foi cancelada pela própria página.
+- Com 120 doadores: primeira, meio e última página; 20 removidos com a tela na página 11 e pedida a 12: o front pediu a 12 e depois a 10.
+- App pausado: erro aos 10 s, e "Tentar de novo" funcionou depois de retomar. `500` e corpo ilegível (simulados no navegador): mensagem de erro.
+- Cookie de sessão apagado: login com o aviso; depois do "Sair" e do "voltar", nenhum nome no documento.
+- O termo (um CPF fictício) e os nomes não apareceram em armazenamento, cookies visíveis, endereço, título, histórico nem console; nenhuma ocorrência dos termos procurados nos logs do proxy e do app.
+- A tabela vira cartões abaixo de 860 px. A 1280, 860, 859, 727, 720, 375 e 320 px: sem rolagem horizontal; botões e campo com 44 px ou mais.
+- Com 10.016 doadores, na primeira página, na 4 e na última, a 320, 359, 360 e 375 px: a paginação fica em uma linha, nada cortado.
+- Nenhum erro de página nem violação de CSP (o Chrome anota os `401` e o `500` como falha de rede).
+
+**Impressão.** Não é tratada: imprimir a lista sai como na tela, sem o botão "Sair", **com os dados dos doadores**.
+
+**Não testado:** Firefox, Safari, celular de verdade, toque e leitor de tela (a árvore de acessibilidade foi conferida só pelo Chrome).
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.

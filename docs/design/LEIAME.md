@@ -8,3 +8,4 @@ Cada `*.dc.html` é uma tela do protótipo (HTML + CSS prontos, com dados fictí
 - Nome do termo: "código de configuração" (do servidor, uso único na instalação). Não confundir com "código de recuperação" (do usuário, telas 3 e 5).
 - O código de recuperação tem o formato `XXXX-XXXX-XXXX-XXXX` (telas 3 e 5).
 - A tela 5 tem dois passos na mesma rota, desenhados no mesmo arquivo, um abaixo do outro: o formulário e o código novo, mostrado uma vez.
+- A tela 6 é o alvo completo. **A Parte 26 entrega:** a barra com a marca e o "Sair", o título com a contagem, a busca, a tabela (cartões no celular), a paginação e os estados desenhados abaixo da tela (carregando, sem doadores, sem resultado, erro e sessão expirada). **Ficam para a parte da tela de cada um:** o link "Configurações", o menu "Arquivos" ("Exportar CSV" e "Importar CSV"), "Gerar lista", "Cadastrar" e a coluna de ações (visualizar, editar, excluir).

@@ -13,30 +13,47 @@ export type ApiAnswer = {
   body: unknown
 }
 
-type Options = { method?: 'POST'; json?: unknown; timeoutMs?: number }
+type Options = {
+  method?: 'POST'
+  json?: unknown
+  timeoutMs?: number
+  /** Lets the caller give the request up; it then resolves to null, as with no answer */
+  signal?: AbortSignal
+}
 
 /**
  * Never rejects: null means that no answer arrived (network failure or time limit).
  * Every request of the front goes through here.
  */
 export async function callApi(path: string, options: Options = {}): Promise<ApiAnswer | null> {
-  const { method, json, timeoutMs = TIMEOUT_MS } = options
+  const { method, json, timeoutMs = TIMEOUT_MS, signal } = options
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (json !== undefined) {
     headers['Content-Type'] = 'application/json'
   }
-  let response: Response
+  // One signal for the time limit and for the caller, without AbortSignal.any (too recent for older phones)
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  const timer = setTimeout(abort, timeoutMs)
+  signal?.addEventListener('abort', abort)
+  if (signal?.aborted) {
+    abort()
+  }
   try {
-    response = await fetch(API_PREFIX + path, {
+    const response = await fetch(API_PREFIX + path, {
       method,
       headers,
       body: json === undefined ? undefined : JSON.stringify(json),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: controller.signal,
     })
+    // The time limit covers the body too
+    return { status: response.status, ok: response.ok, headers: response.headers, body: await readBody(response) }
   } catch {
     return null
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
   }
-  return { status: response.status, ok: response.ok, headers: response.headers, body: await readBody(response) }
 }
 
 async function readBody(response: Response): Promise<unknown> {

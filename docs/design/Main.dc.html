@@ -35,7 +35,7 @@ a{color:#B3243A}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B3243A;outline-offset:2px}
 </style>
 </helmet>
-<div style="min-height:1140px;background:#F4F5F7;font-family:'Instrument Sans',system-ui,sans-serif;color:#1A1D23;font-size:15px;line-height:1.45">
+<div style="min-height:2400px;background:#F4F5F7;font-family:'Instrument Sans',system-ui,sans-serif;color:#1A1D23;font-size:15px;line-height:1.45">
 
   <header style="background:#fff;border-bottom:1px solid #E2E5E9">
     <div style="max-width:1120px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px">
@@ -50,7 +50,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B324
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
           Configurações
         </a>
-        <span style="font-size:14px;color:#5A616C">Admin</span>
         <a href="Login.dc.html" class="btn btn-ghost" style="min-height:44px;padding:0 12px">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/></svg>
           Sair
@@ -64,7 +63,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B324
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
       <div>
         <h1 style="margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-size:34px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">Doadores</h1>
-        <p style="margin:6px 0 0;color:#5A616C;font-size:15px">16 doadores cadastrados</p>
+        <p style="margin:6px 0 0;color:#5A616C;font-size:15px">120 doadores cadastrados</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <div style="position:relative">
@@ -146,7 +145,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B324
       </div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 20px;border-top:1px solid #E2E5E9">
-        <span style="font-size:14px;color:#5A616C">Mostrando 1–10 de 16 doadores</span>
+        <span style="font-size:14px;color:#5A616C">Mostrando 1–10 de 120 doadores</span>
         <nav aria-label="Paginação" style="display:flex;align-items:center;gap:4px">
           <button type="button" class="pg" disabled>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
@@ -154,6 +153,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B324
           </button>
           <button type="button" class="pg on" aria-current="page" aria-label="Página 1">1</button>
           <button type="button" class="pg" aria-label="Página 2">2</button>
+          <span style="min-width:24px;text-align:center;color:#5A616C">…</span>
+          <button type="button" class="pg" aria-label="Página 12">12</button>
           <button type="button" class="pg">
             Próxima
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
@@ -163,23 +164,76 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B324
     </div>
 
   </main>
+
+  <section style="max-width:1120px;margin:0 auto;padding:0 24px 56px">
+    <h2 style="font-size:18px">No celular (abaixo de 860 px): um cartão por doador, sem as iniciais</h2>
+    <div style="max-width:343px">
+        <div style="padding:14px 16px;background:#fff;border:1px solid #E2E5E9;border-radius:14px;margin-bottom:8px">
+          <div style="font-size:15.5px;font-weight:500">Helena Duarte Campos</div>
+          <div style="font-size:13px;color:#5A616C;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid #EDEFF2">(34) 90000-0101</div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">CPF</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px">214.380.917-52</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">RG</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px">MG-18.442.906</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">Grupo</span><span>O+</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">Cidade</span><span>Uberlândia</span></div>
+        </div>
+        <div style="padding:14px 16px;background:#fff;border:1px solid #E2E5E9;border-radius:14px;margin-bottom:8px">
+          <div style="font-size:15.5px;font-weight:500">Rafael Menezes Lima</div>
+          <div style="font-size:13px;color:#5A616C;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid #EDEFF2">(34) 90000-0102</div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">CPF</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px">371.005.846-30</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">RG</span><span style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px">MG-12.907.351</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">Grupo</span><span>A+</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0"><span style="font-size:13px;font-weight:600;color:#5A616C">Cidade</span><span>Uberlândia</span></div>
+        </div>
+        <div style="background:#fff;border:1px solid #E2E5E9;border-radius:14px;padding:12px 8px;margin-top:8px">
+          <div style="font-size:14px;color:#5A616C;text-align:center;margin-bottom:8px">Mostrando 1–10 de 120 doadores</div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <button type="button" class="pg" aria-label="Página anterior" disabled style="padding:0 6px;white-space:nowrap">‹ Anterior</button>
+            <span style="flex:1;font-size:13px;color:#5A616C;text-align:center;white-space:nowrap">Página 1 de 12</span>
+            <button type="button" class="pg" aria-label="Próxima página" style="padding:0 6px;white-space:nowrap">Próxima ›</button>
+          </div>
+        </div>
+    </div>
+    <h2 style="font-size:18px;margin-top:32px">Estados da lista</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:16px">
+      <div style="flex:1 1 300px">
+        <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:#5A616C">Carregando</div>
+        <div style="background:#fff;border:1px solid #E2E5E9;border-radius:14px;padding:28px 20px;text-align:center">Carregando doadores…</div>
+      </div>
+      <div style="flex:1 1 300px">
+        <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:#5A616C">Sem doadores</div>
+        <div style="background:#fff;border:1px solid #E2E5E9;border-radius:14px;padding:28px 20px;text-align:center">Nenhum doador cadastrado.</div>
+      </div>
+      <div style="flex:1 1 300px">
+        <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:#5A616C">Busca sem resultado</div>
+        <div style="background:#fff;border:1px solid #E2E5E9;border-radius:14px;padding:28px 20px;text-align:center">Nenhum doador encontrado para “zzzz”.<div style="margin-top:6px;font-size:14px;color:#5A616C">Procure pelo nome, CPF ou RG.</div></div>
+      </div>
+      <div style="flex:1 1 300px">
+        <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:#5A616C">Erro</div>
+        <div style="background:#fff;border:1px solid #E2E5E9;border-radius:14px;padding:28px 20px;text-align:center">Não foi possível carregar os doadores.<div><button type="button" class="btn btn-secondary" style="margin-top:16px">Tentar de novo</button></div></div>
+      </div>
+      <div style="flex:1 1 300px">
+        <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:#5A616C">Sessão expirada (na tela de login)</div>
+        <div style="background:#fff;border:1px solid #E2E5E9;border-radius:14px;padding:28px 20px;text-align:center"><div style="padding:14px 16px;border:1px solid #EBC98A;border-radius:12px;background:#FFF6E3;color:#5E3F00;text-align:left">Sua sessão expirou. Entre de novo.</div></div>
+      </div>
+    </div>
+  </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1140}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2400}}'>
 class Component extends DCLogic {
   state = { menuOpen: false };
   renderVals() {
     const rows = [
-      { ini: 'HD', nome: 'Helena Duarte Campos', cel: '(34) 90000-0101', cpf: '214.380.917-52', rg: 'MG-18.442.906', gs: 'O+', cidade: 'Uberlândia/MG' },
-      { ini: 'RM', nome: 'Rafael Menezes Lima', cel: '(34) 90000-0102', cpf: '371.005.846-30', rg: 'MG-12.907.351', gs: 'A+', cidade: 'Uberlândia/MG' },
-      { ini: 'BN', nome: 'Beatriz Nogueira', cel: '(34) 90000-0103', cpf: '098.612.774-09', rg: 'MG-20.118.443', gs: 'B+', cidade: 'Araguari/MG' },
-      { ini: 'CV', nome: 'Caio Vasconcelos', cel: '(34) 90000-0104', cpf: '455.219.608-71', rg: 'MG-15.360.299', gs: 'O-', cidade: 'Uberlândia/MG' },
-      { ini: 'DR', nome: 'Daniela Prado Reis', cel: '(34) 90000-0105', cpf: '630.774.152-88', rg: 'MG-17.805.126', gs: 'AB+', cidade: 'Monte Carmelo/MG' },
-      { ini: 'ET', nome: 'Eduardo Tavares', cel: '(34) 90000-0106', cpf: '129.846.503-17', rg: 'MG-13.557.082', gs: 'A-', cidade: 'Uberlândia/MG' },
-      { ini: 'FS', nome: 'Fernanda Siqueira', cel: '(34) 90000-0107', cpf: '582.431.097-64', rg: 'MG-19.274.660', gs: 'O+', cidade: 'Patos de Minas/MG' },
-      { ini: 'GA', nome: 'Gustavo Amaral Ribeiro', cel: '(34) 90000-0108', cpf: '307.958.261-40', rg: 'MG-11.640.913', gs: 'B-', cidade: 'Uberlândia/MG' },
-      { ini: 'IF', nome: 'Isabela Fontes', cel: '(34) 90000-0109', cpf: '746.120.385-92', rg: 'MG-21.033.578', gs: 'A+', cidade: 'Uberaba/MG' },
-      { ini: 'JA', nome: 'João Pedro Albuquerque', cel: '(34) 90000-0110', cpf: '863.507.124-05', rg: 'MG-16.918.247', gs: 'O+', cidade: 'Uberlândia/MG' }
+      { ini: 'HD', nome: 'Helena Duarte Campos', cel: '(34) 90000-0101', cpf: '214.380.917-52', rg: 'MG-18.442.906', gs: 'O+', cidade: 'Uberlândia' },
+      { ini: 'RM', nome: 'Rafael Menezes Lima', cel: '(34) 90000-0102', cpf: '371.005.846-30', rg: 'MG-12.907.351', gs: 'A+', cidade: 'Uberlândia' },
+      { ini: 'BN', nome: 'Beatriz Nogueira', cel: '(34) 90000-0103', cpf: '098.612.774-09', rg: 'MG-20.118.443', gs: 'B+', cidade: 'Araguari' },
+      { ini: 'CV', nome: 'Caio Vasconcelos', cel: '(34) 90000-0104', cpf: '455.219.608-71', rg: 'MG-15.360.299', gs: 'O-', cidade: 'Uberlândia' },
+      { ini: 'DR', nome: 'Daniela Prado Reis', cel: '(34) 90000-0105', cpf: '630.774.152-88', rg: 'MG-17.805.126', gs: 'AB+', cidade: 'Monte Carmelo' },
+      { ini: 'ET', nome: 'Eduardo Tavares', cel: '(34) 90000-0106', cpf: '129.846.503-17', rg: 'MG-13.557.082', gs: 'A-', cidade: 'Uberlândia' },
+      { ini: 'FS', nome: 'Fernanda Siqueira', cel: '(34) 90000-0107', cpf: '582.431.097-64', rg: 'MG-19.274.660', gs: 'O+', cidade: 'Patos de Minas' },
+      { ini: 'GA', nome: 'Gustavo Amaral Ribeiro', cel: '(34) 90000-0108', cpf: '307.958.261-40', rg: 'MG-11.640.913', gs: 'B-', cidade: 'Uberlândia' },
+      { ini: 'IF', nome: 'Isabela Fontes', cel: '(34) 90000-0109', cpf: '746.120.385-92', rg: 'MG-21.033.578', gs: 'A+', cidade: 'Uberaba' },
+      { ini: 'JA', nome: 'João Pedro Albuquerque', cel: '(34) 90000-0110', cpf: '863.507.124-05', rg: 'MG-16.918.247', gs: 'O+', cidade: 'Uberlândia' }
     ];
     return {
       rows,

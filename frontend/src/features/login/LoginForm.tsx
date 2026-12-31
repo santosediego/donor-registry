@@ -42,7 +42,7 @@ export function LoginForm() {
   // False once the person left the screen: a late answer must not pull them back
   const onScreen = useRef(true)
   const navigate = useNavigate()
-  const { passwordReset } = usePendingOutcome()
+  const { loginNotice } = usePendingOutcome()
 
   useEffect(() => {
     onScreen.current = true
@@ -110,7 +110,8 @@ export function LoginForm() {
   return (
     <Card narrow>
       <StepTitle className="title">Entrar</StepTitle>
-      {passwordReset && <Notice success>Senha redefinida. Entre com a nova senha.</Notice>}
+      {loginNotice === 'passwordReset' && <Notice success>Senha redefinida. Entre com a nova senha.</Notice>}
+      {loginNotice === 'sessionExpired' && <Notice>Sua sessão expirou. Entre de novo.</Notice>}
       {locked && <LockNotice minutes={minutes} frees="o acesso" />}
       {notice && <Notice>{NOTICES[notice]}</Notice>}
       <form onSubmit={(event) => void submit(event)} noValidate>

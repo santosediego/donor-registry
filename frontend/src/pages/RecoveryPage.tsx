@@ -8,7 +8,7 @@ import { useSetupStatus } from '../features/setup/useSetupStatus'
 
 export function RecoveryPage() {
   const result = useSetupStatus()
-  const { pending, setPending, announcePasswordReset } = usePendingOutcome()
+  const { pending, setPending, announceOnLogin } = usePendingOutcome()
   const navigate = useNavigate()
 
   function leave() {
@@ -34,7 +34,7 @@ export function RecoveryPage() {
           </>
         }
         onContinue={() => {
-          announcePasswordReset()
+          announceOnLogin('passwordReset')
           leave()
         }}
       />

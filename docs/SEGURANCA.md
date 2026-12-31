@@ -10,6 +10,12 @@ O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não c
 
 **No login e na recuperação**, a senha, o código digitado e o código novo também ficam só em memória. A senha e o código digitado são descartados quando o servidor aceita o pedido (ou quando não há como saber se aceitou). O cookie de sessão é `HttpOnly`: o front nunca o lê, e para saber se há sessão consulta uma rota protegida.
 
+**Os dados dos doadores no navegador** existem só na memória, enquanto a lista está na tela: não vão para `localStorage`, `sessionStorage`, cookie, endereço, histórico, título nem console, e o texto da busca (que pode ser um CPF) também não. A lista some ao sair e quando o sistema percebe que a sessão expirou. Ficam três limites:
+
+- O front só percebe que a sessão expirou ao fazer um pedido: **uma lista parada continua visível** depois de a sessão expirar, até a próxima busca ou troca de página. Bloqueie a tela do computador ao se afastar.
+- Imprimir a lista põe os dados no papel.
+- A busca vai na URL do pedido (`?search=`). O log de acesso do proxy não a grava, mas, **com o app fora do ar, o `error_log` do nginx grava a linha do pedido com o termo**. Trate os logs como dado pessoal.
+
 ## Dependências do front-end
 
 O ataque mais comum a um projeto JavaScript é um pacote publicado com código malicioso, que roda sozinho na instalação. O `frontend/.npmrc` liga:

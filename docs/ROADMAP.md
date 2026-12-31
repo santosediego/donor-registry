@@ -100,8 +100,8 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
   - Pronto quando: `/` abre a página de prova com cabeçalhos de segurança; `/api/` funciona como antes; um arquivo que não existe em `/assets/` responde 404; a CI constrói o front e a imagem do proxy.
 - [x] **23. Primeiro acesso:** o código de configuração (telas 1, 1a e 1b), com roteador, testes da tela e o código mantido só em memória; para num passo "Em construção" (decisões em `docs/PLANO.md`, seção "Parte 23").
 - [x] **24. Criar administrador e código de recuperação:** telas 2 (só "começar do zero") e 3 na mesma `/setup`, com botão de mostrar senha, copiar e imprimir o código, e o módulo central da API em `src/api/` (decisões em `docs/PLANO.md`, seção "Parte 24").
-- [ ] **25. Login e recuperar senha:** telas 4 e 5 (decisões em `docs/PLANO.md`, seção "Parte 25").
-- [ ] **26. Lista de doadores (tela 6):** só leitura (listar, buscar, paginar, estados vazio e de erro), com sessão expirada tratada. A tela provisória e o botão "Sair" dela somem aqui.
+- [x] **25. Login e recuperar senha:** telas 4 e 5 (decisões em `docs/PLANO.md`, seção "Parte 25").
+- [ ] **26. Lista de doadores (tela 6):** só leitura: barra superior com a marca e o "Sair", contagem, busca automática, tabela (cartões no celular), paginação com janela, estados de carregando, vazio, sem resultado e erro, e sessão expirada tratada. A tela provisória e o botão "Sair" dela somem aqui (decisões em `docs/PLANO.md`, seção "Parte 26").
 - [ ] **27. Restaurar backup:** o lado "restaurar" da tela 2. Desfaz o que a Parte 24 deixou provisório: volta o subtítulo do protótipo ("Escolha como começar: um cadastro novo ou os dados de um backup."), acrescenta o cartão B (e as letras A e B nos dois), alarga para duas colunas e revê o alinhamento da marca (no protótipo ela fica à esquerda, sobre as duas colunas; hoje fica centralizada).
 - [ ] **28. Novo código de recuperação (backend):** rota para o administrador logado gerar outro código de recuperação (o anterior deixa de valer; pede a senha atual; exige CSRF; usa o limite de hashes em paralelo; o código novo sai uma única vez). A tela vem com a de Configurações.
   - Pronto quando: a rota tem testes (inclusive: sem login 401, sem CSRF 403, senha errada, o código antigo deixa de funcionar, o novo funciona em `/auth/recovery`), e a coleção do Postman e os documentos a descrevem.
@@ -112,6 +112,13 @@ Uma parte por vez. Marque `[x]` quando o PR da parte for aprovado e mergeado na 
 
 - Front-end completo, com todas as funcionalidades atuais.
 - Telas que ainda não têm parte: 7 (cadastro), 8 (seleção), 9 (relatório) e 10 (configurações).
+- **Ainda do protótipo da tela 6, sem parte**, cada item na parte da sua tela: os botões "Exportar CSV", "Importar CSV", "Gerar lista" e "Cadastrar", as ações da linha (visualizar, editar, excluir) e o link "Configurações" na barra.
+
+## Pendências conhecidas
+
+- O `error_log` do nginx grava a linha do pedido com o termo da busca quando o app está fora do ar.
+- Uma lista parada continua visível depois de a sessão expirar, até a próxima ação (candidato futuro: bloqueio por inatividade no front).
+- O backend responde `500` para `page=2147483647&size=100` (o front nunca envia; fica para uma parte de Java).
 - Teste no Windows.
 - Teste na VPS com HTTPS (certificado de verdade).
 

@@ -30,7 +30,9 @@ As rotas abaixo são as do sistema no Docker, atrás do proxy, que só atende a 
 - **Criar o usuário** (a conta do administrador): usuário, senha e repetição, com um botão para mostrar a senha. Senhas diferentes não são enviadas; as regras são as do servidor, e a mensagem dele aparece sob o campo. Se não der para saber se a conta foi criada, a tela diz isso, em vez de dizer que falhou.
 - **Código de recuperação:** mostrado uma única vez, para copiar ou imprimir. "Continuar" só libera depois de marcar que o código foi guardado, e o navegador avisa antes de fechar a aba sem isso.
 
-- **Entrar** (`/login`): usuário e senha, com o botão de mostrar senha. Erro de usuário e de senha têm a mesma mensagem; bloqueio, limite do proxy e servidor ocupado têm texto próprio. Depois de entrar há só uma tela provisória, com "Sair".
+- **Entrar** (`/login`): usuário e senha, com o botão de mostrar senha. Erro de usuário e de senha têm a mesma mensagem; bloqueio, limite do proxy e servidor ocupado têm texto próprio. Depois de entrar, a pessoa vê a lista de doadores.
 - **Recuperar a senha** (`/recuperar-senha`): código de recuperação e senha nova. O código novo aparece uma única vez, como no primeiro acesso, e depois a pessoa entra com a senha nova. Se não der para saber se a senha foi trocada, a tela diz isso.
 
-**Ainda não existe** (ver o ROADMAP): as demais telas (doadores, relatório, backup e configurações) e 2FA.
+- **Lista de doadores** (`/`): só leitura. Contagem, busca por nome, CPF ou RG enquanto se digita, tabela (um cartão por doador no celular), páginas de 10, e o botão "Sair" na barra. Se a sessão expirar, a próxima busca ou troca de página leva ao login, com um aviso.
+
+**Ainda não existe** (ver o ROADMAP): na lista, cadastrar, ver, editar, excluir, CSV e "Gerar lista"; as telas de relatório, restauração de backup e configurações; e 2FA.

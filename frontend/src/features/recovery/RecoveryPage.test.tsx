@@ -26,6 +26,7 @@ beforeEach(() => {
     '/api/settings': 'sessionNone',
     '/api/auth/login': 'loginOk',
     '/api/auth/recovery': 'recoveryOk',
+    '/api/donors?page=0&size=10': 'donorsPage',
   }
   sent = []
   hold = undefined
@@ -368,7 +369,7 @@ describe('the new recovery code', () => {
     routes['/api/settings'] = 'sessionActive'
 
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
-    await heading('Você entrou no sistema.')
+    await heading('Doadores')
     routes['/api/settings'] = 'sessionNone'
     await user.click(screen.getByText('ir ao login'))
 

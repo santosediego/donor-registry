@@ -13,13 +13,13 @@
 
 ## Sobre o projeto
 
-Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. Hoje é uma API REST; o front-end tem só a primeira tela (o código de configuração).
+Sistema de registro de doadores de sangue para dias de coleta, com cadastro, busca e consulta de doadores, CSV, dados para o relatório e backup criptografado. É uma API REST com um front-end em construção.
 
 É a **releitura, atualização e melhoria de um antigo projeto meu**, feito para uma ONG. O objetivo é aprender e praticar a **delegação do desenvolvimento a uma IA** (Claude e Claude Code): o código é gerado pelo Claude Code, e eu escrevo os cenários de teste, reviso cada PR e faço todos os merges. O trabalho é dividido em partes, com uma branch e um PR para cada, e os testes são provados quebrando o código de propósito.
 
 ## Status
 
-Em desenvolvimento: as **telas do front-end estão sendo feitas** (por enquanto, só a do código de configuração). A versão atual aparece no selo acima.
+Em desenvolvimento: as **telas do front-end estão sendo feitas** (primeiro acesso, login, recuperação de senha e a lista de doadores, só para leitura). A versão atual aparece no selo acima.
 
 - O estado de cada parte está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - As versões publicadas ficam em [Releases](https://github.com/santosediego/donor-registry/releases).
