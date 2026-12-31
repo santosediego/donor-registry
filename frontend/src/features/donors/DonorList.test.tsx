@@ -570,10 +570,19 @@ describe('the pages', () => {
 
     await click('Próxima')
 
-    // Two numbers and no options: at once, with no animation
-    expect(vi.mocked(window.scrollTo).mock.calls).toEqual([[0, 0]])
+    expect(vi.mocked(window.scrollTo).mock.calls).toEqual([[{ top: 0, left: 0, behavior: 'smooth' }]])
     expect(toList).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(listRegion())
+  })
+
+  it('scrolls with no animation for a person who asked for less motion', async () => {
+    const matchMedia = vi.fn((query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }))
+    vi.stubGlobal('matchMedia', matchMedia)
+    await openWith(() => 25)
+
+    await click('Próxima')
+
+    expect(vi.mocked(window.scrollTo).mock.calls).toEqual([[{ top: 0, left: 0, behavior: 'auto' }]])
   })
 
   it('shows a gap in a long list', async () => {

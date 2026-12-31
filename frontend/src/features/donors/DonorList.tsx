@@ -48,9 +48,11 @@ export function DonorList() {
 
   function changePage(next: number) {
     // The focus goes to the list, because the button pressed may leave the screen. The page goes to its start,
-    // at once, so that the title, the count and the search stay in sight above the list
+    // so that the title, the count and the search stay in sight above the list
     region.current?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
+    // No animation for a person who asked the system for less motion (jsdom has no matchMedia)
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, left: 0, behavior: still ? 'auto' : 'smooth' })
     goTo(next)
   }
 
