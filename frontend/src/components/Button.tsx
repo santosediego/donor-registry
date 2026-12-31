@@ -4,7 +4,7 @@ type Props = {
   children: ReactNode
   /** "button" does not submit the form around it */
   type?: 'submit' | 'button'
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'ghost'
   busy?: boolean
   disabled?: boolean
   onClick?: () => void
@@ -14,7 +14,7 @@ export function Button({ children, type = 'submit', variant = 'primary', busy = 
   return (
     <button
       type={type}
-      className={variant === 'secondary' ? 'button secondary' : 'button'}
+      className={variant === 'primary' ? 'button' : `button ${variant}`}
       disabled={disabled || busy}
       aria-busy={busy}
       onClick={onClick}

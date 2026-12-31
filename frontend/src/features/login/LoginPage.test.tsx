@@ -7,7 +7,7 @@ import { App } from '../../App'
 import { capturedResponse, type Captured } from '../../test/responses'
 
 const PASSWORD = 'uma senha só de teste'
-const SIGNED_IN = 'Você entrou no sistema.'
+const SIGNED_IN = 'Doadores'
 
 /** What the fake server answers on each route; undefined is a network failure. */
 let routes: Record<string, Captured | undefined>
@@ -19,6 +19,7 @@ beforeEach(() => {
     '/api/settings': 'sessionNone',
     '/api/auth/login': 'loginOk',
     '/api/auth/logout': 'logoutOk',
+    '/api/donors?page=0&size=10': 'donorsPage',
   }
   calls = []
   vi.stubGlobal('fetch', (url: string) => {
@@ -279,7 +280,7 @@ describe('login screen', () => {
   })
 })
 
-describe('signed in screen', () => {
+describe('signed in bar', () => {
   it('leaves with "Sair", and going back does not show it again', async () => {
     open('/')
     routes['/api/settings'] = 'sessionNone'

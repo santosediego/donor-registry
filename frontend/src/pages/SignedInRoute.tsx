@@ -2,10 +2,11 @@ import { Navigate } from 'react-router'
 import { usePendingOutcome } from '../components/PendingOutcome'
 import { StatusPending } from '../components/StatusPending'
 import { SessionGate } from '../features/session/SessionGate'
-import { SignedIn } from '../features/session/SignedIn'
+import { SignedInLayout } from '../features/session/SignedInLayout'
 import { useSetupStatus } from '../features/setup/useSetupStatus'
 
-export function HomePage() {
+/** What every screen behind the login asks first; then the layout with the screen inside. */
+export function SignedInRoute() {
   const result = useSetupStatus()
   const { pending } = usePendingOutcome()
 
@@ -19,5 +20,5 @@ export function HomePage() {
   if (result.status.setupRequired) {
     return <Navigate to="/setup" replace />
   }
-  return <SessionGate active={<SignedIn />} none={<Navigate to="/login" replace />} />
+  return <SessionGate active={<SignedInLayout />} none={<Navigate to="/login" replace />} />
 }

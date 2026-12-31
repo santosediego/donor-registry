@@ -1,0 +1,87 @@
+/* The screens behind the login: bar and donor list (docs/design/Main.dc.html) */
+.topbar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar-inner,
+.topbar-error {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar .mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+.topbar .brand {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.topbar-error {
+  padding-top: 8px;
+}
+
+.button.ghost {
+  width: auto;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.button.ghost:hover {
+  background: var(--color-disabled-field);
+  color: var(--color-text);
+}
+
+main.app {
+  max-width: 1120px;
+  padding: 32px 24px 56px;
+}
+
+.list-title {
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 420px) {
+  .topbar-inner,
+  .topbar-error {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .topbar .brand {
+    font-size: 16px;
+  }
+
+  main.app {
+    padding: 24px 12px 40px;
+  }
+
+  .list-title {
+    font-size: 28px;
+  }
+}

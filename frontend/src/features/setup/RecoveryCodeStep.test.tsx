@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../App'
-import { HomePage } from '../../pages/HomePage'
+import { SignedInRoute } from '../../pages/SignedInRoute'
 import { SetupCodeProvider, useSetupCode } from './SetupCodeContext'
 import { SetupPage } from './SetupPage'
 import { capturedResponse, type Captured } from '../../test/responses'
@@ -111,7 +111,7 @@ describe('recovery code step', () => {
         <SetupCodeProvider>
           <Held />
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<SignedInRoute />} />
             <Route path="/setup" element={<SetupPage />} />
           </Routes>
         </SetupCodeProvider>
