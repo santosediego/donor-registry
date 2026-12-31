@@ -817,7 +817,7 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 - A busca não olha telefone nem cidade. Não diferencia acento nem maiúscula; `%`, `_` e `\` são literais.
 - O backend não limita o termo, mas com 8.000 caracteres responde `400` e com 9.000, `414`, em HTML: o campo tem `maxLength` 120.
 - `size=0`, negativo ou não numérico vira 10, e `page` inválida vira 0, sem `400`.
-- O nome longo quebra linha (o protótipo cortava com reticências).
+- O nome longo quebra linha (o protótipo cortava com reticências). CPF, RG e telefone nunca quebram.
 
 **Testes** (31/12/2026, stack isolado, dados fictícios, Chrome sem janela 159).
 

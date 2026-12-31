@@ -50,7 +50,7 @@ export function DonorTable({ donors }: { donors: Donor[] }) {
             </td>
             <td role="cell">
               <Label>RG</Label>
-              <span className="mono">{orDash(donor.rg)}</span>
+              <span className="mono rg">{orDash(donor.rg)}</span>
             </td>
             <td role="cell">
               <Label>Grupo</Label>

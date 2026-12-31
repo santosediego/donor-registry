@@ -293,8 +293,10 @@ main.app {
   font-size: 13px;
 }
 
-/* Short and of a fixed size: never broken in two */
-.donors .cpf {
+/* Short (an RG has 20 characters at most): never broken in two */
+.donors .cpf,
+.donors .rg,
+.donors .donor-phone {
   white-space: nowrap;
 }
 
