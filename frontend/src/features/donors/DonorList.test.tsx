@@ -488,3 +488,149 @@ describe('the search', () => {
     expect(document.title).toBe(title)
   })
 })
+
+const pageButton = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name })
+const click = async (name: string) => {
+  fireEvent.click(pageButton(name))
+  await wait(0)
+}
+const footer = () => document.querySelector('.list-footer > span')!.textContent
+const current = () => document.querySelector('[aria-current="page"]')!.textContent
+const listRegion = () => screen.getByRole('region', { name: 'Lista de doadores' })
+
+/** A server with "total" donors, in pages of 10. */
+function server(total: () => number) {
+  return ({ page }: Sent) => {
+    const rows = Array.from({ length: Math.max(0, Math.min(10, total() - page * 10)) }, (_, i) => row(page * 10 + i + 1))
+    return pageOf(rows, total(), page)
+  }
+}
+
+async function openWith(total: () => number) {
+  donors = server(total)
+  open()
+  await shown('Pessoa Inventada 1')
+  vi.useFakeTimers()
+}
+
+describe('the pages', () => {
+  it('goes forward, back and to a number, and stops at both ends', async () => {
+    await openWith(() => 25)
+    expect(footer()).toBe('Mostrando 1–10 de 25 doadores')
+    expect([pageButton('Anterior').disabled, pageButton('Próxima').disabled]).toEqual([true, false])
+    expect(current()).toBe('1')
+
+    await click('Próxima')
+    expect(footer()).toBe('Mostrando 11–20 de 25 doadores')
+    await click('Página 3')
+    expect(footer()).toBe('Mostrando 21–25 de 25 doadores')
+    expect([pageButton('Anterior').disabled, pageButton('Próxima').disabled]).toEqual([false, true])
+    expect(current()).toBe('3')
+    await click('Anterior')
+
+    expect(sent.map((request) => request.page)).toEqual([0, 1, 2, 1])
+  })
+
+  it('takes the focus to the list and announces where it is', async () => {
+    await openWith(() => 25)
+
+    await click('Próxima')
+
+    expect(document.activeElement).toBe(listRegion())
+    const announcement = document.querySelector('.announcement')!
+    expect(announcement.getAttribute('aria-live')).toBe('polite')
+    expect(announcement.textContent).toBe(
+      '25 doadores cadastrados. Página 2 de 3. Mostrando 11–20 de 25 doadores.',
+    )
+  })
+
+  it('shows a gap in a long list', async () => {
+    await openWith(() => 1000)
+
+    await click('Página 2')
+    await click('Página 3')
+    await click('Página 4')
+    await click('Página 5')
+
+    const nav = screen.getByRole('navigation', { name: 'Paginação' })
+    expect(nav.textContent).toBe('Anterior1…456…100Próxima')
+    expect(count()).toBe('1.000 doadores cadastrados')
+  })
+
+  it('shows one donor in the singular, with both ends off', async () => {
+    donors = server(() => 1)
+    open()
+    await shown('Pessoa Inventada 1')
+
+    expect(footer()).toBe('Mostrando 1–1 de 1 doador')
+    expect([pageButton('Anterior').disabled, pageButton('Próxima').disabled]).toEqual([true, true])
+  })
+
+  it('goes back to the first page with a new term', async () => {
+    await openWith(() => 25)
+    await click('Próxima')
+
+    type('pessoa')
+    await wait()
+
+    expect(sent.at(-1)).toMatchObject({ search: 'pessoa', page: 0 })
+  })
+
+  it('asks for the last page when the one asked is past the end', async () => {
+    let total = 25
+    await openWith(() => total)
+    await click('Próxima')
+    total = 15
+
+    await click('Página 3')
+
+    expect(sent.map((request) => request.page)).toEqual([0, 1, 2, 1])
+    expect(footer()).toBe('Mostrando 11–15 de 15 doadores')
+  })
+
+  it('corrects only once, and then says it could not load', async () => {
+    await openWith(() => 25)
+    donors = ({ page }) => pageOf([], 15, page)
+
+    await click('Próxima')
+    await wait(1000)
+
+    expect(sent.map((request) => request.page)).toEqual([0, 1])
+    expect(screen.getByRole('alert').textContent).toBe(failure)
+  })
+
+  it('corrects only once also when the last page is past the end too', async () => {
+    await openWith(() => 25)
+    donors = ({ page }) => new Response(
+      JSON.stringify({ content: [], page: { size: 10, number: page, totalElements: 5, totalPages: 1 } }),
+    )
+
+    await click('Próxima')
+    await wait(1000)
+
+    expect(sent.map((request) => request.page)).toEqual([0, 1, 0])
+    expect(screen.getByRole('alert').textContent).toBe(failure)
+  })
+
+  it('keeps the count while another page loads, with the old rows', async () => {
+    await openWith(() => 25)
+    answeredByHand()
+
+    await click('Próxima')
+
+    expect(count()).toBe('25 doadores cadastrados')
+    expect(rows()).toHaveLength(10)
+  })
+
+  it('retries the same page', async () => {
+    await openWith(() => 25)
+    donors = () => capturedResponse('appDown')
+    await click('Próxima')
+    donors = server(() => 25)
+
+    await click('Tentar de novo')
+
+    expect(sent.map((request) => request.page)).toEqual([0, 1, 1])
+    expect(footer()).toBe('Mostrando 11–20 de 25 doadores')
+  })
+})

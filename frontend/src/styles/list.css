@@ -111,6 +111,74 @@ main.app {
   margin-top: 6px;
 }
 
+.list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.list-footer > span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font: 500 14.5px var(--font-body);
+  cursor: pointer;
+}
+
+.pg:hover {
+  background: var(--color-disabled-field);
+}
+
+.pg[aria-current='page'] {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.pg[aria-current='page']:hover {
+  background: var(--color-primary-hover);
+}
+
+.pg:disabled {
+  background: transparent;
+  color: var(--color-field-border);
+  cursor: default;
+}
+
+.pg:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.pg-gap {
+  min-width: 24px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
 /* The rows of the previous request, while the new one does not arrive */
 .stale .donors {
   opacity: 0.55;

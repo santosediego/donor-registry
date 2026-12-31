@@ -15,7 +15,8 @@ export const SEARCH_DEBOUNCE_MS = 300
 export function useDonors() {
   const [text, setText] = useState('')
   // A new object is a new request, also when it asks for the same
-  const [query, setQuery] = useState({ search: '', page: 0 })
+  // "corrected": this page was already asked in place of one past the end
+  const [query, setQuery] = useState({ search: '', page: 0, corrected: false })
   const [answer, setAnswer] = useState<{ query: typeof query; result: ListDonorsResult }>()
   // The trimmed term last typed
   const typed = useRef('')
@@ -44,6 +45,15 @@ export function useDonors() {
         leave()
         return
       }
+      // Donors were removed and the page asked is past the end: the last one that exists, only once
+      if (result.kind === 'page' && result.donors.length === 0 && result.totalElements > 0) {
+        if (!query.corrected && query.page >= result.totalPages) {
+          setQuery({ search: query.search, page: result.totalPages - 1, corrected: true })
+          return
+        }
+        setAnswer({ query, result: { kind: 'unexpected' } })
+        return
+      }
       setAnswer({ query, result })
     })
     return () => controller.abort()
@@ -63,7 +73,7 @@ export function useDonors() {
     running.current?.abort()
     timer.current = setTimeout(
       // A new term starts at the first page; back to the same term, the request given up is made again
-      () => setQuery((last) => ({ search, page: search === last.search ? last.page : 0 })),
+      () => setQuery((last) => ({ search, page: search === last.search ? last.page : 0, corrected: false })),
       SEARCH_DEBOUNCE_MS,
     )
   }
@@ -79,6 +89,8 @@ export function useDonors() {
     loading,
     /** Loading another term: the numbers on the screen are about the old one */
     searching: loading && answer !== undefined && answer.query.search !== query.search,
-    retry: () => setQuery({ ...query }),
+    /** Another page of the same term */
+    goTo: (page: number) => setQuery({ search: query.search, page, corrected: false }),
+    retry: () => setQuery({ ...query, corrected: false }),
   }
 }

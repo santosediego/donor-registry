@@ -1,6 +1,8 @@
 import { useRef } from 'react'
 import { Button } from '../../components/Button'
 import { DonorTable } from './DonorTable'
+import { Pagination } from './Pagination'
+import { shownRange } from './pagination'
 import { useDonors } from './useDonors'
 
 const number = (value: number) => value.toLocaleString('pt-BR')
@@ -19,7 +21,7 @@ function countText(total: number, search: string): string {
 }
 
 export function DonorList() {
-  const { text, type, result, search, loading, searching, retry } = useDonors()
+  const { text, type, result, search, loading, searching, goTo, retry } = useDonors()
   const region = useRef<HTMLElement>(null)
   // While asking again an old error is no longer news
   const failed = !loading && result !== undefined && result.kind !== 'page'
@@ -31,6 +33,24 @@ export function DonorList() {
     count = 'Buscando…'
   } else if (page && !waiting) {
     count = countText(page.totalElements, search)
+  }
+  let shown = ''
+  if (page && !waiting && page.totalElements > 0) {
+    const { from, to } = shownRange(page.page, page.size, page.donors.length)
+    const total = page.totalElements === 1 ? '1 doador' : `${number(page.totalElements)} doadores`
+    shown = `Mostrando ${number(from)}–${number(to)} de ${total}`
+  }
+  // What a screen reader hears: the count and, with more than one page, where it is
+  let announcement = count
+  if (page && shown && page.totalPages > 1) {
+    announcement = `${count}. Página ${page.page + 1} de ${page.totalPages}. ${shown}.`
+  }
+
+  function changePage(next: number) {
+    // To the top of the list, at once: the button pressed may leave the screen
+    region.current?.focus({ preventScroll: true })
+    region.current?.scrollIntoView?.({ block: 'start' })
+    goTo(next)
   }
 
   return (
@@ -59,7 +79,7 @@ export function DonorList() {
       </div>
       {/* Always on the page, so that a screen reader hears what changes in it */}
       <p className="visually-hidden announcement" aria-live="polite">
-        {loading || failed ? '' : count}
+        {loading || failed ? '' : announcement}
       </p>
       <section
         className={loading && !waiting ? 'list-card stale' : 'list-card'}
@@ -107,6 +127,10 @@ export function DonorList() {
               </p>
             )}
             <DonorTable donors={page.donors} />
+            <div className="list-footer">
+              <span>{shown}</span>
+              <Pagination page={page.page} totalPages={page.totalPages} onGo={changePage} />
+            </div>
           </>
         )}
       </section>
