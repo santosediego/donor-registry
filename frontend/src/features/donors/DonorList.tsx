@@ -47,9 +47,10 @@ export function DonorList() {
   }
 
   function changePage(next: number) {
-    // To the top of the list, at once: the button pressed may leave the screen
+    // The focus goes to the list, because the button pressed may leave the screen. The page goes to its start,
+    // at once, so that the title, the count and the search stay in sight above the list
     region.current?.focus({ preventScroll: true })
-    region.current?.scrollIntoView?.({ block: 'start' })
+    window.scrollTo(0, 0)
     goTo(next)
   }
 

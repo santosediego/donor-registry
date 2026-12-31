@@ -19,6 +19,8 @@ beforeEach(() => {
   donors = () => capturedResponse('donorsPage')
   sent = []
   session = 'sessionActive'
+  // jsdom does not scroll, and says so loudly
+  vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     const address = new URL(url, 'http://localhost')
     switch (address.pathname) {
@@ -559,6 +561,19 @@ describe('the pages', () => {
     expect(announcement.textContent).toBe(
       '25 doadores cadastrados. Página 2 de 3. Mostrando 11–20 de 25 doadores.',
     )
+  })
+
+  it('scrolls to the start of the page, not to the list, and leaves the focus on the list', async () => {
+    await openWith(() => 25)
+    const toList = vi.fn()
+    listRegion().scrollIntoView = toList
+
+    await click('Próxima')
+
+    // Two numbers and no options: at once, with no animation
+    expect(vi.mocked(window.scrollTo).mock.calls).toEqual([[0, 0]])
+    expect(toList).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(listRegion())
   })
 
   it('shows a gap in a long list', async () => {
