@@ -248,6 +248,13 @@ main.app {
   overflow-wrap: anywhere;
 }
 
+/* Only with a mouse (a touch would leave it stuck) and only on the table: not on the cards of a narrow screen */
+@media (hover: hover) and (min-width: 860px) {
+  .donors tbody tr:hover {
+    background: #fafafb;
+  }
+}
+
 .donors th:first-child,
 .donors td:first-child {
   width: 36%;
