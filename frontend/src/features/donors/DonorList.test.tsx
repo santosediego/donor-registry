@@ -584,6 +584,15 @@ describe('the pages', () => {
     expect(within(nav).getByText('Página 2 de 3')).toBeTruthy()
   })
 
+  it('writes a position past a thousand as a Brazilian number', async () => {
+    donors = server(() => 10_016)
+    open()
+    await shown('Pessoa Inventada 1')
+
+    const nav = screen.getByRole('navigation', { name: 'Paginação' })
+    expect(within(nav).getByText('Página 1 de 1.002')).toBeTruthy()
+  })
+
   it('shows one donor in the singular, with both ends off', async () => {
     donors = server(() => 1)
     open()
