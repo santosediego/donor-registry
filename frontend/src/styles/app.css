@@ -258,8 +258,10 @@ form {
   cursor: pointer;
 }
 
-.button:hover {
-  background: var(--color-primary-hover);
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-primary-hover);
+  }
 }
 
 .button:focus-visible,
@@ -484,8 +486,10 @@ form .label:first-child {
   color: var(--color-text);
 }
 
-.button.secondary:hover {
-  background: var(--color-disabled-field);
+@media (hover: hover) {
+  .button.secondary:hover {
+    background: var(--color-disabled-field);
+  }
 }
 
 .code-box {
