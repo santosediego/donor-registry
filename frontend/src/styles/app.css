@@ -492,6 +492,13 @@ form .label:first-child {
   }
 }
 
+/* ".button.secondary" would otherwise win over ".button:disabled" */
+.button.secondary:disabled {
+  border-color: transparent;
+  background: var(--color-disabled);
+  color: var(--color-disabled-text);
+}
+
 .code-box {
   margin-top: 24px;
   padding: 22px 12px;
