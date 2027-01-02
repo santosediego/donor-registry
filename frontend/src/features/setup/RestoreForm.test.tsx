@@ -15,6 +15,7 @@ type Call = (options: RequestInit) => Promise<Response>
 
 let restore: ReturnType<typeof vi.fn<Call>>
 let status: ReturnType<typeof vi.fn<Call>>
+let asked: string[]
 
 const captured = (name: Captured) => () => Promise.resolve(capturedResponse(name))
 const answer = (name: Captured) => restore.mockImplementation(captured(name))
@@ -32,7 +33,9 @@ const configured = () => Promise.resolve(new Response('{"setupRequired":false,"c
 beforeEach(() => {
   restore = vi.fn<Call>()
   status = vi.fn<Call>().mockImplementation(captured('statusNew'))
+  asked = []
   vi.stubGlobal('fetch', (url: string, options: RequestInit) => {
+    asked.push(url)
     switch (url) {
       case '/api/setup/status':
         return status(options)
@@ -131,6 +134,15 @@ describe('first use with a backup to restore', () => {
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
     expect(screen.getByRole('status').textContent).toBe(RESTORED)
     expect(restore.mock.calls[0][0].headers).toMatchObject({ 'X-Setup-Code': 'ABCDEFGH' })
+  })
+
+  it('does not try to sign in by itself after restoring', async () => {
+    restores()
+
+    await send()
+    await screen.findByText(RESTORED)
+
+    expect(asked).not.toContain('/api/auth/login')
   })
 
   it('forgets the notice when the page is loaded again', async () => {
