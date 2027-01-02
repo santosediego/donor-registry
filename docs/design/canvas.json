@@ -41,14 +41,14 @@
       "x": 1360,
       "y": 1120,
       "w": 1280,
-      "h": 900,
+      "h": 2100,
       "title": "2 · Primeiro uso: começar ou restaurar",
       "expand": "fill",
       "is_interactive": true
     },
     "CodigoRecuperacao.dc.html": {
       "x": 0,
-      "y": 2360,
+      "y": 3560,
       "w": 1280,
       "h": 760,
       "title": "3 · Código de recuperação",
@@ -57,7 +57,7 @@
     },
     "Login.dc.html": {
       "x": 1360,
-      "y": 2360,
+      "y": 3560,
       "w": 1280,
       "h": 760,
       "title": "4 · Login",
@@ -66,7 +66,7 @@
     },
     "RecuperarSenha.dc.html": {
       "x": 0,
-      "y": 3240,
+      "y": 4440,
       "w": 1280,
       "h": 760,
       "title": "5 · Recuperar senha",
@@ -75,7 +75,7 @@
     },
     "Main.dc.html": {
       "x": 1360,
-      "y": 3240,
+      "y": 4440,
       "w": 1280,
       "h": 1140,
       "title": "6 · Lista de doadores",
@@ -84,7 +84,7 @@
     },
     "Cadastro.dc.html": {
       "x": 0,
-      "y": 4500,
+      "y": 5700,
       "w": 1280,
       "h": 1100,
       "title": "7 · Cadastro / visualização / edição",
@@ -93,7 +93,7 @@
     },
     "Selecao.dc.html": {
       "x": 1360,
-      "y": 4500,
+      "y": 5700,
       "w": 1280,
       "h": 1020,
       "title": "8 · Escolher doadores para o relatório",
@@ -102,7 +102,7 @@
     },
     "Relatorio.dc.html": {
       "x": 0,
-      "y": 5720,
+      "y": 6920,
       "w": 794,
       "h": 1060,
       "title": "9 · Relatório (A4, HTML para imprimir)",
@@ -111,7 +111,7 @@
     },
     "Configuracoes.dc.html": {
       "x": 1360,
-      "y": 5720,
+      "y": 6920,
       "w": 1280,
       "h": 1500,
       "title": "10 · Configurações e backup",

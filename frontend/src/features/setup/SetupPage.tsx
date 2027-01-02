@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Card } from '../../components/Card'
+import { usePendingOutcome } from '../../components/PendingOutcome'
 import { RecoveryCodeStep } from '../../components/RecoveryCodeStep'
 import { StatusPending } from '../../components/StatusPending'
 import { StepTitle } from '../../components/StepTitle'
@@ -18,7 +19,13 @@ export function SetupPage() {
   const [attemptsLeft, setAttemptsLeft] = useState<number>()
   // The administrator was created while this page was open
   const [closed, setClosed] = useState(false)
+  // A backup was restored here, or the account appeared while a restoration was being asked
+  const [toLogin, setToLogin] = useState(false)
+  const { announceOnLogin } = usePendingOutcome()
 
+  if (toLogin) {
+    return <Navigate to="/login" replace />
+  }
   // Before the status: once the account exists, the status says there is nothing to set up
   if (outcome?.kind === 'done') {
     return <Navigate to="/" replace />
@@ -61,7 +68,15 @@ export function SetupPage() {
   if (setupCode !== null) {
     return (
       <AccountStep
+        canRestore={result.status.canRestore}
         setupCode={setupCode}
+        onLogin={(notice) => {
+          if (notice) {
+            announceOnLogin(notice)
+          }
+          setSetupCode(null)
+          setToLogin(true)
+        }}
         onRejected={(left) => {
           setSetupCode(null)
           setAttemptsLeft(left)

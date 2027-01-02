@@ -7,8 +7,8 @@ import { Notice } from '../../components/Notice'
 import { PasswordField } from '../../components/PasswordField'
 import { SERVER_PROBLEMS } from '../../components/serverProblems'
 import { TextField } from '../../components/TextField'
-import { useLockout } from '../../components/useLockout'
 import type { Outcome } from './SetupCodeContext'
+import type { Turn } from './useTurn'
 
 export type NewAccountFormProps = {
   setupCode: string
@@ -16,24 +16,23 @@ export type NewAccountFormProps = {
   onRejected: (attemptsLeft: number) => void
   onClosed: () => void
   onOutcome: (outcome: Outcome) => void
+  turn: Turn
+  /** False when the screen shows the notice of the lock by itself */
+  lockNotice: boolean
 }
 
 type Errors = FieldErrors & { repeat?: string }
 
-export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome }: NewAccountFormProps) {
+export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome, turn, lockNotice }: NewAccountFormProps) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
   const [visible, setVisible] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [problem, setProblem] = useState<keyof typeof SERVER_PROBLEMS>()
-  const [busy, setBusy] = useState(false)
-  const { locked, minutes, lock } = useLockout()
   const usernameInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
   const repeatInput = useRef<HTMLInputElement>(null)
-  // A second Enter can arrive before the screen disables the button
-  const sending = useRef(false)
 
   function show(result: CreateResult) {
     switch (result.kind) {
@@ -51,7 +50,7 @@ export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome }: N
         onRejected(result.attemptsLeft)
         return
       case 'locked':
-        lock(result.retryAfterSeconds)
+        turn.lock(result.retryAfterSeconds)
         return
       case 'invalidFields':
         setErrors(result.errors)
@@ -66,7 +65,7 @@ export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome }: N
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (sending.current || locked) {
+    if (!turn.free()) {
       return
     }
     setVisible(false)
@@ -77,19 +76,20 @@ export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome }: N
       repeatInput.current?.focus()
       return
     }
-    sending.current = true
-    setBusy(true)
+    turn.start('create')
     setErrors({})
     const result = await createAdministrator({ setupCode, username, password })
-    sending.current = false
-    setBusy(false)
+    turn.end()
     show(result)
   }
 
-  const common = { disabled: locked, readOnly: busy, className: 'plain' }
+  const busy = turn.sending === 'create'
+  // Locked, or the other card is sending
+  const disabled = turn.locked || turn.sending === 'restore'
+  const common = { disabled, readOnly: busy, className: 'plain' }
   return (
     <>
-      {locked && <LockNotice minutes={minutes} />}
+      {lockNotice && turn.locked && <LockNotice minutes={turn.minutes} />}
       {problem && (
         <Notice>
           <strong>{SERVER_PROBLEMS[problem].title}.</strong> {SERVER_PROBLEMS[problem].text}
@@ -135,7 +135,7 @@ export function NewAccountForm({ setupCode, onRejected, onClosed, onOutcome }: N
           autoComplete="new-password"
           visible={visible}
         />
-        <Button busy={busy} disabled={locked}>
+        <Button busy={busy} disabled={disabled}>
           Criar usuário
         </Button>
       </form>

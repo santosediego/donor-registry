@@ -1,5 +1,5 @@
-// The "error" field of the two 429 answers and of the 503 of the system. It is the only server text the front
-// relies on: the two 429 cannot be told apart by the status (a lock may also have 2 seconds left, like the
+// The server texts the front relies on, all in this file. First the "error" field of the two 429 answers and
+// of the 503 of the system: the two 429 cannot be told apart by the status (a lock may also have 2 seconds left, like the
 // proxy), and a 503 of anything else in the way says nothing about what the server did.
 // The screen never shows these texts. serverErrors.test.ts compares them with the sources.
 
@@ -11,3 +11,10 @@ export const PROXY_LIMIT_ERROR = 'Muitas requisições'
 
 // No slot to hash a password, so nothing was saved: ResourceExceptionHandler.passwordHashBusy (backend)
 export const SERVER_BUSY_ERROR = 'Servidor ocupado'
+
+// The restoration of a backup (BackupExceptionHandler, backend). Its 400 answers differ only by "message" and
+// its 422 answers by "error". Its 429 "server busy with another backup" has the title of PROXY_LIMIT_ERROR.
+export const NOT_A_BACKUP_MESSAGE = 'O arquivo não é um backup válido do Registro de Doadores.'
+export const NEWER_BACKUP_ERROR = 'Backup de versão mais recente'
+export const INVALID_BACKUP_ERROR = 'Dados inválidos'
+export const HUGE_BACKUP_ERROR = 'Backup grande demais'

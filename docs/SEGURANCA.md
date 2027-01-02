@@ -16,6 +16,14 @@ O sistema protege o acesso pela aplicação (login, sessão, CSRF). Ele **não c
 - Imprimir a lista põe os dados no papel.
 - A busca vai na URL do pedido (`?search=`). O log de acesso do proxy não a grava, mas, **com o app fora do ar, o `error_log` do nginx grava a linha do pedido com o termo**. Trate os logs como dado pessoal.
 
+## Restaurar um backup pela tela
+
+- O arquivo de backup é **sensível**: guarda todos os dados dos doadores. Cifrado, mas quem tem o arquivo pode tentar adivinhar a senha fora do sistema, sem limite de tentativas. Guarde-o como guardaria o banco.
+- A página não lê o arquivo: ele vai direto no pedido. A senha do backup e o arquivo ficam só em memória, e o nome do arquivo não é enviado ao servidor.
+- Nem a senha, nem o nome, nem o código de configuração vão para `localStorage`, `sessionStorage`, endereço, título, console ou log. O código vai só no cabeçalho `X-Setup-Code`.
+- O backup traz o usuário, a senha e o código de recuperação da instalação anterior (como hashes): quem conhece os antigos entra na nova.
+- Sem HTTPS, a senha e os dados viajam sem proteção na rede.
+
 ## Dependências do front-end
 
 O ataque mais comum a um projeto JavaScript é um pacote publicado com código malicioso, que roda sozinho na instalação. O `frontend/.npmrc` liga:

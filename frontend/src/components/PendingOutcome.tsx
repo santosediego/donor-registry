@@ -14,7 +14,12 @@ export type Pending = { screen: Screen } & (
 )
 
 /** Said once by the login screen, to who was sent there or came back from another screen. */
-export type LoginNotice = 'passwordReset' | 'sessionExpired'
+export type LoginNotice =
+  | 'passwordReset'
+  | 'sessionExpired'
+  | 'backupRestored'
+  // The answer of the restoration was lost, and then the server said there is an administrator
+  | 'backupProbablyRestored'
 
 type PendingState = {
   pending: Pending | null

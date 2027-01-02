@@ -835,6 +835,44 @@ Passam 11 ao app, e o app bloqueia o endereço no 5º erro: por isso há dois 42
 
 **Não testado:** Firefox, Safari, celular de verdade, toque e leitor de tela (a árvore de acessibilidade foi conferida só pelo Chrome).
 
+### Restaurar um backup (Parte 27)
+
+**O problema.** O backend restaura um backup numa instalação nova desde a Parte 13, mas só pela API, com um corpo montado à mão. A tela 2 tinha apenas "Começar do zero".
+
+**Decisões e alternativas comparadas:**
+
+- **Corpo montado como `Blob` (escolhido) ou lendo o arquivo para a memória.** `new Blob([tamanho, senha, arquivo])` leva o arquivo ao pedido sem o JavaScript lê-lo: não há cópia dele na página para mostrar, registrar ou esquecer.
+- **Sem filtro de extensão (escolhido) ou `accept=".drbak"`.** Quem sabe o que é um backup é o servidor; um filtro esconderia um arquivo renomeado.
+- **Senha limpa só quando o backup é recusado (escolhido) ou em todo erro.** Ela é apagada no 409 e nos 422, em que repetir o envio não adianta. Fica na senha errada (dá para conferir com o olho), no "não é backup" e no 413 (o problema é o arquivo), no ocupado, sem conexão, no bloqueio e no resultado duvidoso (dá para reenviar com um clique).
+- **Resultado duvidoso decidido pela consulta de `GET /setup/status` (escolhido) ou por uma nova tentativa às cegas.** Sem resposta, com 5xx ou com uma resposta estranha, a restauração pode ter acontecido. Se o servidor diz que já há usuário, a pessoa vai ao login com "Parece que a restauração terminou"; se não, a tela diz que nada foi confirmado e oferece "Tentar de novo". Um 404 nessa nova tentativa leva ao mesmo aviso.
+- **Marca à esquerda por variante de `Page` (escolhido) ou por cabeçalho próprio da tela.** `Page wide` alarga a página e alinha a marca; as outras telas não passam a opção.
+- **Uma vez só e um bloqueio só.** Os dois cartões dividem o "enviando" e o bloqueio (`useTurn`), porque o servidor confere os dois com o mesmo código e o mesmo contador. O aviso de bloqueio aparece uma vez, acima dos cartões, em vez de voltar à tela 1b, que perderia o arquivo escolhido.
+- **O 404 no cartão B vai ao login;** o cartão A continua mostrando "O sistema já foi configurado".
+- **Limite da senha.** O campo recusa o que passa de 128 caracteres em NFC, o máximo que a exportação aceita. Não usa só `maxLength` porque o navegador conta unidades UTF-16 e corta um texto colado sem avisar; o `maxLength` de 1024 fica como barreira contra um texto absurdo, e a conferência em bytes (1024) como rede de segurança.
+- **Os textos do servidor de que o front depende** (`api/serverErrors.ts`, conferidos contra o Java por um teste): os três 400 só se distinguem pela `message`, e os três 422, por `error`. Um 400 desconhecido vira "senha incorreta ou arquivo alterado". Nenhum texto do servidor vai para a tela.
+- **Hover só com mouse** (`@media (hover: hover)`), para o fundo não grudar no botão tocado. **Botão secundário desativado** ganhou o visual de desativado, que a regra `.button.secondary` anulava.
+
+**Divergências entre o protótipo, o pedido e o backend:**
+
+- Não há 503 nesta rota: "ocupado" é um **429** "Muitas requisições" com `Retry-After: 5`, quando outra derivação de chave está em andamento.
+- Há um terceiro 422, "Backup grande demais" (conteúdo acima de 256 MB depois de descompactado), visto só no código.
+- O proxy responde **504** depois de 60 s sem resposta do app, e 502 com o app parado, em HTML.
+- O arquivo real termina em `.drbak`; o protótipo mostrava `.rdb`. O botão do protótipo levava à lista; o real leva ao login. A senha do backup ganhou o botão de mostrar. Título de 34 px na tela larga (como no protótipo); o card mantém os 36 px internos (o protótipo usa 32).
+- O backup traz de volta o **hash do código de recuperação**: o código antigo vale na instalação restaurada.
+
+**Números medidos** (stack de teste, mesma máquina):
+
+| Medida | 120 doadores | 1.000 doadores |
+|---|---|---|
+| Arquivo de backup, com um logo pequeno | 3.542 bytes | não medido no navegador; 20.949 bytes pela API |
+| Do clique ao login no navegador | 367 a 369 ms | 518 a 567 ms |
+
+- Limite de arquivo no front: 16.777.216 bytes. O app aceita um corpo de até 16.779.264 bytes, e o proxy, 17.825.792.
+- Tempo limite do pedido: **120 s**. O servidor leva menos de 1 s, mas o prazo inclui o envio (um arquivo de 3 MB a 50 kB/s, no navegador, respondeu em 65 s) e precisa passar dos 60 s do proxy. Numa rede ainda mais lenta o prazo estoura e vale o resultado duvidoso.
+
+**Não testado:** leitor de tela de verdade, celular de verdade, Firefox e Safari, e o 422 "Backup grande demais" e o 413 reais pelo navegador (os dois foram resposta falsa; o 413 real foi visto pela API).
+
+
 ## 5. Armadilhas conhecidas e testes que as cobrem
 
 Vieram de problemas que o projeto antigo teve. No projeto novo, cada uma vira um teste desde o início.

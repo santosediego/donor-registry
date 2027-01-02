@@ -98,6 +98,14 @@ A página abre em `http://localhost:5173`. O servidor de desenvolvimento repassa
 
 **Ver a lista de doadores.** Entre com o usuário criado. A lista precisa de doadores: os modos demonstração e desenvolvimento já trazem doadores de exemplo (fictícios). Numa instalação vazia (Docker), crie-os pela API, como no ["Exemplo de uso"](#exemplo-de-uso), ou importe um CSV pela [coleção do Postman](postman/README.md). Use só dados fictícios.
 
+**Testar a restauração** (só com dados fictícios):
+
+1. Numa instalação com usuário e alguns doadores, exporte um backup: na [coleção do Postman](postman/README.md), **Login** e **Export backup**, salvando a resposta num arquivo fora do repositório. A exportação ainda não tem tela.
+2. Numa instalação **nova**, sem usuário e sem doadores, abra `/setup`, informe o código de configuração e use "Restaurar um backup" com o arquivo e a senha dele.
+3. Entre com o usuário e a senha da primeira instalação.
+
+A instalação nova precisa estar sem doadores, e os modos demonstração e desenvolvimento já trazem doadores de exemplo: neles o cartão de restaurar não aparece. Teste no Docker ([`DOCKER.md`](DOCKER.md#recuperação-e-manutenção)).
+
 A Content-Security-Policy e o cache são do nginx: no `npm run dev` eles não valem. Para conferi-los, use o Docker.
 
 ## Cookie de sessão e proxy

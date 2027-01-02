@@ -51,9 +51,11 @@
   color: var(--color-muted);
 }
 
-.button.ghost:hover {
-  background: var(--color-disabled-field);
-  color: var(--color-text);
+@media (hover: hover) {
+  .button.ghost:hover {
+    background: var(--color-disabled-field);
+    color: var(--color-text);
+  }
 }
 
 main.app {
@@ -150,8 +152,10 @@ main.app {
   cursor: pointer;
 }
 
-.pg:hover {
-  background: var(--color-disabled-field);
+@media (hover: hover) {
+  .pg:hover {
+    background: var(--color-disabled-field);
+  }
 }
 
 .pg[aria-current='page'] {
@@ -159,8 +163,10 @@ main.app {
   color: var(--color-surface);
 }
 
-.pg[aria-current='page']:hover {
-  background: var(--color-primary-hover);
+@media (hover: hover) {
+  .pg[aria-current='page']:hover {
+    background: var(--color-primary-hover);
+  }
 }
 
 .pg:disabled {
