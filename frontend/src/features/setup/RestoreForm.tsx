@@ -25,7 +25,36 @@ const LONG_PASSWORD = 'A senha é longa demais. Confira o que foi digitado.'
 
 type Errors = { file?: string; password?: string }
 
-export function RestoreForm({ setupCode, turn, onLogin }: RestoreFormProps) {
+// Written here from the kind of the answer, never copied from the server. Where each one is shown:
+// under the field that is at fault, or in a notice when neither is
+const FILE_ERRORS = {
+  notABackup: 'Este arquivo não é um backup do Registro de Doadores. Escolha o arquivo terminado em .drbak.',
+  tooLarge: 'O arquivo é grande demais para o servidor. Escolha o arquivo gerado pelo sistema.',
+}
+
+const PASSWORD_ERRORS = {
+  wrongPassword:
+    'A senha do backup está incorreta ou o arquivo foi alterado. Confira a senha; se estiver certa, use outra ' +
+    'cópia do arquivo.',
+}
+
+// Sending the same again would change nothing
+const REFUSALS = {
+  hasDonors: 'Este sistema já tem doadores; não dá para restaurar um backup aqui. Use uma instalação nova.',
+  newerVersion: 'Este backup foi criado por uma versão mais nova do sistema. Atualize o sistema e tente de novo.',
+  invalidData:
+    'O backup tem dados que o sistema não aceita, e nada foi restaurado. Gere um novo backup ou fale com quem ' +
+    'cuida do sistema.',
+  tooMuchData: 'Os dados do backup passam do limite da restauração. Fale com quem cuida do sistema.',
+}
+
+// The same file and password may work in a moment
+const LATER = {
+  busy: 'O servidor está ocupado. Espere alguns segundos e tente de novo.',
+  notSent: 'Você está sem conexão, e nada foi enviado. Conecte-se e tente de novo.',
+}
+
+export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFormProps) {
   const [file, setFile] = useState<File>()
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
@@ -56,8 +85,39 @@ export function RestoreForm({ setupCode, turn, onLogin }: RestoreFormProps) {
       case 'restored':
         onLogin('backupRestored')
         return
+      case 'closed':
+        onLogin(null)
+        return
+      case 'wrongCode':
+        onRejected(result.attemptsLeft)
+        return
+      case 'locked':
+        turn.lock(result.retryAfterSeconds)
+        return
+      case 'notABackup':
+      case 'tooLarge':
+        setErrors({ file: FILE_ERRORS[result.kind] })
+        setFocus({ on: 'file' })
+        return
+      case 'wrongPassword':
+        setErrors({ password: PASSWORD_ERRORS[result.kind] })
+        setFocus({ on: 'password' })
+        return
+      case 'hasDonors':
+      case 'newerVersion':
+      case 'invalidData':
+      case 'tooMuchData':
+        setPassword('')
+        setProblem(REFUSALS[result.kind])
+        setFocus({ on: 'file' })
+        return
+      case 'busy':
+      case 'notSent':
+        setProblem(LATER[result.kind])
+        setFocus({ on: 'password' })
+        return
       default:
-        setProblem(`${SERVER_PROBLEMS.invalid.title}. ${SERVER_PROBLEMS.invalid.text}`)
+        setProblem(`${SERVER_PROBLEMS.unavailable.title}. ${SERVER_PROBLEMS.unavailable.text}`)
         setFocus({ on: 'password' })
     }
   }

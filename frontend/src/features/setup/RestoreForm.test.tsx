@@ -214,3 +214,108 @@ describe('first use with a backup to restore', () => {
     expect(password().maxLength).toBe(1024)
   })
 })
+
+describe('what the server refuses in a restoration', () => {
+  const NOT_A_BACKUP =
+    'Este arquivo não é um backup do Registro de Doadores. Escolha o arquivo terminado em .drbak.'
+  const WRONG =
+    'A senha do backup está incorreta ou o arquivo foi alterado. Confira a senha; se estiver certa, use outra ' +
+    'cópia do arquivo.'
+  const TOO_LARGE = 'O arquivo é grande demais para o servidor. Escolha o arquivo gerado pelo sistema.'
+
+  it.each<[Captured, string, 'file' | 'password', 'kept' | 'cleared']>([
+    ['restoreWrongPassword', WRONG, 'password', 'kept'],
+    ['restoreBadFrame', WRONG, 'password', 'kept'],
+    ['restoreNotABackup', NOT_A_BACKUP, 'file', 'kept'],
+    ['restoreTooLarge', TOO_LARGE, 'file', 'kept'],
+    ['restoreTooLargeProxy', TOO_LARGE, 'file', 'kept'],
+    [
+      'restoreHasDonors',
+      'Este sistema já tem doadores; não dá para restaurar um backup aqui. Use uma instalação nova.',
+      'file',
+      'cleared',
+    ],
+    [
+      'restoreNewerVersion',
+      'Este backup foi criado por uma versão mais nova do sistema. Atualize o sistema e tente de novo.',
+      'file',
+      'cleared',
+    ],
+    [
+      'restoreInvalidData',
+      'O backup tem dados que o sistema não aceita, e nada foi restaurado. Gere um novo backup ou fale com quem ' +
+        'cuida do sistema.',
+      'file',
+      'cleared',
+    ],
+    ['restoreBusy', 'O servidor está ocupado. Espere alguns segundos e tente de novo.', 'password', 'kept'],
+  ])('answers %s with its own message', async (name, message, focused, kept) => {
+    answer(name)
+
+    await send()
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message)
+    expect(document.activeElement).toBe(focused === 'file' ? fileInput() : password())
+    expect(password().value).toBe(kept === 'kept' ? PASSWORD : '')
+    expect(screen.getByText(FILE_NAME)).toBeTruthy()
+    expect(button().disabled).toBe(false)
+  })
+
+  it('never puts the text of the server on the screen', async () => {
+    answer('restoreInvalidData')
+
+    await send()
+    await screen.findByRole('alert')
+
+    expect(document.body.textContent).not.toMatch(/doador 1|O telefone deve|O backup contém dados inválidos/)
+  })
+
+  it('says the browser is offline without sending', async () => {
+    const user = await fill()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+
+    await user.click(button())
+
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Você está sem conexão, e nada foi enviado. Conecte-se e tente de novo.',
+    )
+    expect(restore).not.toHaveBeenCalled()
+    vi.restoreAllMocks()
+  })
+
+  it('goes back to the code screen when the code is no longer accepted', async () => {
+    answer('restoreWrongCode')
+
+    await send()
+
+    expect(await screen.findByRole('heading', { name: 'Informe o código de configuração' })).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toContain('Restam 4 tentativas.')
+  })
+
+  it('locks both cards with one notice above them', async () => {
+    answer('restoreLocked')
+
+    await send()
+    const notice = await screen.findByRole('alert')
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(notice.textContent).toContain('Tente de novo em 5 minutos.')
+    expect(notice.closest('section')).toBeNull()
+    expect([button().disabled, password().disabled, fileInput().disabled]).toEqual([true, true, true])
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Criar usuário' }).disabled).toBe(true)
+    expect(screen.getByLabelText<HTMLInputElement>('Usuário').disabled).toBe(true)
+  })
+
+  it('goes to the login without a notice when there is an administrator already', async () => {
+    restore.mockImplementation(() => {
+      status.mockImplementation(configured)
+      return captured('restoreClosed')()
+    })
+
+    await send()
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
