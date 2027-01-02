@@ -16,6 +16,9 @@ export type ApiAnswer = {
 type Options = {
   method?: 'POST'
   json?: unknown
+  /** A body of raw bytes, sent as application/octet-stream. A Blob is not read by JavaScript */
+  binary?: Blob
+  headers?: Record<string, string>
   timeoutMs?: number
   /** Lets the caller give the request up; it then resolves to null, as with no answer */
   signal?: AbortSignal
@@ -26,10 +29,12 @@ type Options = {
  * Every request of the front goes through here.
  */
 export async function callApi(path: string, options: Options = {}): Promise<ApiAnswer | null> {
-  const { method, json, timeoutMs = TIMEOUT_MS, signal } = options
-  const headers: Record<string, string> = { Accept: 'application/json' }
+  const { method, json, binary, timeoutMs = TIMEOUT_MS, signal } = options
+  const headers: Record<string, string> = { ...options.headers, Accept: 'application/json' }
   if (json !== undefined) {
     headers['Content-Type'] = 'application/json'
+  } else if (binary) {
+    headers['Content-Type'] = 'application/octet-stream'
   }
   // One signal for the time limit and for the caller, without AbortSignal.any (too recent for older phones)
   const controller = new AbortController()
@@ -43,7 +48,7 @@ export async function callApi(path: string, options: Options = {}): Promise<ApiA
     const response = await fetch(API_PREFIX + path, {
       method,
       headers,
-      body: json === undefined ? undefined : JSON.stringify(json),
+      body: json === undefined ? binary : JSON.stringify(json),
       signal: controller.signal,
     })
     // The time limit covers the body too

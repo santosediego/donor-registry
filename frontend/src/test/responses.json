@@ -151,5 +151,59 @@
   "donorsSessionNone": {
     "status": 401,
     "body": "{\"timestamp\":\"2026-12-31T09:56:24.248589675Z\",\"status\":401,\"error\":\"Não autorizado\",\"message\":\"Autenticação necessária.\",\"path\":\"/donors\"}"
+  },
+  "restoreOk": {
+    "status": 200,
+    "body": "{\"donors\":120,\"withAddress\":90}"
+  },
+  "restoreWrongPassword": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":400,\"error\":\"Requisição inválida\",\"message\":\"Senha do backup incorreta ou arquivo alterado.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreNotABackup": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":400,\"error\":\"Requisição inválida\",\"message\":\"O arquivo não é um backup válido do Registro de Doadores.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreBadFrame": {
+    "status": 400,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":400,\"error\":\"Requisição inválida\",\"message\":\"A requisição de restauração é inválida.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreWrongCode": {
+    "status": 403,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":403,\"error\":\"Código incorreto\",\"message\":\"Código de configuração incorreto. Restam 4 tentativas.\",\"path\":\"/setup/restore\",\"attemptsLeft\":4}"
+  },
+  "restoreClosed": {
+    "status": 404,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":404,\"error\":\"Recurso não encontrado\",\"message\":\"Recurso não encontrado.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreHasDonors": {
+    "status": 409,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":409,\"error\":\"Conflito\",\"message\":\"Esta instalação já tem doadores cadastrados. A restauração só funciona numa instalação nova.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreTooLarge": {
+    "status": 413,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":413,\"error\":\"Corpo grande demais\",\"message\":\"O corpo da requisição é grande demais. O limite é 16 MB.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreTooLargeProxy": {
+    "status": 413,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41+00:00\",\"status\":413,\"error\":\"Corpo grande demais\",\"message\":\"O corpo da requisição é grande demais.\"}"
+  },
+  "restoreNewerVersion": {
+    "status": 422,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":422,\"error\":\"Backup de versão mais recente\",\"message\":\"Este backup foi gerado por uma versão mais recente do sistema. Atualize a aplicação antes de restaurar.\",\"path\":\"/setup/restore\"}"
+  },
+  "restoreInvalidData": {
+    "status": 422,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":422,\"error\":\"Dados inválidos\",\"message\":\"O backup contém dados inválidos.\",\"path\":\"/setup/restore\",\"errors\":[{\"fieldName\":\"backup\",\"message\":\"doador 1: O telefone deve conter 10 ou 11 números.\"},{\"fieldName\":\"backup\",\"message\":\"doador 2: O telefone deve conter 10 ou 11 números.\"}]}"
+  },
+  "restoreLocked": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":429,\"error\":\"Muitas tentativas\",\"message\":\"Muitas tentativas incorretas. Tente de novo em 5 minutos.\",\"path\":\"/setup/restore\"}",
+    "retryAfter": "300"
+  },
+  "restoreBusy": {
+    "status": 429,
+    "body": "{\"timestamp\":\"2027-01-02T08:55:41.000000000Z\",\"status\":429,\"error\":\"Muitas requisições\",\"message\":\"O servidor está ocupado com outro backup. Tente novamente em instantes.\",\"path\":\"/setup/restore\"}",
+    "retryAfter": "5"
   }
 }
