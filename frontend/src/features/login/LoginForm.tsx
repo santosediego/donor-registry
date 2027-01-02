@@ -112,6 +112,12 @@ export function LoginForm() {
       <StepTitle className="title">Entrar</StepTitle>
       {loginNotice === 'passwordReset' && <Notice success>Senha redefinida. Entre com a nova senha.</Notice>}
       {loginNotice === 'sessionExpired' && <Notice>Sua sessão expirou. Entre de novo.</Notice>}
+      {loginNotice === 'backupRestored' && (
+        <Notice success>Backup restaurado. Entre com o usuário e a senha da instalação anterior.</Notice>
+      )}
+      {loginNotice === 'backupProbablyRestored' && (
+        <Notice>Parece que a restauração terminou. Entre com o usuário e a senha da instalação anterior.</Notice>
+      )}
       {locked && <LockNotice minutes={minutes} frees="o acesso" />}
       {notice && <Notice>{NOTICES[notice]}</Notice>}
       <form onSubmit={(event) => void submit(event)} noValidate>

@@ -5,9 +5,11 @@ type Props = Omit<TextFieldProps, 'type' | 'adornment'> & {
   visible: boolean
   /** Without it the field has no button and only follows "visible" */
   onToggle?: () => void
+  /** For a second password on the same screen: each button needs a name of its own */
+  toggleLabel?: string
 }
 
-export function PasswordField({ visible, onToggle, className, ...field }: Props) {
+export function PasswordField({ visible, onToggle, toggleLabel = 'Mostrar senha', className, ...field }: Props) {
   return (
     <TextField
       // A visible password is a text field: keep the browser from correcting or "checking" it
@@ -23,7 +25,7 @@ export function PasswordField({ visible, onToggle, className, ...field }: Props)
             type="button"
             className="reveal"
             aria-pressed={visible}
-            aria-label="Mostrar senha"
+            aria-label={toggleLabel}
             onClick={onToggle}
             disabled={field.disabled}
           >

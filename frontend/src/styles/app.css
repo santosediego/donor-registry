@@ -388,7 +388,6 @@ h1:focus {
   outline: none;
 }
 
-/* One column for now: the restoration of a backup will add the second */
 .choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -413,13 +412,95 @@ h1:focus {
   margin-bottom: 24px;
 }
 
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #fbecef;
+  color: var(--color-primary);
+  font: 600 13px var(--font-mono);
+}
+
+.choices .card + .card .letter {
+  background: var(--color-disabled-field);
+  color: var(--color-text-soft);
+}
+
+/* Two choices: a wider page, and the brand over both columns */
+main.wide {
+  max-width: 968px;
+}
+
+.wide .brand-header {
+  justify-content: flex-start;
+}
+
+.wide .choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .wide .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 421px) {
+  .wide .title {
+    font-size: 34px;
+  }
+}
+
+.file-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-row .button {
+  width: auto;
+  margin-top: 0;
+}
+
+.file-input:focus-visible + .button {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.file-input:disabled + .button {
+  border-color: transparent;
+  background: var(--color-disabled);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+.file-name {
+  min-width: 0;
+  color: var(--color-text-soft);
+  font: 500 13.5px var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
 .choices h2 {
   margin: 0;
   font: 700 21px var(--font-title);
   letter-spacing: -0.01em;
 }
 
-.choices h2 + p {
+.choices .card-heading + p {
   margin: 8px 0 0;
   color: var(--color-muted);
   font-size: 14.5px;
