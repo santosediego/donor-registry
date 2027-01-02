@@ -92,24 +92,66 @@ button:focus-visible,a:focus-visible{outline:2px solid #B3243A;outline-offset:2p
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
               Escolher arquivo
             </button>
-            <span class="mono" style="font:500 13.5px 'IBM Plex Mono',ui-monospace,monospace;color:#3C424B;overflow-wrap:anywhere">backup-2026-10-18.rdb</span>
+            <span class="mono" style="font:500 13.5px 'IBM Plex Mono',ui-monospace,monospace;color:#3C424B;overflow-wrap:anywhere">Nenhum arquivo escolhido</span>
           </div>
         </div>
         <div style="margin-top:16px">
           <label class="lbl" for="senha-backup">Senha do backup</label>
-          <input id="senha-backup" class="field" type="password" autocomplete="off" value="senhadobackup">
+          <div style="position:relative">
+            <input id="senha-backup" class="field" type="password" autocomplete="off" style="padding-right:52px">
+            <button type="button" aria-pressed="false" aria-label="Mostrar senha do backup" style="position:absolute;top:1px;right:1px;width:44px;height:44px;border:0;background:transparent;color:#5A616C;cursor:pointer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
           <p class="hint">A senha escolhida quando o backup foi criado.</p>
         </div>
 
-        <a href="Main.dc.html" class="btn btn-secondary" style="width:100%;margin-top:24px">Restaurar backup</a>
+        <a href="Login.dc.html" class="btn btn-secondary" style="width:100%;margin-top:24px">Restaurar backup</a>
       </form>
 
+    </div>
+
+    <h2 style="font-size:18px;margin-top:40px">Estados do cartão B</h2>
+    <div class="cols" style="margin-top:16px">
+      <div class="card" style="padding:20px">
+        <h3 style="margin:0 0 12px;font-size:14px">Arquivo escolhido</h3>
+        <p style="margin:0 0 10px;font:500 13.5px 'IBM Plex Mono',ui-monospace,monospace;color:#3C424B">backup-2026-10-18.drbak</p><button type="button" class="btn btn-secondary" style="width:100%;margin-top:12px">Restaurar backup</button>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="margin:0 0 12px;font-size:14px">Restaurando (campos e os dois botões desativados)</h3>
+        <p style="margin:0 0 10px;font:500 13.5px 'IBM Plex Mono',ui-monospace,monospace;color:#3C424B">backup-2026-10-18.drbak</p><button type="button" class="btn btn-secondary" style="width:100%;margin-top:12px;background:#E2E5E9;border-color:transparent;color:#6B727D">Restaurando…</button>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="margin:0 0 12px;font-size:14px">Senha errada ou arquivo alterado (sob a senha)</h3>
+        <input class="field" type="password" value="senhaerrada" aria-label="Senha do backup" style="border-color:#B3243A"><p style="margin:8px 0 0;color:#9B1C2E;font-size:13.5px;font-weight:600">A senha do backup está incorreta ou o arquivo foi alterado. Confira a senha; se estiver certa, use outra cópia do arquivo.</p>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="margin:0 0 12px;font-size:14px">Arquivo grande demais (sob o arquivo, nada é enviado)</h3>
+        <p style="margin:0 0 10px;font:500 13.5px 'IBM Plex Mono',ui-monospace,monospace;color:#3C424B">foto-grande.zip</p><p style="margin:8px 0 0;color:#9B1C2E;font-size:13.5px;font-weight:600">O arquivo passa de 16 MB, o limite de um backup. Escolha o arquivo gerado pelo sistema.</p>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="margin:0 0 12px;font-size:14px">Resultado duvidoso</h3>
+        <p style="margin:0 0 12px;padding:14px 16px;border:1px solid #EBC98A;border-radius:12px;background:#FFF6E3;color:#5E3F00;font-size:14.5px">Não foi possível saber se o servidor terminou, e nada foi confirmado. Espere um pouco e tente de novo. Se o arquivo mudou de lugar, escolha-o outra vez.</p><button type="button" class="btn btn-secondary" style="width:100%;margin-top:12px">Tentar de novo</button>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="margin:0 0 12px;font-size:14px">No login, depois de restaurar</h3>
+        <p style="margin:0;padding:14px 16px;border:1px solid #B9DFC8;border-radius:12px;background:#E7F4EC;color:#1B6B43;font-size:14.5px">Backup restaurado. Entre com o usuário e a senha da instalação anterior.</p>
+      </div>
+    </div>
+
+    <h2 style="font-size:18px;margin-top:40px">No celular (abaixo de 820 px): os cartões empilhados, A e depois B</h2>
+    <div style="width:375px;max-width:100%;padding:24px 12px;border:1px solid #8C939E;border-radius:24px;box-sizing:border-box">
+      <p style="margin:0;font-weight:700;font-size:20px">Registro de Doadores</p>
+      <p style="margin:16px 0 0;font-weight:700;font-size:24px;line-height:1.1">Bem-vindo. Vamos configurar o sistema.</p>
+      <p style="margin:10px 0 0;color:#5A616C">É o primeiro acesso. Escolha como começar: um cadastro novo ou os dados de um backup.</p>
+      <div class="card" style="padding:18px;margin-top:20px"><strong>A · Começar do zero</strong><p class="hint">Usuário, senha, repetir senha e "Criar usuário".</p></div>
+      <div class="card" style="padding:18px;margin-top:16px"><strong>B · Restaurar um backup</strong><p class="hint">Arquivo, senha do backup e "Restaurar backup".</p></div>
     </div>
 
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2100}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};
