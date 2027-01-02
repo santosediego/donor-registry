@@ -28,6 +28,7 @@ As rotas abaixo são as do sistema no Docker, atrás do proxy, que só atende a 
 
 - **Primeiro acesso** (`/setup`): pede o código de configuração, confere o formato antes de enviar, mostra quantas tentativas restam e o tempo do bloqueio, e explica onde encontrar o código. Com o código aceito, passa à criação do usuário.
 - **Criar o usuário** (a conta do administrador): usuário, senha e repetição, com um botão para mostrar a senha. Senhas diferentes não são enviadas; as regras são as do servidor, e a mensagem dele aparece sob o campo. Se não der para saber se a conta foi criada, a tela diz isso, em vez de dizer que falhou.
+- **Restaurar um backup** (ao lado de "Começar do zero", só numa instalação sem usuário e sem doadores): escolher o arquivo, digitar a senha do backup e enviar. Volta tudo o que o backup guarda, e a pessoa entra com o usuário e a senha da instalação anterior. Cada recusa tem a sua mensagem; se a resposta se perder, a tela consulta o servidor antes de dizer qualquer coisa.
 - **Código de recuperação:** mostrado uma única vez, para copiar ou imprimir. "Continuar" só libera depois de marcar que o código foi guardado, e o navegador avisa antes de fechar a aba sem isso.
 
 - **Entrar** (`/login`): usuário e senha, com o botão de mostrar senha. Erro de usuário e de senha têm a mesma mensagem; bloqueio, limite do proxy e servidor ocupado têm texto próprio. Depois de entrar, a pessoa vê a lista de doadores.
@@ -35,4 +36,4 @@ As rotas abaixo são as do sistema no Docker, atrás do proxy, que só atende a 
 
 - **Lista de doadores** (`/`): só leitura. Contagem, busca por nome, CPF ou RG enquanto se digita, tabela (um cartão por doador no celular), páginas de 10, e o botão "Sair" na barra. Se a sessão expirar, a próxima busca ou troca de página leva ao login, com um aviso.
 
-**Ainda não existe** (ver o ROADMAP): na lista, cadastrar, ver, editar, excluir, CSV e "Gerar lista"; as telas de relatório, restauração de backup e configurações; e 2FA.
+**Ainda não existe** (ver o ROADMAP): na lista, cadastrar, ver, editar, excluir, CSV e "Gerar lista"; as telas de relatório e de configurações; exportar o backup pela tela (Parte 10; hoje só pela API); e 2FA.
