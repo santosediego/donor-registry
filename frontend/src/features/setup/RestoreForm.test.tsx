@@ -319,3 +319,116 @@ describe('what the server refuses in a restoration', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
+
+describe('a restoration whose outcome is unknown', () => {
+  const STILL_OPEN =
+    'Não foi possível saber se o servidor terminou, e nada foi confirmado. Espere um pouco e tente de novo. ' +
+    'Se o arquivo mudou de lugar, escolha-o outra vez.'
+  const NO_STATUS =
+    'Não foi possível falar com o servidor para saber se a restauração terminou. Aguarde um instante e tente de novo.'
+  const PROBABLY = 'Parece que a restauração terminou. Entre com o usuário e a senha da instalação anterior.'
+
+  const lost = () => Promise.reject(new TypeError('Failed to fetch'))
+
+  it.each<[string, Call]>([
+    ['the network fails', lost],
+    ['the proxy gives up with a 5xx', captured('appDown')],
+    ['the answer makes no sense', captured('htmlPage')],
+  ])('goes to the login with the honest notice when %s and the server is set up', async (_name, respond) => {
+    restore.mockImplementation((options) => {
+      status.mockImplementation(configured)
+      return respond(options)
+    })
+
+    await send()
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toBe(PROBABLY)
+    expect(screen.queryByText(RESTORED)).toBeNull()
+  })
+
+  it('offers "Tentar de novo" when the server still asks for the setup', async () => {
+    restore.mockImplementationOnce(lost)
+    const user = await send()
+    const first = (await screen.findByRole('alert')).textContent
+    const label = button().textContent
+    restores()
+
+    await user.click(button())
+
+    expect([first, label]).toEqual([STILL_OPEN, 'Tentar de novo'])
+    expect(restore).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText(RESTORED)).toBeTruthy()
+  })
+
+  it('says it could not even ask', async () => {
+    restore.mockImplementation(() => {
+      status.mockImplementation(lost)
+      return lost()
+    })
+
+    await send()
+
+    expect((await screen.findByRole('alert')).textContent).toBe(NO_STATUS)
+    expect(button().textContent).toBe('Tentar de novo')
+    expect(password().value).toBe(PASSWORD)
+    expect(document.activeElement).toBe(password())
+  })
+
+  it('keeps the honest notice when the next try finds the administrator there', async () => {
+    restore.mockImplementationOnce(lost)
+    const user = await send()
+    await screen.findByRole('alert')
+    restore.mockImplementation(() => {
+      status.mockImplementation(configured)
+      return captured('restoreClosed')()
+    })
+
+    await user.click(button())
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toBe(PROBABLY)
+  })
+
+  it('stays busy while asking the server', async () => {
+    let finish: (response: Response) => void = () => {}
+    restore.mockImplementation(() => {
+      status.mockImplementation(() => new Promise((resolve) => (finish = resolve)))
+      return lost()
+    })
+
+    await send()
+
+    expect([button().textContent, button().disabled]).toEqual(['Restaurando…', true])
+    await act(async () => finish(capturedResponse('statusNew')))
+    expect(button().disabled).toBe(false)
+  })
+})
+
+describe('what is never kept', () => {
+  it.each<Captured>(['restoreOk', 'restoreWrongPassword'])(
+    'leaves no password or file name outside the screen after %s',
+    async (name) => {
+      const stored = vi.spyOn(Storage.prototype, 'setItem')
+      const said = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) => vi.spyOn(console, level))
+      answer(name)
+
+      await send()
+      await screen.findByRole(name === 'restoreOk' ? 'heading' : 'alert')
+
+      const outside = JSON.stringify([
+        stored.mock.calls,
+        said.flatMap((spy) => spy.mock.calls),
+        { ...localStorage },
+        { ...sessionStorage },
+        window.location.href,
+        document.title,
+        document.cookie,
+      ])
+      expect(outside).not.toContain(PASSWORD)
+      expect(outside).not.toContain(FILE_NAME)
+      vi.restoreAllMocks()
+    },
+  )
+})
+

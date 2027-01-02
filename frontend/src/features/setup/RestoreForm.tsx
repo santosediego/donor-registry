@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { MAX_PASSWORD_BYTES, passwordBytes, restoreBackup, type RestoreResult } from '../../api/restoreBackup'
+import { fetchSetupStatus } from '../../api/setupStatus'
 import { Button } from '../../components/Button'
 import { Notice } from '../../components/Notice'
 import { PasswordField } from '../../components/PasswordField'
 import type { LoginNotice } from '../../components/PendingOutcome'
-import { SERVER_PROBLEMS } from '../../components/serverProblems'
 import { isBackupPasswordTooLong, MAX_BACKUP_BYTES } from './backupFile'
 import { FileField } from './FileField'
 import type { Turn } from './useTurn'
@@ -22,6 +22,15 @@ const NO_FILE = 'Escolha o arquivo de backup.'
 const BIG_FILE = 'O arquivo passa de 16 MB, o limite de um backup. Escolha o arquivo gerado pelo sistema.'
 const NO_PASSWORD = 'Informe a senha do backup.'
 const LONG_PASSWORD = 'A senha é longa demais. Confira o que foi digitado.'
+
+// The restoration may have happened: none of these says it failed
+const DOUBT = {
+  stillOpen:
+    'Não foi possível saber se o servidor terminou, e nada foi confirmado. Espere um pouco e tente de novo. ' +
+    'Se o arquivo mudou de lugar, escolha-o outra vez.',
+  noStatus:
+    'Não foi possível falar com o servidor para saber se a restauração terminou. Aguarde um instante e tente de novo.',
+}
 
 type Errors = { file?: string; password?: string }
 
@@ -60,6 +69,8 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
   const [visible, setVisible] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [problem, setProblem] = useState<string>()
+  // A request whose answer never told what happened
+  const [doubtful, setDoubtful] = useState(false)
   // A new object for each request of focus: it is moved after the fields are enabled again
   const [focus, setFocus] = useState<{ on: 'file' | 'password' }>()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -80,13 +91,18 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
     }
   }, [focus])
 
-  function show(result: RestoreResult) {
+  function show(result: Exclude<RestoreResult, { kind: 'noAnswer' | 'unexpected' }>) {
+    // These three say nothing about an earlier request that got no answer: the doubt stays
+    if (result.kind !== 'busy' && result.kind !== 'notSent' && result.kind !== 'locked') {
+      setDoubtful(false)
+    }
     switch (result.kind) {
       case 'restored':
         onLogin('backupRestored')
         return
       case 'closed':
-        onLogin(null)
+        // After a doubt, the administrator is most likely the one the lost request brought
+        onLogin(doubtful ? 'backupProbablyRestored' : null)
         return
       case 'wrongCode':
         onRejected(result.attemptsLeft)
@@ -116,10 +132,23 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
         setProblem(LATER[result.kind])
         setFocus({ on: 'password' })
         return
-      default:
-        setProblem(`${SERVER_PROBLEMS.unavailable.title}. ${SERVER_PROBLEMS.unavailable.text}`)
-        setFocus({ on: 'password' })
     }
+  }
+
+  /** The answer was lost or made no sense: only the server knows whether the backup is in. */
+  async function askServer() {
+    const status = await fetchSetupStatus()
+    if (!onScreen.current) {
+      return
+    }
+    if (status.kind === 'ok' && !status.status.setupRequired) {
+      onLogin('backupProbablyRestored')
+      return
+    }
+    turn.end()
+    setDoubtful(true)
+    setProblem(status.kind === 'ok' ? DOUBT.stillOpen : DOUBT.noStatus)
+    setFocus({ on: 'password' })
   }
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -142,6 +171,11 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
     turn.start('restore')
     const result = await restoreBackup({ setupCode, password, file })
     if (!onScreen.current) {
+      return
+    }
+    if (result.kind === 'noAnswer' || result.kind === 'unexpected') {
+      // Still "sending" while asking: no second restoration before the server says how things are
+      await askServer()
       return
     }
     turn.end()
@@ -193,7 +227,7 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
           toggleLabel="Mostrar senha do backup"
         />
         <Button variant="secondary" busy={busy} disabled={disabled}>
-          {busy ? 'Restaurando…' : 'Restaurar backup'}
+          {busy ? 'Restaurando…' : doubtful ? 'Tentar de novo' : 'Restaurar backup'}
         </Button>
         <p className="visually-hidden" role="status">
           {busy ? 'Restaurando…' : ''}
