@@ -225,6 +225,29 @@ describe('first use with a backup to restore', () => {
     expect(password().value).toBe('🔑'.repeat(128))
     expect(password().maxLength).toBe(1024)
   })
+
+  it('says that a slow upload may take minutes, only after ten seconds and only while sending', async () => {
+    const SLOW = 'Enviando o arquivo. Numa conexão lenta isso pode levar alguns minutos.'
+    let finish: (response: Response) => void = () => {}
+    restore.mockImplementation(() => new Promise((resolve) => (finish = resolve)))
+    await fill()
+    vi.useFakeTimers()
+    const after = async (milliseconds: number) => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(milliseconds)
+      })
+      return screen.queryByText(SLOW)?.getAttribute('aria-live') ?? null
+    }
+
+    fireEvent.click(button())
+    const early = await after(9_999)
+    const late = await after(1)
+    await act(async () => finish(capturedResponse('restoreWrongPassword')))
+    const done = await after(0)
+    vi.useRealTimers()
+
+    expect([early, late, done]).toEqual([null, 'polite', null])
+  })
 })
 
 describe('what the server refuses in a restoration', () => {
@@ -243,7 +266,7 @@ describe('what the server refuses in a restoration', () => {
     ['restoreTooLargeProxy', TOO_LARGE, 'file', 'kept'],
     [
       'restoreHasDonors',
-      'Este sistema já tem doadores; não dá para restaurar um backup aqui. Use uma instalação nova.',
+      'Este sistema já tem doadores, então não dá para restaurar um backup aqui.',
       'file',
       'cleared',
     ],

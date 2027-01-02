@@ -173,6 +173,11 @@ form {
   font-size: 13px;
 }
 
+/* A live region waiting for its text takes no room */
+.hint:empty {
+  margin: 0;
+}
+
 .error {
   display: flex;
   align-items: flex-start;

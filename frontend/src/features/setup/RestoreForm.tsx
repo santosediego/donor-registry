@@ -23,6 +23,10 @@ const BIG_FILE = 'O arquivo passa de 16 MB, o limite de um backup. Escolha o arq
 const NO_PASSWORD = 'Informe a senha do backup.'
 const LONG_PASSWORD = 'A senha é longa demais. Confira o que foi digitado.'
 
+// An upload still on the way after this long looks stuck: say that it may take minutes
+const SLOW_SEND_AFTER_MS = 10_000
+const SLOW_SEND = 'Enviando o arquivo. Numa conexão lenta isso pode levar alguns minutos.'
+
 // The restoration may have happened: none of these says it failed
 const DOUBT = {
   stillOpen:
@@ -49,7 +53,7 @@ const PASSWORD_ERRORS = {
 
 // Sending the same again would change nothing
 const REFUSALS = {
-  hasDonors: 'Este sistema já tem doadores; não dá para restaurar um backup aqui. Use uma instalação nova.',
+  hasDonors: 'Este sistema já tem doadores, então não dá para restaurar um backup aqui.',
   newerVersion: 'Este backup foi criado por uma versão mais nova do sistema. Atualize o sistema e tente de novo.',
   invalidData:
     'O backup tem dados que o sistema não aceita, e nada foi restaurado. Gere um novo backup ou fale com quem ' +
@@ -71,6 +75,7 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
   const [problem, setProblem] = useState<string>()
   // A request whose answer never told what happened
   const [doubtful, setDoubtful] = useState(false)
+  const [slow, setSlow] = useState(false)
   // A new object for each request of focus: it is moved after the fields are enabled again
   const [focus, setFocus] = useState<{ on: 'file' | 'password' }>()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -169,7 +174,10 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
       return
     }
     turn.start('restore')
+    const slowTimer = window.setTimeout(() => setSlow(true), SLOW_SEND_AFTER_MS)
     const result = await restoreBackup({ setupCode, password, file })
+    window.clearTimeout(slowTimer)
+    setSlow(false)
     if (!onScreen.current) {
       return
     }
@@ -229,6 +237,9 @@ export function RestoreForm({ setupCode, turn, onRejected, onLogin }: RestoreFor
         <Button variant="secondary" busy={busy} disabled={disabled}>
           {busy ? 'Restaurando…' : doubtful ? 'Tentar de novo' : 'Restaurar backup'}
         </Button>
+        <p className="hint" aria-live="polite">
+          {slow ? SLOW_SEND : ''}
+        </p>
         <p className="visually-hidden" role="status">
           {busy ? 'Restaurando…' : ''}
         </p>
